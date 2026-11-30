@@ -1,0 +1,19 @@
+{
+  "name": "lyctrides-company-website",
+  "version": "2026.1.0",
+  "private": true,
+  "description": "Lyctrides (光年出行) static company website build tooling",
+  "scripts": {
+    "build:css": "bash scripts/build-css.sh",
+    "sync:partials": "node scripts/sync-partials.js"
+  },
+  "devDependencies": {
+    "@fontsource/albert-sans": "^5.2.5",
+    "@fontsource/syne": "^5.2.5",
+    "@tailwindcss/container-queries": "0.1.1",
+    "@tailwindcss/forms": "0.5.9",
+    "sharp": "^0.33.5",
+    "svgo": "^3.3.2",
+    "tailwindcss": "3.4.17"
+  }
+}
