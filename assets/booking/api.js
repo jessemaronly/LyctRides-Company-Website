@@ -32,12 +32,12 @@
   }
   ApiError.prototype = Object.create(Error.prototype);
 
-  // Mock state for multi-step scenarios (price_changed, token_expired, etc.)
+  // Mock state for multi-step scenarios (price_changed, token_expired, slow_token, dedup by clientRequestId)
   var mockState = {
     submitAttempts: 0,
     lastTokenIssuedAt: 0,
-    lastClientRequestId: null,
-    lastResult: null,
+    seq: 0,
+    byReqId: {},
   };
 
   function delay(ms) {
@@ -183,7 +183,7 @@
     async formToken() {
       var mock = getMockMode();
       if (mock) {
-        await delay(60);
+        await delay(mock === 'slow_token' ? 800 : 60);
         mockState.lastTokenIssuedAt = Date.now();
         return { token: mockState.lastTokenIssuedAt + '.mocktoken00000000000000000000000000000000000000000000000000000000' };
       }
@@ -218,12 +218,13 @@
       var mock = getMockMode();
       var body = Object.assign({ lang: getLangCode() }, payload);
       if (mock) {
-        await delay(260);
+        await delay(220);
         mockState.submitAttempts += 1;
 
-        // Idempotent replay for same clientRequestId once succeeded
-        if (mockState.lastResult && mockState.lastClientRequestId === body.clientRequestId) {
-          return mockState.lastResult;
+        var reqKey = String(body.clientRequestId || '').toLowerCase();
+        // Idempotent replay by clientRequestId (matches platform P1 dedup)
+        if (reqKey && mockState.byReqId[reqKey]) {
+          return mockState.byReqId[reqKey];
         }
 
         if (mock === 'error') {
@@ -251,21 +252,26 @@
           if (mockState.submitAttempts === 1) {
             throw new ApiError(400, { code: 'FORM_TOKEN_INVALID' }, 'Form token expired');
           }
-          // Assert ≥ 3000ms elapsed since fresh token was issued (W2 §4 requirement)
           var elapsed = Date.now() - mockState.lastTokenIssuedAt;
           if (elapsed < 3000) {
             throw new Error('Mock assertion failed: retry waited only ' + elapsed + 'ms (< 3000ms) after re-fetching formToken');
           }
         }
+        if (mock === 'slow_token') {
+          var elapsedFirst = Date.now() - mockState.lastTokenIssuedAt;
+          if (!body.formToken || elapsedFirst < 3000) {
+            throw new Error('Mock assertion failed: initial submit waited only ' + elapsedFirst + 'ms (< 3000ms) after slow formToken');
+          }
+        }
 
+        mockState.seq += 1;
         var today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
         var res = {
-          bookingNo: 'WEB' + today + '0001',
+          bookingNo: 'WEB' + today + String(mockState.seq).padStart(4, '0'),
           total: body.displayedTotal,
           currency: 'CNY',
         };
-        mockState.lastClientRequestId = body.clientRequestId;
-        mockState.lastResult = res;
+        if (reqKey) mockState.byReqId[reqKey] = res;
         return res;
       }
 

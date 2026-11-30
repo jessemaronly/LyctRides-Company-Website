@@ -683,6 +683,17 @@
 
       try {
         sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        // Codex P1-1: generate a fresh idempotency key for every new draft from homepage
+        if (typeof options.onSubmit !== 'function') {
+          var newReqId = (global.crypto && typeof global.crypto.randomUUID === 'function')
+            ? global.crypto.randomUUID().toLowerCase()
+            : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                var r = (Math.random() * 16) | 0;
+                return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+              });
+          sessionStorage.setItem('lyct-booking-req-id', newReqId);
+          sessionStorage.removeItem('lyct-booking-confirmed');
+        }
       } catch (_) {}
 
       if (typeof options.onSubmit === 'function') {

@@ -211,16 +211,63 @@
       } catch (_) {}
     }
 
-    // Fetch form token immediately on page entry (so >= 3s elapses before human submits)
+    // Fetch form token immediately on page entry and track readiness (Codex P1-2)
+    var MIN_TOKEN_AGE_MS = 3100;
+    var tokenReceivedAt = 0;
+    var tokenPromise = null;
+    var quoteSeq = 0;
+
     function fetchToken() {
-      return global.LyctBookingApi.formToken()
+      state.formToken = '';
+      tokenReceivedAt = 0;
+      tokenPromise = global.LyctBookingApi.formToken()
         .then(function (r) {
           state.formToken = (r && r.token) || '';
+          tokenReceivedAt = state.formToken ? Date.now() : 0;
           return state.formToken;
         })
-        .catch(function () { return ''; });
+        .catch(function () {
+          state.formToken = '';
+          tokenReceivedAt = 0;
+          return '';
+        });
+      return tokenPromise;
     }
     fetchToken();
+
+    function ensureTokenReady() {
+      var p = (!state.formToken && tokenPromise) ? tokenPromise : (!state.formToken ? fetchToken() : Promise.resolve(state.formToken));
+      return p.then(function (tok) {
+        if (!tok) return fetchToken();
+        return tok;
+      }).then(function (tok) {
+        if (!tok) return '';
+        var waitMs = Math.max(0, MIN_TOKEN_AGE_MS - (Date.now() - tokenReceivedAt));
+        if (waitMs <= 0) return tok;
+        return new Promise(function (resolve) {
+          setTimeout(function () { resolve(state.formToken); }, waitMs);
+        });
+      });
+    }
+
+    function syncDraftToUrl(draft) {
+      try {
+        var qs = new URLSearchParams();
+        qs.set('t', draft.orderType);
+        qs.set('at', draft.useTime);
+        qs.set('o', draft.origin.address);
+        qs.set('oc', draft.origin.city);
+        if (draft.dest) {
+          qs.set('d', draft.dest.address);
+          qs.set('dc', draft.dest.city);
+        }
+        if (draft.direction && draft.direction !== 'ONE_WAY') qs.set('dir', draft.direction);
+        if (draft.returnTime) qs.set('rt', draft.returnTime);
+        var mock = global.LyctBookingApi && global.LyctBookingApi.getMockMode();
+        if (mock) qs.set('mock', mock);
+        global.history.replaceState(null, '', global.location.pathname + '?' + qs.toString());
+      } catch (_) {}
+    }
 
     function effectiveOrderType() {
       var ot = state.draft.orderType || 'CITY_TRIP';
@@ -246,8 +293,14 @@
     }
 
     function loadQuote() {
+      var seq = ++quoteSeq;
+      var prevSelected = state.selectedType;
+      // Codex P2-4: clear stale vehicles/selection while re-quoting so failed/in-flight quote cannot submit old price
       state.loading = true;
       state.quoteError = null;
+      state.submitError = null;
+      state.vehicles = [];
+      state.selectedType = null;
       render();
       var payload = {
         orderType: effectiveOrderType(),
@@ -260,17 +313,23 @@
       };
       global.LyctBookingApi.quote(payload)
         .then(function (res) {
+          if (seq !== quoteSeq) return; // Discard stale response
           state.loading = false;
           state.minLeadHours = (res && res.minLeadHours) || 2;
           state.estimatedKm = res ? res.estimatedKm : null;
           state.vehicles = (res && Array.isArray(res.vehicles)) ? res.vehicles : [];
-          if (!state.vehicles.some(function (v) { return v.vehicleType === state.selectedType; })) {
+          if (prevSelected && state.vehicles.some(function (v) { return v.vehicleType === prevSelected; })) {
+            state.selectedType = prevSelected;
+          } else {
             state.selectedType = state.vehicles[0] ? state.vehicles[0].vehicleType : null;
           }
           render();
         })
         .catch(function (err) {
+          if (seq !== quoteSeq) return; // Discard stale error
           state.loading = false;
+          state.vehicles = [];
+          state.selectedType = null;
           if (err && err.code === 'LEAD_TIME') {
             var hrs = (err.payload && err.payload.minLeadHours) || state.minLeadHours;
             state.quoteError = {
@@ -604,7 +663,7 @@
                 (state.submitError ? '<div class="bk-submit-error" role="alert">' + state.submitError + '</div>' : '') +
 
                 '<button type="submit" class="ly-btn ly-btn--primary ly-btn--lg" style="width:100%;margin-top:12px;"' +
-                  (state.submitting || !v ? ' disabled' : '') +
+                  (state.submitting || state.loading || Boolean(state.quoteError) || !v ? ' disabled' : '') +
                   (state.submitting ? ' aria-busy="true"' : '') + '>' +
                   esc(state.submitting ? t('Submitting…', '提交中…') : t('Submit Request', '提交预约')) +
                 '</button>' +
@@ -620,7 +679,7 @@
         '</div>' +
 
         // Mobile sticky Continue bar
-        (v ? (
+        (v && !state.loading && !state.quoteError ? (
           '<div class="bk-mobile-bar">' +
             '<div>' +
               '<div style="font-size:13px;color:var(--lyct-muted);">' + esc(v.name) + '</div>' +
@@ -651,6 +710,8 @@
                   state.draft = newDraft;
                   state.modifyOpen = false;
                   state.clientRequestId = resetRequestId();
+                  // Codex P2-3: keep URL query params synchronized with updated draft so refresh preserves it
+                  syncDraftToUrl(newDraft);
                   loadQuote();
                 },
               });
@@ -819,7 +880,7 @@
     }
 
     function submitBooking(isTokenRetry) {
-      if (state.submitting) return;
+      if (state.submitting || state.loading || state.quoteError) return;
       if (!validateForm()) return;
       var v = selectedVehicle();
       if (!v) return;
@@ -828,9 +889,16 @@
       state.submitError = null;
       render();
 
-      var payload = buildPayload();
-      global.LyctBookingApi.submit(payload)
-        .then(function (res) {
+      // Codex P1-2: ensure valid token has aged >= 3s before submitting (both initial and retry)
+      ensureTokenReady().then(function () {
+        var payload = buildPayload();
+        return global.LyctBookingApi.submit(payload).then(function (res) {
+          return { res: res, payload: payload };
+        });
+      })
+        .then(function (out) {
+          var res = out.res;
+          var payload = out.payload;
           state.submitting = false;
           var conf = {
             bookingNo: res.bookingNo,
@@ -861,13 +929,11 @@
             render();
             return;
           }
-          // 400 FORM_TOKEN_INVALID -> auto re-fetch token, wait >= 3000ms, retry ONCE with same clientRequestId
+          // 400 FORM_TOKEN_INVALID -> auto re-fetch token, wait >= 3s via ensureTokenReady, retry ONCE with same clientRequestId
           if (err && err.status === 400 && err.code === 'FORM_TOKEN_INVALID' && !isTokenRetry) {
             fetchToken().then(function () {
-              setTimeout(function () {
-                state.submitting = false;
-                submitBooking(true);
-              }, 3100);
+              state.submitting = false;
+              submitBooking(true);
             });
             return;
           }
