@@ -9,7 +9,8 @@
 - 新增 `assets/booking/widget.js`（三类用车切换、北京时间 `+08:00` 提前量校验、无障碍地址联想组合框、`origin.city`/`dest.city` 必填与手填城市选择、草稿写入 `sessionStorage['lyct-booking-draft']`）、`assets/booking/api.js`（5 个公开接口 + 全部 10 种 `?mock=` 场景，含 `token_expired` ≥3 秒重试断言）、`assets/booking/fees.js`（移植自平台仓 `8f20a9b` `fee-lines.ts`，前端不算金额）、`assets/booking/booking-page.js`、`assets/booking/booking.css`、`assets/booking/vehicle-placeholder.svg`。
 - 新增 `booking.html`（`noindex`）：顶部摘要与就地修改、左 8 列车型卡（骨架屏 / 重试 / 费用说明展开）、右 4 列信息表单（`SELF` 显式传 `booker: null`、E.164 区号、接机必填航班号、双向 409 `PRICE_CHANGED` 弹窗确认、400 `FORM_TOKEN_INVALID` 自动重领令牌并等满 3 秒重试、同页 `#confirmed` 成功态刷新可恢复）。
 - `assets/lyct-events.js` 新增 `reportBookingSubmit({ bookingNo })`（空 label 只推 `dataLayer`），`scripts/test-lyct-events.js` 扩至 17/17 通过。
-- 新增 `data/airports.json`（263 机场）与 `data/cities.json`（362 城市），均标注平台仓来源 commit `8f20a9b`。记录：Antigravity（aty）
+- 新增 `data/airports.json`（263 机场）与 `data/cities.json`（362 城市），均标注平台仓来源 commit `8f20a9b`。
+- 视觉与交互升级（用户 2026-11-30 拍板，同步更新 `DESIGN-TOKENS.md` §6/§7.3/§7.6/§7.7）：首页预订框升级为深色透明 iOS 液态玻璃（无边框底线字段 + 严格单行基线齐平）+ 呼吸果冻滑动切换药丸 + 自研玻璃态月历/15 分钟北京时间刻度/地址联想展开面板；`/booking.html` 升级为 Blacklane 竖版大片车型卡 + 快速切换药丸 + 平铺「服务包含」与点状引导线「费用明细」+ 右侧浅色液态玻璃面板与「为自己/为他人」大卡片单选；并修复 Codex 审出的 4 项问题（首页新草稿换幂等键、首提等令牌满 3 秒、就地修改同步 URL、重报 503 清旧车型禁提交）。记录：Antigravity（aty）
 
 ## 2026-11-30 | 施工 | 分支 feat/w1-foundation | W1 官网基础层完成（Tailwind 预编译、2026 品牌资源、自托管字体、统一导航页脚与主图导出）
 

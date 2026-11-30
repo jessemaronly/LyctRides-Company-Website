@@ -151,8 +151,14 @@
     return iso.replace('T', ' ').slice(0, 16) + ' (GMT+8)';
   }
 
+  var FLEET_IMAGE_FALLBACK = {
+    ELITE_SEDAN_5: '/images/e-class.jpg',
+    LUXURY_SEDAN_5: '/images/s-class.jpg',
+    EXECUTIVE_MPV_7: '/images/Mercedes-Benz V-class-1.jpg',
+  };
+
   function vehicleImageUrl(vehicleType) {
-    return '/images/vehicles/' + encodeURIComponent(vehicleType) + '.webp';
+    return FLEET_IMAGE_FALLBACK[vehicleType] || ('/images/vehicles/' + encodeURIComponent(vehicleType) + '.webp');
   }
 
   function init() {
@@ -395,7 +401,7 @@
       }
     }
 
-    function renderVehicleCards() {
+    function renderVehicleShowcase() {
       if (state.loading) {
         return '<div class="bk-skeleton-list">' + [1, 2, 3].map(function () {
           return '<div class="bk-skeleton ly-card"><div class="bk-skel-img"></div><div class="bk-skel-line"></div><div class="bk-skel-line bk-skel-line--short"></div></div>';
@@ -403,7 +409,7 @@
       }
       if (state.quoteError) {
         return (
-          '<div class="ly-card bk-error-box" role="alert">' +
+          '<div class="bk-glass-panel" role="alert">' +
             '<p style="color:var(--lyct-error);font-weight:500;margin:0 0 12px;">' + esc(state.quoteError.msg) + '</p>' +
             '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">' +
               '<button type="button" class="ly-btn ly-btn--primary ly-btn--sm" data-bk-retry>' + esc(t('Retry', '重试')) + '</button>' +
@@ -413,59 +419,92 @@
         );
       }
       if (!state.vehicles.length) {
-        return '<div class="ly-card"><p style="margin:0;color:var(--lyct-muted);">' + esc(t('No vehicles available for this itinerary.', '当前行程暂无可选车型。')) + '</p></div>';
+        return '<div class="bk-glass-panel"><p style="margin:0;color:var(--lyct-muted);">' + esc(t('No vehicles available for this itinerary.', '当前行程暂无可选车型。')) + '</p></div>';
       }
 
       var lang = isZh() ? 'cn' : 'en';
-      return '<div class="bk-vehicle-list" role="listbox" aria-label="' + esc(t('Available vehicles', '可选车型')) + '">' +
-        state.vehicles.map(function (v) {
-          var sel = v.vehicleType === state.selectedType;
-          var expanded = v.vehicleType === state.expandedFeeType;
-          var isPending = v.status !== 'ok' || v.total == null;
-          var priceHtml = isPending
-            ? '<span class="ly-vehicle-card__price-label">' + esc(t('Quote', '报价方式')) + '</span><span class="ly-vehicle-card__price ly-vehicle-card__price--pending">' + esc(t('Manual quote', '需人工报价')) + '</span>'
-            : '<span class="ly-vehicle-card__price-label">' + esc(t('Estimated', '预估价')) + '</span><span class="ly-vehicle-card__price">' + esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) + '</span>';
+      var v = selectedVehicle() || state.vehicles[0];
 
-          var feeDetails = '';
-          if (expanded) {
-            var lines = (Array.isArray(v.feeLines) ? v.feeLines : []).map(function (ln) {
-              var info = global.LyctBookingFees.formatLineLabel(ln, lang);
-              return '<div class="bk-fee-row"><span>' + esc(info.title) + (info.detail ? ' <em>' + esc(info.detail) + '</em>' : '') + '</span><span>' + esc(global.LyctBookingFees.formatCurrency(ln.amount, v.currency)) + '</span></div>';
-            }).join('');
-            var notes = global.LyctBookingFees.formatFootnotes(v, lang).map(function (n) {
-              return '<li>' + esc(n) + '</li>';
-            }).join('');
-            feeDetails =
-              '<div class="bk-fee-drawer">' +
-                (lines || '<p class="bk-fee-pending">' + esc(t('Our concierge will provide a tailored quote for this route.', '该路线将由客服人工核价确认。')) + '</p>') +
-                '<ul class="bk-fee-notes">' + notes + '</ul>' +
-              '</div>';
-          }
-
-          return (
-            '<div class="ly-vehicle-card bk-vcard' + (sel ? ' ly-vehicle-card--selected' : '') + '" role="option" tabindex="0" aria-selected="' + sel + '" data-vehicle-select="' + esc(v.vehicleType) + '">' +
-              '<div class="bk-vcard__main">' +
-                '<div class="bk-vcard__img-wrap">' +
-                  '<img src="' + vehicleImageUrl(v.vehicleType) + '" alt="' + esc(v.name) + '" onerror="this.onerror=null;this.src=\'/assets/booking/vehicle-placeholder.svg\';" />' +
+      // 1. Horizontal Portrait Showcase Cards (Blacklane image_5.png)
+      var cardsHtml =
+        '<div class="bk-showcase-grid" role="listbox" aria-label="' + esc(t('Available vehicles', '可选车型')) + '">' +
+          state.vehicles.map(function (item) {
+            var sel = item.vehicleType === state.selectedType;
+            var isPending = item.status !== 'ok' || item.total == null;
+            var priceText = isPending
+              ? '<span class="bk-pcard__price bk-pcard__price--pending">' + esc(t('Manual quote', '需人工报价')) + '</span>'
+              : '<span class="bk-pcard__price">' + esc(global.LyctBookingFees.formatCurrency(item.total, item.currency)) + '</span>';
+            return (
+              '<div class="bk-pcard bk-vcard' + (sel ? ' is-selected' : '') + '" role="option" tabindex="0" aria-selected="' + sel + '" data-vehicle-select="' + esc(item.vehicleType) + '">' +
+                '<div class="bk-pcard__stage">' +
+                  '<img src="' + vehicleImageUrl(item.vehicleType) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=\'/assets/booking/vehicle-placeholder.svg\';" />' +
                 '</div>' +
-                '<div class="bk-vcard__info">' +
-                  '<h3 class="ly-vehicle-card__title">' + esc(v.name) + '</h3>' +
-                  '<p class="ly-vehicle-card__model">' + esc(v.model) + '</p>' +
-                  '<div class="ly-vehicle-card__capacity">' +
-                    '<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> ' + esc(v.maxPassengers) + '</span>' +
-                    '<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg> ' + esc(v.maxLuggage) + '</span>' +
+                '<div class="bk-pcard__meta">' +
+                  '<div class="bk-pcard__top">' +
+                    '<h3 class="bk-pcard__name">' + esc(item.name) + '</h3>' +
+                    priceText +
                   '</div>' +
-                  '<button type="button" class="bk-fee-toggle" data-fee-toggle="' + esc(v.vehicleType) + '" aria-expanded="' + expanded + '">' +
-                    esc(expanded ? t('Hide fare details', '收起费用说明') : t('Fare details', '费用说明')) +
-                  '</button>' +
+                  '<div style="font-size:12px;color:var(--lyct-muted);margin-bottom:8px;">' + esc(item.model) + '</div>' +
+                  '<div class="bk-pcard__cap">' +
+                    '<span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> ' + esc(item.maxPassengers) + '</span>' +
+                    '<span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg> ' + esc(item.maxLuggage) + '</span>' +
+                  '</div>' +
                 '</div>' +
-                '<div class="ly-vehicle-card__price-col">' + priceHtml + '</div>' +
-              '</div>' +
-              feeDetails +
-            '</div>'
-          );
-        }).join('') +
-      '</div>';
+              '</div>'
+            );
+          }).join('') +
+        '</div>';
+
+      // 2. Quick-switch Vehicle Pills Bar (Blacklane image_7/8.png)
+      var quickBarHtml =
+        '<div class="bk-quick-bar">' +
+          state.vehicles.map(function (item) {
+            var sel = item.vehicleType === state.selectedType;
+            var pTxt = (item.status === 'ok' && item.total != null)
+              ? global.LyctBookingFees.formatCurrency(item.total, item.currency)
+              : t('Manual quote', '需人工报价');
+            return '<button type="button" class="bk-quick-pill' + (sel ? ' is-selected' : '') + '" data-vehicle-select="' + esc(item.vehicleType) + '"><span>' + esc(item.name) + '</span><span>' + esc(pTxt) + '</span></button>';
+          }).join('') +
+        '</div>';
+
+      // 3. What's Included (Blacklane image_7.png)
+      var includedHtml =
+        '<section class="bk-detail-section">' +
+          '<h2 class="ly-h2" style="color:var(--lyct-navy);margin:0;">' + esc(t("What's included", '服务包含')) + '</h2>' +
+          '<div class="bk-included-grid">' +
+            '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>' + esc(t('Bilingual executive chauffeur', '双语礼宾管家全程服务')) + '</span></div>' +
+            '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>' + esc(t('Real-time flight & traffic tracking', '实时航班与路况追踪')) + '</span></div>' +
+            '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span>' + esc(t('Assistance with luggage', '全程行李协助搬运')) + '</span></div>' +
+            '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>' + esc(t('24/7 LyctAI dispatch oversight', '24/7 调度中心与 LyctAI 护航')) + '</span></div>' +
+            '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg><span>' + esc(t('Complimentary water & chargers', '车内饮用水与多接口充电线')) + '</span></div>' +
+            '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>' + esc(t('Confirmed by concierge — no prepay', '客服确认后安排 · 无需在线预付')) + '</span></div>' +
+          '</div>' +
+        '</section>';
+
+      // 4. Price Breakdown with Dotted Leaders (Blacklane image_8.png)
+      var lines = (v && Array.isArray(v.feeLines)) ? v.feeLines.map(function (ln) {
+        var info = global.LyctBookingFees.formatLineLabel(ln, lang);
+        return (
+          '<div class="bk-breakdown-row">' +
+            '<span>' + esc(info.title) + (info.detail ? ' <span style="color:var(--lyct-muted);font-size:13px;">(' + esc(info.detail) + ')</span>' : '') + '</span>' +
+            '<span class="bk-breakdown-dots" aria-hidden="true"></span>' +
+            '<span class="bk-breakdown-amt">' + esc(global.LyctBookingFees.formatCurrency(ln.amount, v.currency)) + '</span>' +
+          '</div>'
+        );
+      }).join('') : '';
+
+      var notes = (v ? global.LyctBookingFees.formatFootnotes(v, lang) : []).map(function (n) {
+        return '<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="flex-shrink:0;margin-top:2px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>' + esc(n) + '</span></li>';
+      }).join('');
+
+      var breakdownHtml =
+        '<section class="bk-detail-section bk-fee-drawer">' +
+          '<h2 class="ly-h2" style="color:var(--lyct-navy);margin:0 0 12px;">' + esc(t('Price breakdown', '费用明细')) + '</h2>' +
+          (lines || '<p style="margin:0;color:var(--lyct-muted);font-size:14px;">' + esc(t('This route requires a tailored manual quote from our concierge.', '该路线将由客服人工核价确认，提交预约后客服会尽快与您联系。')) + '</p>') +
+          '<ul class="bk-breakdown-notes">' + notes + '</ul>' +
+        '</section>';
+
+      return cardsHtml + quickBarHtml + includedHtml + breakdownHtml;
     }
 
     function dialOptions(sel) {
@@ -500,7 +539,7 @@
           : t('The estimated fare has been updated to ' + global.LyctBookingFees.formatCurrency(state.priceModal.total, 'CNY') + '. Confirm to continue.', '预估价已更新为 ' + global.LyctBookingFees.formatCurrency(state.priceModal.total, 'CNY') + '，确认后重新提交。');
         priceModalHtml =
           '<div class="bk-modal-backdrop" role="dialog" aria-modal="true" aria-label="' + esc(t('Fare updated', '价格更新提示')) + '">' +
-            '<div class="bk-modal ly-card">' +
+            '<div class="bk-modal bk-glass-panel">' +
               '<h2 class="ly-h2" style="color:var(--lyct-navy);margin:0 0 12px;">' + esc(t('Estimated Fare Updated', '预估价已更新')) + '</h2>' +
               '<p style="margin:0 0 24px;color:var(--lyct-muted);">' + esc(modalMsg) + '</p>' +
               '<div style="display:flex;gap:12px;justify-content:flex-end;">' +
@@ -512,37 +551,40 @@
       }
 
       root.innerHTML =
-        // Top Summary Bar
-        '<section class="bk-summary ly-card">' +
-          '<div class="bk-summary__row">' +
-            '<div class="bk-summary__meta">' +
-              '<span class="bk-summary__pill">' + esc(t(typeLbl[0], typeLbl[1])) + '</span>' +
-              '<strong class="bk-summary__route">' + esc(routeText) + '</strong>' +
-              '<span class="bk-summary__time">' + esc(formatBjDisplay(state.draft.useTime)) +
-                (state.draft.returnTime ? ' · ' + esc(t('Return ', '返程 ')) + esc(formatBjDisplay(state.draft.returnTime)) : '') +
-              '</span>' +
-            '</div>' +
-            '<button type="button" class="ly-btn ly-btn--secondary ly-btn--sm" data-bk-modify aria-expanded="' + state.modifyOpen + '">' +
-              esc(state.modifyOpen ? t('Close', '收起') : t('Modify', '修改')) +
-            '</button>' +
-          '</div>' +
-          '<div id="bk-modify-host" class="bk-modify-host"' + (state.modifyOpen ? '' : ' hidden') + '></div>' +
-        '</section>' +
+        // Top Compact Liquid Glass Summary Pills (Blacklane image_5.png)
+        '<div class="bk-top-pills">' +
+          '<button type="button" class="bk-glass-pill" data-bk-modify aria-expanded="' + state.modifyOpen + '">' +
+            '<span class="bk-glass-pill__muted">' + esc(t(typeLbl[0], typeLbl[1])) + '</span>' +
+            '<strong class="bk-summary__route">' + esc(routeText) + '</strong>' +
+          '</button>' +
+          '<button type="button" class="bk-glass-pill" data-bk-modify aria-expanded="' + state.modifyOpen + '">' +
+            '<span>' + esc(formatBjDisplay(state.draft.useTime)) +
+              (state.draft.returnTime ? ' · ' + esc(t('Return ', '返程 ')) + esc(formatBjDisplay(state.draft.returnTime)) : '') +
+            '</span>' +
+            '<span class="bk-glass-pill__muted">' + esc(state.modifyOpen ? t('Close', '收起') : t('Edit', '修改')) + '</span>' +
+          '</button>' +
+        '</div>' +
+        '<div id="bk-modify-host" class="bk-modify-host"' + (state.modifyOpen ? '' : ' hidden') + '></div>' +
 
-        // Main 12-col Grid (8 left + 4 right)
+        // Main 2-column Layout
         '<div class="bk-layout">' +
           '<section class="bk-col-vehicles">' +
-            '<h1 class="ly-h1" style="color:var(--lyct-navy);margin:0 0 8px;">' + esc(t('Choose your vehicle', '选择您的车型')) + '</h1>' +
-            '<p style="color:var(--lyct-muted);margin:0 0 24px;">' + esc(t('All rides include a bilingual chauffeur and door-to-door service.', '全程配备双语礼宾管家，门到门准时守候。')) + '</p>' +
-            renderVehicleCards() +
+            '<h1 class="ly-h1" style="color:var(--lyct-navy);margin:0 0 20px;">' + esc(t('Choose your experience', '选择您的出行体验')) + '</h1>' +
+            renderVehicleShowcase() +
           '</section>' +
 
-          '<aside id="bk-form-panel" class="bk-col-form">' +
-            '<div class="ly-card bk-sticky-card">' +
+          '<aside id="bk-form-panel" class="bk-col-form bk-sticky-col">' +
+            '<div class="bk-glass-panel">' +
+              '<div class="bk-route-card">' +
+                '<span class="bk-route-card__badge">' + esc(t(typeLbl[0], typeLbl[1])) + '</span>' +
+                '<div class="bk-route-card__path">' + esc(routeText) + '</div>' +
+                '<div class="bk-route-card__time">' + esc(formatBjDisplay(state.draft.useTime)) + '</div>' +
+              '</div>' +
+
               '<div class="bk-selected-head">' +
                 '<div>' +
-                  '<div class="bk-kicker">' + esc(t('SELECTED VEHICLE', '已选车型')) + '</div>' +
                   '<div class="bk-selected-name">' + esc(v ? v.name : t('Select a vehicle', '请先选择车型')) + '</div>' +
+                  '<div style="font-size:13px;color:var(--lyct-muted);">' + esc(v ? v.model : '') + '</div>' +
                 '</div>' +
                 '<div class="bk-selected-price">' +
                   (v ? (v.status === 'ok' && v.total != null ? esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) : esc(t('Manual quote', '需人工报价'))) : '—') +
@@ -551,14 +593,12 @@
               '<p class="bk-price-disclaimer">' + esc(t('Final price confirmed by our concierge. No online payment required.', '最终价格以客服确认为准，无需在线付款。')) + '</p>' +
 
               '<form id="bk-submit-form" novalidate>' +
-                // Hidden honeypot
                 '<div style="position:absolute;left:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">' +
                   '<label>Leave blank <input type="text" name="hpField" tabindex="-1" autocomplete="off" value="' + esc(state.form.hpField) + '" /></label>' +
                 '</div>' +
 
-                // Domestic / International for airport
                 (isAirport() ? (
-                  '<div class="ly-field" style="margin-bottom:16px;">' +
+                  '<div class="ly-field" style="margin-bottom:14px;">' +
                     '<span class="ly-field__label">' + esc(t('Flight Type', '航班类型')) + '<span class="ly-field__req">*</span></span>' +
                     '<div class="bw-pill-group" role="radiogroup">' +
                       '<button type="button" class="bw-subpill" role="radio" aria-checked="' + (state.form.flightScope === 'DOMESTIC') + '" data-flight-scope="DOMESTIC">' + esc(t('Domestic', '国内航班')) + '</button>' +
@@ -567,16 +607,18 @@
                   '</div>'
                 ) : '') +
 
-                // Booking for SELF / OTHER
-                '<div class="ly-field" style="margin-bottom:16px;">' +
-                  '<span class="ly-field__label">' + esc(t('Booking for', '为谁预订')) + '<span class="ly-field__req">*</span></span>' +
-                  '<div class="bw-pill-group" role="radiogroup">' +
-                    '<button type="button" class="bw-subpill" role="radio" aria-checked="' + (state.form.bookingFor === 'SELF') + '" data-booking-for="SELF">' + esc(t('Myself', '为自己')) + '</button>' +
-                    '<button type="button" class="bw-subpill" role="radio" aria-checked="' + (state.form.bookingFor === 'OTHER') + '" data-booking-for="OTHER">' + esc(t('Someone else', '为他人')) + '</button>' +
-                  '</div>' +
+                // Blacklane-style Big Radio Cards for SELF / OTHER (image_5.png)
+                '<div class="bk-for-cards" role="radiogroup" aria-label="' + esc(t('Booking for', '为谁预订')) + '">' +
+                  '<button type="button" class="bk-for-card" role="radio" aria-checked="' + (state.form.bookingFor === 'SELF') + '" data-booking-for="SELF">' +
+                    '<span class="bk-for-card__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>' +
+                    '<span><span class="bk-for-card__title">' + esc(t('Book for myself', '为自己预订')) + '</span><span class="bk-for-card__sub">' + esc(t('Concierge contacts you directly', '客服将直接与您联系确认')) + '</span></span>' +
+                  '</button>' +
+                  '<button type="button" class="bk-for-card" role="radio" aria-checked="' + (state.form.bookingFor === 'OTHER') + '" data-booking-for="OTHER">' +
+                    '<span class="bk-for-card__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>' +
+                    '<span><span class="bk-for-card__title">' + esc(t('Book for a guest', '为他人预订')) + '</span><span class="bk-for-card__sub">' + esc(t('Provide booker and passenger details', '填写预订人与乘车人信息')) + '</span></span>' +
+                  '</button>' +
                 '</div>' +
 
-                // Booker fields (when OTHER)
                 (state.form.bookingFor === 'OTHER' ? (
                   '<div class="bk-booker-box">' +
                     '<p class="bk-subhead">' + esc(t('Booker Details (concierge contacts booker)', '预订人信息（客服将联系预订人）')) + '</p>' +
@@ -601,7 +643,6 @@
                   '</div>'
                 ) : '') +
 
-                // Passenger fields
                 '<div class="ly-field" style="margin-bottom:12px;">' +
                   '<label class="ly-field__label" for="bk-pname">' + esc(t('Passenger Name', '乘车人姓名')) + '<span class="ly-field__req">*</span></label>' +
                   '<input id="bk-pname" class="ly-field__input" type="text" value="' + esc(state.form.passengerName) + '" data-f="passengerName" placeholder="' + esc(t('2–50 characters', '2–50 个字')) + '" aria-required="true" />' +
@@ -643,7 +684,7 @@
                   '</div>'
                 ) : '') +
 
-                '<div class="ly-field" style="margin-bottom:16px;">' +
+                '<div class="ly-field" style="margin-bottom:14px;">' +
                   '<label class="ly-field__label" for="bk-note">' + esc(t('Notes (optional)', '备注（选填）')) + '</label>' +
                   '<textarea id="bk-note" class="ly-field__textarea" maxlength="500" data-f="note" placeholder="' + esc(t('Child seat, signage name, special requests…', '举牌姓名、儿童座椅或其他需求…')) + '">' + esc(state.form.note) + '</textarea>' +
                 '</div>' +
@@ -665,7 +706,7 @@
                 '<button type="submit" class="ly-btn ly-btn--primary ly-btn--lg" style="width:100%;margin-top:12px;"' +
                   (state.submitting || state.loading || Boolean(state.quoteError) || !v ? ' disabled' : '') +
                   (state.submitting ? ' aria-busy="true"' : '') + '>' +
-                  esc(state.submitting ? t('Submitting…', '提交中…') : t('Submit Request', '提交预约')) +
+                  esc(state.submitting ? t('Submitting…', '提交中…') : (v ? t('Select ' + v.name, '提交预约 · ' + v.name) : t('Submit Request', '提交预约'))) +
                 '</button>' +
               '</form>' +
 
@@ -678,7 +719,6 @@
           '</aside>' +
         '</div>' +
 
-        // Mobile sticky Continue bar
         (v && !state.loading && !state.quoteError ? (
           '<div class="bk-mobile-bar">' +
             '<div>' +
@@ -694,8 +734,7 @@
     }
 
     function bindDom() {
-      var modBtn = root.querySelector('[data-bk-modify]');
-      if (modBtn) {
+      root.querySelectorAll('[data-bk-modify]').forEach(function (modBtn) {
         modBtn.addEventListener('click', function () {
           state.modifyOpen = !state.modifyOpen;
           render();
@@ -710,7 +749,6 @@
                   state.draft = newDraft;
                   state.modifyOpen = false;
                   state.clientRequestId = resetRequestId();
-                  // Codex P2-3: keep URL query params synchronized with updated draft so refresh preserves it
                   syncDraftToUrl(newDraft);
                   loadQuote();
                 },
@@ -718,7 +756,7 @@
             }
           }
         });
-      }
+      });
 
       var retryBtn = root.querySelector('[data-bk-retry]');
       if (retryBtn) retryBtn.addEventListener('click', loadQuote);

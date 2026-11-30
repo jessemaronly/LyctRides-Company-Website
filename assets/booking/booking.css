@@ -1,6 +1,7 @@
 /* ==========================================================================
    Lyctrides · 2026 Home Hero & Booking Flow Styles (assets/booking/booking.css)
-   Uses only DESIGN-TOKENS.md variables & spacing scale.
+   iOS Liquid Glass + Breathing Jelly Pill + Blacklane-inspired Booking UX
+   Uses DESIGN-TOKENS.md brand palette (#0B1F3A, #000A1E, #F5F3EE, #C8A44A).
    ========================================================================== */
 
 /* ── 1. Homepage Hero (Desktop >= 760px / Mobile < 760px) ──────────────── */
@@ -97,9 +98,9 @@ html[lang^="zh"] .home-hero__eyebrow {
 
 .home-hero__dock {
   position: relative;
-  z-index: 10;
+  z-index: 20;
   max-width: 1120px;
-  margin: -24px auto 0;
+  margin: -28px auto 0;
   padding: 0 16px;
 }
 
@@ -108,23 +109,6 @@ html[lang^="zh"] .home-hero__eyebrow {
   font-size: 13px;
   color: var(--lyct-muted);
   margin: 12px 0 0;
-}
-
-/* Mobile (< 760px): segmented control uses paper surface above the booking card */
-@media (max-width: 759px) {
-  .home-hero__dock .bw-seg-photo {
-    background-color: #ECE9E1;
-    border-color: var(--lyct-line);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  .home-hero__dock .bw-seg-photo .ly-segmented__item {
-    color: var(--lyct-muted);
-  }
-  .home-hero__dock .bw-seg-photo .ly-segmented__item[aria-checked="true"] {
-    background-color: var(--lyct-white);
-    color: var(--lyct-navy);
-  }
 }
 
 @media (min-width: 760px) {
@@ -140,7 +124,7 @@ html[lang^="zh"] .home-hero__eyebrow {
     background: var(--lyct-scrim-top), var(--lyct-scrim-bottom), var(--lyct-scrim-left);
   }
   .home-hero__copy-wrap {
-    padding: 23vh 48px 0;
+    padding: 21vh 48px 0;
   }
   .home-hero__copy {
     max-width: 620px;
@@ -162,41 +146,188 @@ html[lang^="zh"] .home-hero__eyebrow {
   }
 }
 
-/* ── 2. Booking Widget (.bw-*) ─────────────────────────────────────────── */
-.bw-seg-wrap {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 12px;
-}
-
-.bw-card {
-  background-color: rgba(245, 243, 238, 0.94);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--lyct-line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-float);
-  padding: 20px;
-}
-
-@media (min-width: 760px) {
-  .bw-card {
-    padding: 22px 26px;
+/* ── 2. iOS Liquid Glass + Breathing Jelly Pill (.bw-*) ────────────────── */
+@keyframes bwJellyBreathe {
+  0%, 100% {
+    box-shadow:
+      0 2px 10px rgba(0, 10, 30, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      0 0 0 0 rgba(200, 164, 74, 0.0);
+  }
+  50% {
+    box-shadow:
+      0 4px 16px rgba(0, 10, 30, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.60),
+      0 0 18px 0 rgba(255, 255, 255, 0.16);
   }
 }
 
-.bk-modify-host .bw-card {
-  background-color: var(--lyct-paper);
-  backdrop-filter: none;
-  box-shadow: none;
-  margin-top: 12px;
+@keyframes bwJellyStretch {
+  0%   { transform: translateX(var(--jelly-x, 0px)) scaleX(1) scaleY(1); }
+  38%  { transform: translateX(var(--jelly-x, 0px)) scaleX(1.13) scaleY(0.90); }
+  72%  { transform: translateX(var(--jelly-x, 0px)) scaleX(0.96) scaleY(1.04); }
+  100% { transform: translateX(var(--jelly-x, 0px)) scaleX(1) scaleY(1); }
+}
+
+.bw-seg-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.bw-jelly-seg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: rgba(0, 10, 30, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 12px 32px -12px rgba(0, 10, 30, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.bw-jelly-seg--light {
+  background: rgba(236, 233, 225, 0.78);
+  border-color: rgba(11, 31, 58, 0.10);
+  box-shadow:
+    0 4px 16px -6px rgba(0, 10, 30, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.bw-jelly-thumb {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(245, 243, 238, 0.88) 100%);
+  transform: translateX(var(--jelly-x, 4px));
+  width: var(--jelly-w, 88px);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: bwJellyBreathe 3.8s ease-in-out infinite;
+}
+
+.bw-jelly-seg--light .bw-jelly-thumb {
+  background: var(--lyct-navy);
+  animation: none;
+  box-shadow: 0 4px 12px -4px rgba(11, 31, 58, 0.35);
+}
+
+.bw-jelly-thumb.is-bouncing {
+  animation: bwJellyStretch 440ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bw-jelly-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 220ms var(--lyct-ease), transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bw-jelly-btn:active {
+  transform: scale(0.94);
+}
+
+.bw-jelly-btn[aria-checked="true"] {
+  color: var(--lyct-navy);
+  font-weight: 600;
+}
+
+.bw-jelly-seg--light .bw-jelly-btn {
+  color: var(--lyct-muted);
+}
+.bw-jelly-seg--light .bw-jelly-btn[aria-checked="true"] {
+  color: var(--lyct-paper);
+}
+
+/* Main iOS Liquid Glass Booking Bar (dark translucent on hero) */
+.bw-glass-bar {
+  position: relative;
+  border-radius: var(--r-lg);
+  background: rgba(0, 10, 30, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(28px) saturate(185%) brightness(1.04);
+  -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.04);
+  box-shadow:
+    0 28px 64px -20px rgba(0, 10, 30, 0.60),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  padding: 16px 20px 18px;
+  color: var(--lyct-white);
+  transition: box-shadow 260ms var(--lyct-ease), border-color 260ms var(--lyct-ease);
+}
+
+.bw-glass-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.03) 34%,
+    rgba(255, 255, 255, 0) 62%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+}
+
+.bw-glass-bar > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Light Liquid Glass variant (used inside booking.html Modify drawer) */
+.bw-glass-bar--light {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(11, 31, 58, 0.12);
+  color: var(--lyct-ink);
+  box-shadow:
+    0 12px 32px -14px rgba(0, 10, 30, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+.bw-glass-bar--light::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 55%);
+}
+
+/* Mobile (< 760px): keep crisp dark liquid glass overlapping hero bottom by 28px */
+@media (min-width: 760px) {
+  .bw-glass-bar {
+    padding: 18px 24px 20px;
+  }
 }
 
 .bw-subrow {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .bw-pill-group {
@@ -206,118 +337,232 @@ html[lang^="zh"] .home-hero__eyebrow {
 }
 
 .bw-subpill {
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 30px;
+  padding: 0 13px;
   border-radius: var(--r-pill);
-  border: 1px solid var(--lyct-line-strong);
-  background: var(--lyct-white);
-  color: var(--lyct-ink);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.86);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--lyct-dur-fast) var(--lyct-ease), color var(--lyct-dur-fast) var(--lyct-ease), border-color var(--lyct-dur-fast) var(--lyct-ease);
+  white-space: nowrap;
+  transition: all 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.bw-subpill:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.bw-subpill:active {
+  transform: scale(0.94);
+}
 .bw-subpill[aria-checked="true"] {
-  background-color: var(--lyct-navy);
+  background: var(--lyct-white);
+  border-color: var(--lyct-white);
+  color: var(--lyct-navy);
+  font-weight: 600;
+}
+
+.bw-glass-bar--light .bw-subpill,
+.bk-glass-panel .bw-subpill {
+  border-color: rgba(11, 31, 58, 0.18);
+  background: rgba(245, 243, 238, 0.7);
+  color: var(--lyct-navy);
+}
+.bw-glass-bar--light .bw-subpill[aria-checked="true"],
+.bk-glass-panel .bw-subpill[aria-checked="true"] {
+  background: var(--lyct-navy);
   border-color: var(--lyct-navy);
   color: var(--lyct-paper);
 }
 
-.bw-grid {
+/* Blacklane single-row underline fields — 100% baseline-aligned */
+.bw-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
-  align-items: start;
+  gap: 14px;
+  align-items: end;
 }
 
-.bw-grid > * {
+.bw-row > * {
   min-width: 0;
 }
 
 @media (min-width: 960px) {
-  .bw-grid {
-    grid-template-columns: minmax(200px, 1.15fr) minmax(240px, 1.35fr) minmax(260px, 1.2fr) 156px;
+  .bw-row {
+    grid-template-columns: minmax(190px, 1.15fr) minmax(230px, 1.45fr) minmax(132px, 0.82fr) minmax(112px, 0.72fr) 152px;
+    gap: 0;
     align-items: end;
+  }
+  .bw-row--single-loc {
+    grid-template-columns: minmax(280px, 2.1fr) minmax(150px, 0.9fr) minmax(126px, 0.8fr) 156px;
+  }
+  .bw-col {
+    padding: 0 16px;
+    border-right: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .bw-col:first-child {
+    padding-left: 0;
+  }
+  .bw-col--last-field {
+    border-right: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .bw-glass-bar--light .bw-col,
+  .bw-glass-bar--light .bw-col--last-field {
+    border-right-color: rgba(11, 31, 58, 0.12);
+  }
+  .bw-submit-col {
+    padding-left: 16px;
   }
 }
 
-.bw-dt-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 8px;
-}
-
-.bw-dt-pair .ly-field {
+.bw-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   min-width: 0;
 }
 
-.bw-dt-pair .ly-field__input {
-  padding: 0 10px;
-  font-size: 14px;
-}
-
-.bw-addr-row {
-  display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 8px;
-}
-
-.bw-city-select {
-  padding: 0 8px;
-  font-size: 14px;
-}
-
-.bw-combo-wrap {
-  position: relative;
-}
-
-.bw-listbox {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 80;
-  background: var(--lyct-white);
-  border: 1px solid var(--lyct-line);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-1);
-  list-style: none;
-  margin: 0;
-  padding: 6px;
-  max-height: 260px;
-  overflow-y: auto;
-}
-
-.bw-option {
-  padding: 8px 10px;
-  border-radius: var(--r-sm);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.bw-option:hover,
-.bw-option.is-active {
-  background-color: var(--lyct-paper);
-}
-
-.bw-option__name {
-  font-size: 14px;
+.bw-label {
+  font-family: var(--font-body);
+  font-size: 12px;
   font-weight: 500;
+  line-height: 1.25;
+  color: rgba(245, 243, 238, 0.76);
+  margin: 0 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bw-glass-bar--light .bw-label {
+  color: var(--lyct-muted);
+}
+
+.bw-underline-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.30);
+  transition: border-color 200ms var(--lyct-ease);
+}
+
+.bw-underline-ctrl:focus-within,
+.bw-underline-ctrl.is-open {
+  border-bottom-color: var(--lyct-gold);
+}
+
+.bw-glass-bar--light .bw-underline-ctrl {
+  border-bottom-color: rgba(11, 31, 58, 0.24);
+}
+.bw-glass-bar--light .bw-underline-ctrl:focus-within,
+.bw-glass-bar--light .bw-underline-ctrl.is-open {
+  border-bottom-color: var(--lyct-navy);
+}
+
+.bw-input,
+.bw-trigger {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--lyct-white);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 400;
+  padding: 0 !important;
+  margin: 0;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bw-input {
+  cursor: text;
+}
+.bw-input:focus,
+.bw-trigger:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.bw-input::placeholder,
+.bw-placeholder {
+  color: rgba(245, 243, 238, 0.56);
+}
+
+.bw-glass-bar--light .bw-input,
+.bw-glass-bar--light .bw-trigger {
+  color: var(--lyct-navy);
+}
+.bw-glass-bar--light .bw-input::placeholder,
+.bw-glass-bar--light .bw-placeholder {
+  color: var(--lyct-muted);
+}
+
+.bw-select-inline {
+  width: 100%;
+  height: 100%;
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--lyct-white);
+  font-family: var(--font-body);
+  font-size: 15px;
+  padding: 0 18px 0 0 !important;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.bw-select-inline:focus {
+  outline: none;
+  box-shadow: none;
+}
+.bw-select-inline option {
+  color: var(--lyct-ink);
+  background: var(--lyct-white);
+}
+.bw-glass-bar--light .bw-select-inline {
   color: var(--lyct-navy);
 }
 
-.bw-option__addr {
+.bw-city-mini {
+  flex-shrink: 0;
+  max-width: 72px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--lyct-white);
   font-size: 12px;
-  color: var(--lyct-muted);
+  cursor: pointer;
+}
+.bw-city-mini option {
+  color: var(--lyct-ink);
+  background: var(--lyct-white);
+}
+.bw-glass-bar--light .bw-city-mini {
+  border-color: rgba(11, 31, 58, 0.18);
+  background: rgba(245, 243, 238, 0.85);
+  color: var(--lyct-navy);
 }
 
-.bw-hint {
-  font-size: 12px;
-  color: var(--lyct-muted);
+.bw-chevron {
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition: transform 220ms var(--lyct-ease);
+}
+.bw-underline-ctrl.is-open .bw-chevron {
+  transform: rotate(180deg);
 }
 
 .bw-submit-col {
@@ -327,18 +572,256 @@ html[lang^="zh"] .home-hero__eyebrow {
 
 .bw-submit-btn {
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+  box-shadow: 0 8px 20px -8px rgba(11, 31, 58, 0.65);
+}
+
+/* Return trip row for Round-trip Intercity */
+.bw-return-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.bw-glass-bar--light .bw-return-row {
+  border-top-color: rgba(11, 31, 58, 0.10);
+}
+
+/* ── 3. Expanded Glass Drawer inside Booking Bar (Calendar / Time / Suggest) ── */
+.bw-drawer {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  animation: bwDrawerIn 240ms var(--lyct-ease);
+}
+.bw-glass-bar--light .bw-drawer {
+  border-top-color: rgba(11, 31, 58, 0.10);
+}
+
+@keyframes bwDrawerIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Custom Glass Calendar (Blacklane image_4.png style) */
+.bw-cal {
+  max-width: 340px;
+  margin: 0 auto;
+  background: rgba(0, 10, 30, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--r-md);
+  padding: 16px;
+}
+.bw-glass-bar--light .bw-cal {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(11, 31, 58, 0.12);
+}
+
+.bw-cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.bw-glass-bar--light .bw-cal__head {
+  border-bottom-color: var(--lyct-line);
+}
+
+.bw-cal__month {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bw-cal__nav {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 180ms var(--lyct-ease);
+}
+.bw-cal__nav:hover { background: rgba(255, 255, 255, 0.14); }
+.bw-glass-bar--light .bw-cal__nav { border-color: var(--lyct-line-strong); }
+.bw-glass-bar--light .bw-cal__nav:hover { background: var(--lyct-paper); }
+
+.bw-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.bw-cal__dow {
+  font-size: 12px;
+  color: rgba(245, 243, 238, 0.56);
+  padding: 4px 0 8px;
+}
+.bw-glass-bar--light .bw-cal__dow { color: var(--lyct-muted); }
+
+.bw-cal__day {
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 160ms var(--lyct-ease), transform 140ms var(--lyct-ease);
+}
+.bw-cal__day:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+.bw-glass-bar--light .bw-cal__day:hover:not(:disabled) {
+  background: var(--lyct-paper);
+}
+.bw-cal__day.is-selected {
+  background: var(--lyct-white);
+  color: var(--lyct-navy);
+  font-weight: 600;
+}
+.bw-glass-bar--light .bw-cal__day.is-selected {
+  background: var(--lyct-navy);
+  color: var(--lyct-paper);
+}
+.bw-cal__day:disabled {
+  opacity: 0.32;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* Custom 15-min Beijing Time Picker */
+.bw-time-panel {
+  max-width: 480px;
+  margin: 0 auto;
+}
+.bw-time-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: rgba(245, 243, 238, 0.72);
+  margin-bottom: 10px;
+}
+.bw-glass-bar--light .bw-time-head { color: var(--lyct-muted); }
+
+.bw-time-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.bw-time-slot {
+  height: 34px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.bw-time-slot:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+.bw-time-slot.is-selected {
+  background: var(--lyct-white);
+  border-color: var(--lyct-white);
+  color: var(--lyct-navy);
+  font-weight: 600;
+}
+.bw-time-slot:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+.bw-glass-bar--light .bw-time-slot {
+  border-color: var(--lyct-line);
+  background: var(--lyct-white);
+  color: var(--lyct-navy);
+}
+.bw-glass-bar--light .bw-time-slot.is-selected {
+  background: var(--lyct-navy);
+  border-color: var(--lyct-navy);
+  color: var(--lyct-paper);
+}
+
+/* Address Suggestions Glass Listbox (Blacklane image_3.png style) */
+.bw-suggest-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  background: rgba(0, 10, 30, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--r-md);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.bw-glass-bar--light .bw-suggest-list {
+  background: var(--lyct-white);
+  border-color: var(--lyct-line);
+}
+
+.bw-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background-color 140ms var(--lyct-ease);
+}
+.bw-option:hover,
+.bw-option.is-active {
+  background: rgba(255, 255, 255, 0.12);
+}
+.bw-glass-bar--light .bw-option:hover,
+.bw-glass-bar--light .bw-option.is-active {
+  background: var(--lyct-paper);
+}
+.bw-option__name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+}
+.bw-option__addr {
+  display: block;
+  font-size: 12px;
+  color: rgba(245, 243, 238, 0.68);
+  margin-top: 2px;
+}
+.bw-glass-bar--light .bw-option__addr {
+  color: var(--lyct-muted);
 }
 
 .bw-feedback {
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 13px;
-  min-height: 18px;
+  min-height: 0;
 }
-.bw-feedback--hint { color: var(--lyct-muted); }
-.bw-feedback--error { color: var(--lyct-error); font-weight: 500; }
+.bw-feedback:empty { display: none; }
+.bw-feedback--hint { color: rgba(245, 243, 238, 0.80); }
+.bw-feedback--error { color: #FCA5A5; font-weight: 500; }
+.bw-glass-bar--light .bw-feedback--hint { color: var(--lyct-muted); }
+.bw-glass-bar--light .bw-feedback--error { color: var(--lyct-error); }
 
-/* ── 3. Homepage Sections ──────────────────────────────────────────────── */
+/* ── 4. Homepage Sections ──────────────────────────────────────────────── */
 .home-sec {
   padding: var(--section-y-mobile) 20px;
 }
@@ -437,53 +920,55 @@ html[lang^="zh"] .home-sec__label {
   .home-ent-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* ── 4. Booking Page (/booking.html) ───────────────────────────────────── */
+/* ── 5. Booking Page (/booking.html) — Blacklane Experience + Liquid Glass ── */
 .bk-main {
   max-width: var(--container-wide);
   margin: 0 auto;
-  padding: 88px 20px 96px;
+  padding: 84px 20px 104px;
 }
 @media (min-width: 768px) {
-  .bk-main { padding: 104px 32px 112px; }
+  .bk-main { padding: 96px 32px 112px; }
 }
 @media (min-width: 1024px) {
-  .bk-main { padding: 112px 48px 120px; }
+  .bk-main { padding: 100px 48px 120px; }
 }
 
-.bk-summary {
-  margin-bottom: 32px;
-  padding: 20px 24px;
-}
-.bk-summary__row {
+/* Compact Liquid Glass Summary Pills (Blacklane image_5.png top bar) */
+.bk-top-pills {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
+  margin-bottom: 28px;
 }
-.bk-summary__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-}
-.bk-summary__pill {
+
+.bk-glass-pill {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 16px;
   border-radius: var(--r-pill);
-  background: var(--lyct-paper);
-  color: var(--lyct-navy);
-  font-size: 12px;
-  font-weight: 600;
-}
-.bk-summary__route {
-  font-size: 16px;
-  color: var(--lyct-navy);
-}
-.bk-summary__time {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(11, 31, 58, 0.12);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 2px 10px rgba(0, 10, 30, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   font-size: 14px;
+  color: var(--lyct-navy);
+  cursor: pointer;
+  transition: border-color 180ms var(--lyct-ease), transform 180ms var(--lyct-ease);
+}
+.bk-glass-pill:hover {
+  border-color: var(--lyct-navy);
+}
+.bk-glass-pill__muted {
   color: var(--lyct-muted);
+  font-size: 13px;
+}
+
+.bk-modify-host {
+  margin-bottom: 24px;
 }
 
 .bk-layout {
@@ -494,98 +979,336 @@ html[lang^="zh"] .home-sec__label {
 }
 @media (min-width: 1024px) {
   .bk-layout {
-    grid-template-columns: 7fr 5fr;
+    grid-template-columns: 7.4fr 4.6fr;
     gap: 36px;
   }
-  .bk-sticky-card {
+  .bk-sticky-col {
     position: sticky;
-    top: 96px;
+    top: 92px;
   }
 }
 
-.bk-vehicle-list,
-.bk-skeleton-list {
+/* Blacklane Horizontal Portrait Vehicle Showcase Cards (image_5.png) */
+.bk-showcase-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (min-width: 640px) {
+  .bk-showcase-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1120px) {
+  .bk-showcase-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.bk-pcard {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1.5px solid var(--lyct-line);
+  border-radius: var(--r-lg);
+  padding: 10px;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 12px rgba(0, 10, 30, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 220ms var(--lyct-ease), border-color 220ms var(--lyct-ease), box-shadow 220ms var(--lyct-ease);
 }
 
-.bk-vcard {
-  padding: 20px;
-}
-.bk-vcard__main {
-  display: grid;
-  grid-template-columns: 110px 1fr auto;
-  gap: 16px;
-  align-items: center;
-}
-@media (max-width: 560px) {
-  .bk-vcard__main {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
+.bk-pcard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px -12px rgba(0, 10, 30, 0.14);
 }
 
-.bk-vcard__img-wrap {
-  aspect-ratio: 4 / 3;
-  background: linear-gradient(180deg, var(--lyct-paper) 0%, var(--lyct-white) 100%);
+.bk-pcard.is-selected {
+  border-color: var(--lyct-navy);
+  box-shadow: 0 0 0 1px var(--lyct-navy), 0 12px 32px -14px rgba(11, 31, 58, 0.22);
+}
+
+.bk-pcard.is-selected::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--lyct-gold);
+  z-index: 2;
+}
+
+.bk-pcard__stage {
+  aspect-ratio: 4 / 3.4;
   border-radius: var(--r-md);
+  background: linear-gradient(180deg, #E8EEF2 0%, #F5F3EE 62%, #EFECE5 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
   overflow: hidden;
+  padding: 12px;
+  margin-bottom: 12px;
 }
-.bk-vcard__img-wrap img {
+
+.bk-pcard__stage img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.bk-fee-toggle {
-  margin-top: 10px;
-  padding: 0;
-  border: 0;
-  background: transparent;
+.bk-pcard__meta {
+  padding: 0 4px 4px;
+}
+
+.bk-pcard__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.bk-pcard__name {
   font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--lyct-navy);
+  margin: 0;
+}
+
+.bk-pcard__price {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--lyct-navy);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bk-pcard__price--pending {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lyct-muted);
+}
+
+.bk-pcard__cap {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--lyct-muted);
+}
+.bk-pcard__cap span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Sticky Quick Vehicle Switcher Pills (Blacklane image_7/8.png) */
+.bk-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0 18px;
+  border-bottom: 1px solid var(--lyct-line);
+  margin-bottom: 24px;
+}
+.bk-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--lyct-line);
+  background: rgba(255, 255, 255, 0.72);
   font-size: 13px;
   font-weight: 500;
   color: var(--lyct-navy);
-  text-decoration: underline;
-  text-underline-offset: 3px;
   cursor: pointer;
+  transition: all 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bk-quick-pill.is-selected {
+  border-color: var(--lyct-navy);
+  background: var(--lyct-navy);
+  color: var(--lyct-paper);
+}
+.bk-quick-pill span:last-child {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
 }
 
-.bk-fee-drawer {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--lyct-line);
-  font-size: 14px;
+/* What's Included Grid (Blacklane image_7.png) */
+.bk-detail-section {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(11, 31, 58, 0.08);
+  border-radius: var(--r-lg);
+  padding: 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0, 10, 30, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
-.bk-fee-row {
+
+.bk-included-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+.bk-included-item {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
   color: var(--lyct-ink);
 }
-.bk-fee-row em {
-  font-style: normal;
-  color: var(--lyct-muted);
-  font-size: 13px;
-  margin-left: 6px;
+.bk-included-item svg {
+  color: var(--lyct-navy);
 }
-.bk-fee-notes {
-  margin: 10px 0 0;
-  padding-left: 18px;
+
+/* Price Breakdown with Dotted Leaders (Blacklane image_8.png) */
+.bk-breakdown-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 15px;
+  color: var(--lyct-ink);
+}
+.bk-breakdown-dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--lyct-line-strong);
+  opacity: 0.5;
+  transform: translateY(-3px);
+}
+.bk-breakdown-amt {
+  font-weight: 600;
+  color: var(--lyct-navy);
+  font-variant-numeric: tabular-nums;
+}
+.bk-breakdown-notes {
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--lyct-line);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--lyct-muted);
+}
+.bk-breakdown-notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Right Liquid Glass Booking Card + Big Radio Cards (Blacklane image_5.png) */
+.bk-glass-panel {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgba(11, 31, 58, 0.10);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  box-shadow:
+    0 16px 40px -20px rgba(0, 10, 30, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.bk-route-card {
+  background: rgba(245, 243, 238, 0.76);
+  border: 1px solid var(--lyct-line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.bk-route-card__badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  background: var(--lyct-navy);
+  color: var(--lyct-paper);
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.bk-route-card__path {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lyct-navy);
+  line-height: 1.4;
+}
+.bk-route-card__time {
+  font-size: 12px;
+  color: var(--lyct-muted);
+  margin-top: 4px;
+}
+
+.bk-for-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.bk-for-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--lyct-line);
+  background: rgba(255, 255, 255, 0.82);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms var(--lyct-ease), background-color 180ms var(--lyct-ease);
+}
+.bk-for-card[aria-checked="true"] {
+  border-color: var(--lyct-navy);
+  background: var(--lyct-white);
+  box-shadow: 0 2px 10px rgba(11, 31, 58, 0.08);
+}
+.bk-for-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  background: var(--lyct-paper);
+  color: var(--lyct-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bk-for-card[aria-checked="true"] .bk-for-card__icon {
+  background: var(--lyct-navy);
+  color: var(--lyct-paper);
+}
+.bk-for-card__title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lyct-navy);
+}
+.bk-for-card__sub {
+  display: block;
   font-size: 12px;
   color: var(--lyct-muted);
 }
 
-.bk-skeleton {
-  animation: bkPulse 1.4s ease-in-out infinite;
+.bk-skeleton-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
 }
-.bk-skel-img { height: 76px; background: var(--lyct-paper); border-radius: var(--r-md); margin-bottom: 12px; }
+.bk-skeleton { animation: bkPulse 1.4s ease-in-out infinite; }
+.bk-skel-img { height: 140px; background: var(--lyct-paper); border-radius: var(--r-md); margin-bottom: 12px; }
 .bk-skel-line { height: 16px; background: var(--lyct-paper); border-radius: var(--r-sm); margin-bottom: 8px; }
 .bk-skel-line--short { width: 55%; }
 @keyframes bkPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
@@ -621,7 +1344,7 @@ html[lang^="zh"] .home-sec__label {
 .bk-price-disclaimer {
   font-size: 13px;
   color: var(--lyct-muted);
-  margin: 10px 0 20px;
+  margin: 10px 0 18px;
 }
 
 .bk-booker-box {
@@ -710,109 +1433,58 @@ html[lang^="zh"] .home-sec__label {
   align-items: center;
   justify-content: space-between;
   padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
-  background: rgba(245, 243, 238, 0.96);
+  background: rgba(245, 243, 238, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid var(--lyct-line);
 }
 @media (min-width: 1024px) {
   .bk-mobile-bar { display: none; }
 }
 
-/* Modal */
 .bk-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 90;
   background: rgba(0, 10, 30, 0.55);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
 }
-.bk-modal {
-  max-width: 440px;
-  width: 100%;
-}
+.bk-modal { max-width: 440px; width: 100%; }
 
-/* Confirmed state */
-.bk-confirmed {
-  max-width: 680px;
-  margin: 0 auto;
-}
+.bk-confirmed { max-width: 680px; margin: 0 auto; }
 .bk-confirmed__badge {
-  width: 52px;
-  height: 52px;
-  border-radius: var(--r-pill);
-  background: var(--lyct-success);
-  color: var(--lyct-white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
+  width: 52px; height: 52px; border-radius: var(--r-pill);
+  background: var(--lyct-success); color: var(--lyct-white);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
 }
-.bk-confirmed__lead {
-  font-size: 16px;
-  color: var(--lyct-muted);
-  margin: 0 0 24px;
-  line-height: 1.6;
-}
+.bk-confirmed__lead { font-size: 16px; color: var(--lyct-muted); margin: 0 0 24px; line-height: 1.6; }
 .bk-confirmed__summary {
-  border-top: 1px solid var(--lyct-line);
-  border-bottom: 1px solid var(--lyct-line);
-  padding: 16px 0;
-  margin: 0 0 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  border-top: 1px solid var(--lyct-line); border-bottom: 1px solid var(--lyct-line);
+  padding: 16px 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 12px;
 }
-.bk-confirmed__summary > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 15px;
-}
-.bk-confirmed__summary dt {
-  color: var(--lyct-muted);
-}
-.bk-confirmed__summary dd {
-  margin: 0;
-  font-weight: 500;
-  color: var(--lyct-navy);
-  text-align: right;
-}
-.bk-mono {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-}
-.bk-confirmed__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-.bk-confirmed__contacts {
-  padding-top: 16px;
-  border-top: 1px solid var(--lyct-line);
-}
-.bk-confirmed__contacts-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--lyct-muted);
-  margin: 0 0 10px;
-}
-.bk-contact-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
+.bk-confirmed__summary > div { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; }
+.bk-confirmed__summary dt { color: var(--lyct-muted); }
+.bk-confirmed__summary dd { margin: 0; font-weight: 500; color: var(--lyct-navy); text-align: right; }
+.bk-mono { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.bk-confirmed__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.bk-confirmed__contacts { padding-top: 16px; border-top: 1px solid var(--lyct-line); }
+.bk-confirmed__contacts-title { font-size: 13px; font-weight: 600; color: var(--lyct-muted); margin: 0 0 10px; }
+.bk-contact-links { display: flex; flex-wrap: wrap; gap: 20px; }
 .bk-contact-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--lyct-navy);
-  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 500; color: var(--lyct-navy); text-decoration: none;
 }
-.bk-contact-links a:hover {
-  text-decoration: underline;
+.bk-contact-links a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-jelly-thumb,
+  .bw-jelly-thumb.is-bouncing,
+  .bw-drawer {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }
