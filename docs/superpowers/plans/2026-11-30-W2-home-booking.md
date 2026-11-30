@@ -12,7 +12,9 @@
 - **首屏**
   - 主图：`<picture>`，桌面用 `hero-2026-*`，手机用竖版；`fetchpriority="high"` 并 `preload`。原图没到位时，先用 `--lyct-paper` 色块占位，并在代码里写 TODO。**不要用仓库里的旧照片。**
   - 遮罩只用 `--lyct-scrim-top` 和 `--lyct-scrim-bottom`。
-  - 品牌语和预订框的位置参考 Claude 的概念稿：品牌语在画面中下部居中，分段控件在它下方，预订框贴近首屏底部。概念稿截图见 PR 描述，只是参考，以 DESIGN-TOKENS 为准。
+  - 品牌语和预订框的位置参考 Claude 的概念稿 [`specs/assets/2026-11-30-hero-concept.jpg`](../specs/assets/2026-11-30-hero-concept.jpg)：品牌语在画面中下部居中，分段控件在它下方，预订框贴近首屏底部。
+    - 概念稿里的照片是临时的旧图，**不要使用**，主图用用户提供的新图。
+    - 概念稿只看布局；颜色、字号等细节以 DESIGN-TOKENS 为准。
 - 预订框是一个可复用组件（任务 2），首页和预订页共用。
 - SEO：`<title>` 改为「光年出行 Lyctrides｜始终如约 · 商务用车预约」（英文版同义）。meta description 和 `h1` 都要有，`h1` 就是品牌语。
 
