@@ -61,7 +61,7 @@
   - `lead_time`：返回 400
   - `throttled`：返回 429
   - `error`：网络失败
-  - `token_expired`：提交返回 400，期望页面自动重新获取令牌并重试一次
+  - `token_expired`：第一次提交返回 400 `FORM_TOKEN_INVALID`。期望页面自动重新领令牌，**等满 3 秒**后用同一个 `clientRequestId` 重试一次。模拟层要断言重试和重新领令牌之间间隔 ≥3 秒
 - 所有文案中英双语。英文模式请求接口时带上 `lang: "en"`。
 
 ### 5. 数据

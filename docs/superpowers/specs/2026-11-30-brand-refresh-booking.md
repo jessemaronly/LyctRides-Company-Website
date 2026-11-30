@@ -112,7 +112,7 @@
 | 路线需人工报价 | 卡片显示"需人工报价"，仍然可以提交；成功页说明价格待客服确认 |
 | 价格变化（409 `PRICE_CHANGED`，双向） | 弹出确认："价格已更新为 ¥X"或"该路线需人工报价"，客人确认后重新提交，复用同一个 `clientRequestId` |
 | 该手机号待处理预约已满（400 `TOO_MANY_PENDING`） | 提示"该手机号已有待确认的预约，客服会尽快联系您"，并显示客服电话 |
-| 页面放太久，表单令牌过期（400） | 自动重新获取令牌，再提交一次 |
+| 表单令牌无效或过期（400 `FORM_TOKEN_INVALID`） | 自动重新领令牌，**等满 3 秒**后再提交一次，复用同一个 `clientRequestId`；还是失败就提示"页面已过期，请刷新后重试"。令牌要在**进入预订页时**就领，不要等到点提交才领（后端会把领到令牌后 3 秒内的提交当成机器人，返回"假成功"并丢弃） |
 | 英文模式 | 所有文案都有英文版；车型名和代表车型使用接口返回的英文 |
 
 ## 5. 接口约定（平台仓 spec 的副本）
@@ -182,7 +182,7 @@
 // 200（同一个 clientRequestId 重复提交，返回同一份结果）
 { "bookingNo": "WEB202611300001", "total": 680, "currency": "CNY" }
 // 409 { "code": "PRICE_CHANGED", "status": "ok", "total": 720 } / { "code": "PRICE_CHANGED", "status": "pending_quote", "total": null }
-// 400 { "code": "LEAD_TIME", "minLeadHours": 2 } / { "code": "TOO_MANY_PENDING" } / 字段校验错误
+// 400 { "code": "LEAD_TIME", "minLeadHours": 2 } / { "code": "TOO_MANY_PENDING" } / { "code": "FORM_TOKEN_INVALID" } / 字段校验错误
 // 429 请求过于频繁
 ```
 
