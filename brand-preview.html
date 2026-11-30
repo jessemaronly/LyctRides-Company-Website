@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32-2026.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/syne-600-latin-2026.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond-500-italic-latin-2026.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/albert-sans-400-latin-2026.woff2" crossorigin />
   <link rel="stylesheet" href="/assets/brand.css?v=20261130" />
   <link rel="stylesheet" href="/assets/tw.css?v=20261130" />
@@ -140,16 +140,48 @@
 
   <main class="preview-wrap">
     <div style="margin-bottom:48px;">
-      <p style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--lyct-muted);margin:0 0 8px;">DESIGN-TOKENS.md · 2026 BRAND SYSTEM</p>
-      <h1 style="font-size:clamp(34px,4vw,48px);font-weight:600;line-height:1.1;letter-spacing:-0.015em;color:var(--lyct-navy);margin:0 0 12px;">
+      <p style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--lyct-muted);margin:0 0 8px;">DESIGN-TOKENS.md · 2026 BRAND SYSTEM (PLAN B)</p>
+      <h1 class="ly-display" style="color:var(--lyct-navy);margin:0 0 14px;">
         <span class="lang-en">Always as Promised<span style="color:var(--lyct-gold);">.</span></span>
         <span class="lang-cn">始终如约<span style="color:var(--lyct-gold);">。</span></span>
       </h1>
       <p style="font-size:17px;color:var(--lyct-muted);max-width:640px;margin:0;">
-        <span class="lang-en">Internal component and token verification sheet for W1 Foundation. Not indexed.</span>
-        <span class="lang-cn">W1 基础层设计令牌与组件状态验收页（noindex，不入站点地图）。</span>
+        <span class="lang-en">Internal component and token verification sheet for W1 / W1.1 Foundation. Not indexed.</span>
+        <span class="lang-cn">W1 / W1.1 基础层设计令牌与组件状态验收页（noindex，不入站点地图）。</span>
       </p>
     </div>
+
+    <!-- Typography / 标题 (§4 Plan B) -->
+    <section class="preview-sec">
+      <h2 class="preview-sec__title"><span class="lang-en">Headings (§4 · Plan B)</span><span class="lang-cn">标题样式（§4 · 方案 B）</span></h2>
+      <p class="preview-sec__sub">
+        <span class="lang-en">English headings use Cormorant Garamond (500 italic for display, 600 regular for h1/h2); Chinese headings use self-hosted Noto Serif SC 500 slices.</span>
+        <span class="lang-cn">英文标题用 Cormorant Garamond（首页品牌语 500 斜体，其余 600 正体）；中文标题用自托管思源宋体 500 按需切片。</span>
+      </p>
+      <div class="ly-card" style="display:flex;flex-direction:column;gap:24px;">
+        <div style="padding-bottom:20px;border-bottom:1px solid var(--lyct-line);">
+          <div style="font-size:12px;font-weight:600;color:var(--lyct-muted);margin-bottom:8px;">display · EN 76/46px Cormorant 500 Italic · CN 62/36px 思源宋体 500 (0.12em)</div>
+          <div class="ly-display" style="color:var(--lyct-navy);">
+            <span class="lang-en">Always as Promised<span style="color:var(--lyct-gold);">.</span></span>
+            <span class="lang-cn">始终如约<span style="color:var(--lyct-gold);">。</span></span>
+          </div>
+        </div>
+        <div style="padding-bottom:20px;border-bottom:1px solid var(--lyct-line);">
+          <div style="font-size:12px;font-weight:600;color:var(--lyct-muted);margin-bottom:8px;">h1 · EN 52/36px Cormorant 600 · CN 44/30px 思源宋体 500 (0.06em)</div>
+          <div class="ly-h1" style="color:var(--lyct-navy);">
+            <span class="lang-en">Chauffeur Service Across Greater China</span>
+            <span class="lang-cn">大中华区高端礼宾出行</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--lyct-muted);margin-bottom:8px;">h2 · EN 34/28px Cormorant 600 · CN 30/24px 思源宋体 500 (0.04em)</div>
+          <div class="ly-h2" style="color:var(--lyct-navy);">
+            <span class="lang-en">Select Your Vehicle Class</span>
+            <span class="lang-cn">选择您的出行车型</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Colors -->
     <section class="preview-sec">

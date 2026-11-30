@@ -13,7 +13,8 @@
 - §6 新增 `partials/nav.html`、`partials/footer.html`、`assets/brand-nav.js` 与幂等同步脚本 `scripts/sync-partials.js`（连跑两次 0 diff）；首页 `data-nav="over-hero"` 滚动 >8px 切换米白与彩色 logo，语言切换同步切换 `nav-en-*` / `nav-cn-*`；原样保留 `<!-- BEIAN:start -->…<!-- BEIAN:end -->` 与法定名称。
 - §7 22 页 `<head>` 统一 favicon/manifest/theme-color/`og:image`/`twitter:image`/JSON-LD（`name: "Lyctrides"`、`legalName` 不变）。
 - §8 `scripts/build-hero.py` 导出 `assets/img/hero-2026-{1966,1600,1200}.{webp,jpg}`（不放大；1966 WebP 294.8KB ≤ 300KB，JPEG 432.9KB ≤ 450KB）。
-- 验证：三条必填 grep 均为 0；23 页无头 Chrome 检查 `pageerror = 0`；`node scripts/test-lyct-events.js` 13/13 通过。记录：Antigravity（aty）
+- W1.1 返工：标题字体改方案 B（删 Syne → 自托管 Cormorant Garamond 500/500i/600 + 思源宋体 500 全部 102 个 `unicode-range` 切片，价格数字改 Albert Sans 600，`h3` 保持 `--font-body`，23 页 preload 改为 Cormorant 500i + Albert Sans 400）；滚动后导航米白透明度 `80% → 92%`；重编 `assets/tw.css` 清理 10 个未用类；`brand-preview.html` 补「标题样式」一节。
+- 验证：三条必填 grep 均为 0；`syne` 残留 0；`brand-preview` 中文按需下载 8 个 `noto-serif-sc` 切片（英文 0 个）；`sync-partials.js` 与 `build-css.sh` 均幂等；23 页 `pageerror = 0`；`node scripts/test-lyct-events.js` 13/13 通过。记录：Antigravity（aty）
 
 ## 2026-11-30 | 规划 | 分支 claude/determined-mayer-l889jg | 2026 品牌改版 + 官网预订：规则、设计系统、施工单
 

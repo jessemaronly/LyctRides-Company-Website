@@ -35,8 +35,8 @@ module.exports = {
         headline: ['Albert Sans'],
         mono: ['JetBrains Mono'],
         // 2026 Brand font families (DESIGN-TOKENS.md §4 & §13)
-        display: ['Syne', 'Albert Sans', 'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
-        body: ['Albert Sans', 'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+        display: ['Cormorant Garamond', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'Georgia', 'serif'],
+        body: ['Albert Sans', 'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         sm: 'var(--r-sm, 8px)',
