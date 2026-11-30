@@ -2,6 +2,15 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-11-30 | 施工 | 分支 feat/w2-home-booking | W2 首页重做 + 预订页与模拟层（叠加于 feat/w1-foundation）
+
+按 `docs/superpowers/plans/2026-11-30-W2-home-booking.md` 与 `specs/2026-11-30-brand-refresh-booking.md` 完成 W2 全部 5 节（目标分支先指 `feat/w1-foundation`，不推 main、不部署）：
+- `index.html` 按需求 §3 重写 6 个区块（Plan B 首屏左上方三行文字 + 主图 `<picture>` + 可复用预订框 / 服务 4 卡 / 车型 4 卡 / 深夜蓝「始终如约」品牌段 / 企业客户段 / 统一页脚）；桌面 ≥760px 预订框悬浮底部，手机 <760px 照片与预订框分离并上压 24px。
+- 新增 `assets/booking/widget.js`（三类用车切换、北京时间 `+08:00` 提前量校验、无障碍地址联想组合框、`origin.city`/`dest.city` 必填与手填城市选择、草稿写入 `sessionStorage['lyct-booking-draft']`）、`assets/booking/api.js`（5 个公开接口 + 全部 10 种 `?mock=` 场景，含 `token_expired` ≥3 秒重试断言）、`assets/booking/fees.js`（移植自平台仓 `8f20a9b` `fee-lines.ts`，前端不算金额）、`assets/booking/booking-page.js`、`assets/booking/booking.css`、`assets/booking/vehicle-placeholder.svg`。
+- 新增 `booking.html`（`noindex`）：顶部摘要与就地修改、左 8 列车型卡（骨架屏 / 重试 / 费用说明展开）、右 4 列信息表单（`SELF` 显式传 `booker: null`、E.164 区号、接机必填航班号、双向 409 `PRICE_CHANGED` 弹窗确认、400 `FORM_TOKEN_INVALID` 自动重领令牌并等满 3 秒重试、同页 `#confirmed` 成功态刷新可恢复）。
+- `assets/lyct-events.js` 新增 `reportBookingSubmit({ bookingNo })`（空 label 只推 `dataLayer`），`scripts/test-lyct-events.js` 扩至 17/17 通过。
+- 新增 `data/airports.json`（263 机场）与 `data/cities.json`（362 城市），均标注平台仓来源 commit `8f20a9b`。记录：Antigravity（aty）
+
 ## 2026-11-30 | 施工 | 分支 feat/w1-foundation | W1 官网基础层完成（Tailwind 预编译、2026 品牌资源、自托管字体、统一导航页脚与主图导出）
 
 按 `docs/superpowers/plans/2026-11-30-W1-foundation.md` 完成全部 8 节（目标分支 `claude/determined-mayer-l889jg`，不推 main、不部署）：

@@ -14,6 +14,7 @@ const FOOTER_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'footer.html'), 
 // 22 site pages and their data-page values (only pages with desktop nav items highlight)
 const PAGES = [
   ['index.html', 'home', true],
+  ['booking.html', 'booking', false],
   ['services.html', 'services', false],
   ['vehicles.html', 'vehicles', false],
   ['enterprise.html', 'enterprise', false],

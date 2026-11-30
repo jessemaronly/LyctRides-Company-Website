@@ -26,6 +26,7 @@
   var LABELS = {
     // 「Contact Form Submit」· 2026-07-21 建 · 类别=提交潜在客户表单 · 计数=仅一次
     leadForm: 'wXdTCKHogdQcEIudtp9E',
+    bookingSubmit: '', // 官网散客预约提交 —— 待建转化操作后填
     phone: '',      // 点击电话号码 —— 待建转化操作后填
     email: '',      // 点击邮箱地址 —— 待建转化操作后填
   };
@@ -72,6 +73,16 @@
     report('leadForm', params);
   }
 
+  /**
+   * 官网散客预约提交成功后调用。由 booking.html 在 submit 成功回调里触发。
+   * @param {object} [data] 后端返回体，含 bookingNo 时用作 transaction_id 去重
+   */
+  function reportBookingSubmit(data) {
+    var params = {};
+    if (data && data.bookingNo) params.transaction_id = String(data.bookingNo);
+    report('bookingSubmit', params);
+  }
+
   /*
    * 全站自动绑定：点击电话 / 邮箱也是真实的询盘意图，一并上报。
    * 用事件委托挂在 document 上，动态插入的链接同样生效。
@@ -99,6 +110,7 @@
   // 暴露给页面内联脚本调用
   window.LyctTracking = {
     reportLeadForm: reportLeadForm,
+    reportBookingSubmit: reportBookingSubmit,
     report: report,
   };
 })(window, document);
