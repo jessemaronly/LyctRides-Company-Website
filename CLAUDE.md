@@ -45,7 +45,7 @@ nginx 对静态资源分两档缓存（2026-07-21 起）：
 
 - 纯静态站：HTML + Tailwind + vanilla JS，服务器上不构建（2026 改版起 Tailwind 预编译成静态 CSS 提交进仓库，见 W1 施工单）
 - 本地预览：`python3 -m http.server 8787`
-- 字体（2026 品牌版）：英文标题 Syne、英文正文 Albert Sans（自托管），中文用系统字体，不加载 Google Fonts
+- 字体（2026 品牌版，用户 2026-11-30 选方案 B）：标题英文 Cormorant Garamond、中文思源宋体；正文和界面英文 Albert Sans、中文系统黑体；全部自托管，不加载 Google Fonts
 - 颜色（2026 品牌版）：海军蓝 `#0B1F3A`、深夜蓝 `#000A1E`、米白 `#F5F3EE` 为主，金 `#C8A44A` 只做点缀。完整规则见 `DESIGN-TOKENS.md`
 
 ### 设计系统单一来源
