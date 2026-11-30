@@ -27,10 +27,12 @@
 
 | 输出 | 来源 |
 |---|---|
-| `assets/brand/lockup-h-color.svg` | `logo-svg/中英横排组合-彩色.svg` |
-| `assets/brand/lockup-h-reverse.svg` | `logo-svg/中英横排组合-反白.svg` |
-| `assets/brand/wordmark-color.svg` | `logo-svg/英文字标-彩色.svg` |
-| `assets/brand/wordmark-reverse.svg` | `logo-svg/英文字标-反白.svg` |
+| `assets/brand/nav-en-color.svg` | `logo-svg/图形加英文-方底-横排-彩色.svg` |
+| `assets/brand/nav-en-reverse.svg` | `logo-svg/图形加英文-方底-横排-反白.svg` |
+| `assets/brand/nav-cn-color.svg` | `logo-svg/图形加中文-方底-横排-彩色.svg` |
+| `assets/brand/nav-cn-reverse.svg` | `logo-svg/图形加中文-方底-横排-反白.svg` |
+| `assets/brand/footer-reverse.svg` | `logo-svg/图形加中英-方底-横排-反白.svg` |
+| `assets/brand/lockup-v-color.svg` | `logo-svg/中英上下组合-彩色.svg`（关于页等大块品牌展示用） |
 | `assets/brand/symbol-color.svg` | `logo-svg/图形-彩色.svg` |
 | `/favicon.ico`（根目录，新增） | `icons/favicon.ico` |
 | `assets/brand/favicon-2026.svg` | `icons/favicon.svg` |
@@ -62,8 +64,13 @@
 
 ### 6. 统一导航和页脚（22 个页面）
 - 新增 `partials/nav.html` 和 `partials/footer.html`，结构和样式按 DESIGN-TOKENS 7.1 和 7.8。
-  - 导航：logo（桌面用 `lockup-h-*`，手机用 `wordmark-*`）；"服务"下拉列出 8 个服务；企业用车；车型与管家；LyctAI；联系我们；语言切换；企业登录（`https://www.lyctrides.com/login`）；手机全屏菜单。
-  - 首页首屏状态（透明 + 反白 logo）通过 `<body data-nav="over-hero">` 切换；滚动超过 8px 后切换到米白毛玻璃。其他页面始终是米白状态。
+  - 导航内容：logo；"服务"下拉列出 8 个服务；企业用车；车型与管家；LyctAI；联系我们；语言切换；企业登录（`https://www.lyctrides.com/login`）；手机全屏菜单。
+  - **logo 跟语言和背景切换**（用户拍板，规则见 DESIGN-TOKENS 7.1 和第 10 节）：
+    - 英文模式用 `nav-en-*`，中文模式用 `nav-cn-*`，两张图分别放在 `lang-en` / `lang-cn` 里，跟着现有的语言切换显示。
+    - 首页首屏用 `*-reverse`（透明导航）；滚动后和所有子页用 `*-color`（米白导航）。
+    - 桌面高 32px，手机高 28px。
+  - 首页首屏状态通过 `<body data-nav="over-hero">` 开启；滚动超过 8px 后切换到米白毛玻璃，同时把 logo 换成彩色版。其他页面始终是米白状态和彩色 logo。
+  - 页脚 logo 用 `footer-reverse.svg`，中英文模式通用。
   - 页脚：**原样保留**现有的 `<!-- BEIAN:start --> … <!-- BEIAN:end -->` 备案块；版权行用法定名称。
 - 新增 `scripts/sync-partials.js`：把每个页面里 `<!-- NAV:start -->…<!-- NAV:end -->` 和 `<!-- FOOTER:start -->…<!-- FOOTER:end -->` 之间的内容替换成 partial。各页当前高亮哪一项，用 `<body data-page="…">` 传入。**同一个脚本连续跑两次，第二次不应产生任何改动。**
 - 删除旧导航和页脚，以及页脚 logo 上的 `brightness-0 invert`。

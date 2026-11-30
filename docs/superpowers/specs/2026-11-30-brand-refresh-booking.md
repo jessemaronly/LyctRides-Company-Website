@@ -30,19 +30,22 @@
 从上到下：
 
 1. **首屏**（占满一屏）
-   - 导航：透明，用反白 logo（见 DESIGN-TOKENS 7.1）。
-   - 品牌语：中文模式显示「始终如约」，下方配小号 `ALWAYS AS PROMISED`；英文模式显示 `Always as Promised.`。
+   - 导航：透明，用反白 logo。英文模式是"方底图形 + 英文"，中文模式是"方底图形 + 中文"；滚动后和子页换彩色版（见 DESIGN-TOKENS 7.1，用户 2026-11-30 拍板）。
+   - **文字区**（用户 2026-11-30 拍板：保留旧首页的小标题和介绍句，换新颜色，放左上方）。左对齐，与 logo 左边对齐，不压在人或车上。从上到下三行：
+     1. 小标题：`Lyctrides · Since 2018` /「光年出行 · 自 2018」。白色 88%，前面加一条 32px 的金色短线。
+     2. 标题：`Always as Promised.` /「始终如约。」，句点用金色。字体待用户从 A/B/C 三个方案里选。
+     3. 介绍句：`LyctAI-driven, premium chauffeur service across Greater China.` /「LyctAI 智能护航，礼遇每一程出行。」，白色 94%。
    - 分段控件：接送机 / 市内用车 / 包车·跨城。
    - 预订框：字段见 4.1；按钮文字为「选择车型 / View options」。
    - 预订框下方一行小字：「提前预约 · 客服确认后安排车辆」/ "Reserve ahead · confirmed by our concierge"。
-   - 主图：用户 2026-11-30 提供的图（白天，迈巴赫，司机开门）。照片上只叠顶部和底部两条遮罩。
+   - 主图：用户 2026-11-30 提供的图（白天，迈巴赫，司机开门）。照片上叠顶部、底部两条遮罩，外加一条只覆盖左侧文字区的遮罩（DESIGN-TOKENS 第 3 节）。
 2. **服务**：4 张卡片，每张一句话加"了解更多 ›"。分别是接送机（`/services/airport.html`）、市内用车（`/services/cityrides.html`）、包车与跨城（`/services/hourly.html`）、企业用车（`/enterprise.html`）。卡片后面放一个"全部服务 ›"文字链接。
 3. **车型**：一行展示 4 个代表车型（精英级轿车、豪华级轿车、尊享级 MPV、行政巴士），名称和代表车型取自平台车型目录。末尾放"查看全部车型 ›"。
 4. **品牌段**（深夜蓝底，全站唯一的深色品牌区块）：标题「始终如约」，下面是四条原则（沿用现有的准时、安静、保密、承诺文案，换新样式）。
 5. **企业客户**：一行讲清楚三件事——月结开票、专属客户经理、成本中心。配两个按钮：「企业开户咨询」（链接 `/contact.html`）和「企业登录 ›」。
 6. **页脚**。
 
-**删除：** 旧标题、"LyctRides · Since 2018"、Fleet / Chauffeur 两个链接、"Talk to Us / Explore Solutions"、"Plan your next journey" 三张卡片、首屏底部的覆盖地区那一行。
+**删除：** 旧标题 "Travel with Measure / Service with Manner"、Fleet / Chauffeur 两个链接、"Talk to Us / Explore Solutions"、"Plan your next journey" 三张卡片、首屏底部的覆盖地区那一行。（"Since 2018" 小标题和 LyctAI 介绍句**保留**，见上。）
 
 ## 4. 预订流程
 
