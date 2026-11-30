@@ -424,50 +424,70 @@
 
       var lang = isZh() ? 'cn' : 'en';
       var v = selectedVehicle() || state.vehicles[0];
+      var isPending = v.status !== 'ok' || v.total == null;
+      var stagePriceHtml = isPending
+        ? '<span class="bk-stage-price-val" style="font-size:22px;">' + esc(t('Manual quote', '需人工报价')) + '</span>'
+        : '<span class="bk-stage-price-lbl">' + esc(t('Estimated fare', '预估价')) + '</span>' +
+          '<span class="bk-stage-price-val">' + esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) + '</span>';
 
-      // 1. Horizontal Portrait Showcase Cards (Blacklane image_5.png)
-      var cardsHtml =
-        '<div class="bk-showcase-grid" role="listbox" aria-label="' + esc(t('Available vehicles', '可选车型')) + '">' +
+      // 1. Miniprogram-inspired 3D Showroom Stage + Liquid Glass Lens Selector
+      var lensHtml =
+        '<div class="bk-lens-track" role="listbox" aria-label="' + esc(t('Available vehicles', '可选车型')) + '">' +
+          '<span class="bk-lens-thumb" aria-hidden="true"></span>' +
           state.vehicles.map(function (item) {
             var sel = item.vehicleType === state.selectedType;
-            var isPending = item.status !== 'ok' || item.total == null;
-            var priceText = isPending
-              ? '<span class="bk-pcard__price bk-pcard__price--pending">' + esc(t('Manual quote', '需人工报价')) + '</span>'
-              : '<span class="bk-pcard__price">' + esc(global.LyctBookingFees.formatCurrency(item.total, item.currency)) + '</span>';
             return (
-              '<div class="bk-pcard bk-vcard' + (sel ? ' is-selected' : '') + '" role="option" tabindex="0" aria-selected="' + sel + '" data-vehicle-select="' + esc(item.vehicleType) + '">' +
-                '<div class="bk-pcard__stage">' +
-                  '<img src="' + vehicleImageUrl(item.vehicleType) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=\'/assets/booking/vehicle-placeholder.svg\';" />' +
-                '</div>' +
-                '<div class="bk-pcard__meta">' +
-                  '<div class="bk-pcard__top">' +
-                    '<h3 class="bk-pcard__name">' + esc(item.name) + '</h3>' +
-                    priceText +
-                  '</div>' +
-                  '<div style="font-size:12px;color:var(--lyct-muted);margin-bottom:8px;">' + esc(item.model) + '</div>' +
-                  '<div class="bk-pcard__cap">' +
-                    '<span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> ' + esc(item.maxPassengers) + '</span>' +
-                    '<span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg> ' + esc(item.maxLuggage) + '</span>' +
-                  '</div>' +
-                '</div>' +
-              '</div>'
+              '<button type="button" class="bk-lens-btn bk-vcard' + (sel ? ' is-selected' : '') + '" role="option" aria-selected="' + sel + '" data-vehicle-select="' + esc(item.vehicleType) + '">' +
+                '<span>' + esc(item.name) + '</span>' +
+              '</button>'
             );
           }).join('') +
         '</div>';
 
-      // 2. Quick-switch Vehicle Pills Bar (Blacklane image_7/8.png)
-      var quickBarHtml =
-        '<div class="bk-quick-bar">' +
+      var arrowsHtml = state.vehicles.length > 1 ? (
+        '<button type="button" class="bk-stage-nav bk-stage-nav--prev" data-stage-nav="-1" aria-label="' + esc(t('Previous vehicle', '上一车型')) + '">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
+        '</button>' +
+        '<button type="button" class="bk-stage-nav bk-stage-nav--next" data-stage-nav="1" aria-label="' + esc(t('Next vehicle', '下一车型')) + '">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>' +
+        '</button>'
+      ) : '';
+
+      var dotsHtml = state.vehicles.length > 1 ? (
+        '<div class="bk-tier-dots" aria-label="' + esc(t('Vehicle tier indicators', '车型档位指示')) + '">' +
           state.vehicles.map(function (item) {
             var sel = item.vehicleType === state.selectedType;
-            var pTxt = (item.status === 'ok' && item.total != null)
-              ? global.LyctBookingFees.formatCurrency(item.total, item.currency)
-              : t('Manual quote', '需人工报价');
-            return '<button type="button" class="bk-quick-pill' + (sel ? ' is-selected' : '') + '" data-vehicle-select="' + esc(item.vehicleType) + '"><span>' + esc(item.name) + '</span><span>' + esc(pTxt) + '</span></button>';
+            return '<button type="button" class="bk-tier-dot' + (sel ? ' is-active' : '') + '" data-vehicle-select="' + esc(item.vehicleType) + '" aria-label="' + esc(item.name) + '"></button>';
           }).join('') +
+        '</div>'
+      ) : '';
+
+      var showroomHtml =
+        '<div class="bk-showroom">' +
+          '<div class="bk-color-veil" aria-hidden="true"></div>' +
+          lensHtml +
+          '<div class="bk-stage" data-stage-key="' + esc(v.vehicleType) + '">' +
+            '<div class="bk-light-pool" aria-hidden="true"></div>' +
+            '<div class="bk-stage-arc" aria-hidden="true"></div>' +
+            '<div class="bk-ground-shadow" aria-hidden="true"></div>' +
+            '<div class="bk-stage-car-wrap">' +
+              '<img class="bk-stage-car" src="' + vehicleImageUrl(v.vehicleType) + '" alt="' + esc(v.name) + '" onerror="this.onerror=null;this.src=\'/assets/booking/vehicle-placeholder.svg\';" />' +
+            '</div>' +
+            arrowsHtml +
+          '</div>' +
+          dotsHtml +
+          '<div class="bk-stage-meta">' +
+            '<h2 class="ly-h2 bk-stage-title">' + esc(v.name) + '</h2>' +
+            '<p class="bk-stage-model">' + esc(v.model) + '</p>' +
+            '<div class="bk-stage-chips">' +
+              '<span class="bk-info-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> ' + esc(t('Up to ' + v.maxPassengers + ' passengers', '最多 ' + v.maxPassengers + ' 位乘客')) + '</span>' +
+              '<span class="bk-info-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg> ' + esc(t('Up to ' + v.maxLuggage + ' bags', '最多 ' + v.maxLuggage + ' 件行李')) + '</span>' +
+            '</div>' +
+            '<div class="bk-stage-price-row">' + stagePriceHtml + '</div>' +
+          '</div>' +
         '</div>';
 
-      // 3. What's Included (Blacklane image_7.png)
+      // 2. What's Included (Blacklane image_7.png)
       var includedHtml =
         '<section class="bk-detail-section">' +
           '<h2 class="ly-h2" style="color:var(--lyct-navy);margin:0;">' + esc(t("What's included", '服务包含')) + '</h2>' +
@@ -481,7 +501,7 @@
           '</div>' +
         '</section>';
 
-      // 4. Price Breakdown with Dotted Leaders (Blacklane image_8.png)
+      // 3. Price Breakdown with Dotted Leaders (Blacklane image_8.png)
       var lines = (v && Array.isArray(v.feeLines)) ? v.feeLines.map(function (ln) {
         var info = global.LyctBookingFees.formatLineLabel(ln, lang);
         return (
@@ -504,7 +524,7 @@
           '<ul class="bk-breakdown-notes">' + notes + '</ul>' +
         '</section>';
 
-      return cardsHtml + quickBarHtml + includedHtml + breakdownHtml;
+      return showroomHtml + includedHtml + breakdownHtml;
     }
 
     function dialOptions(sel) {
@@ -703,7 +723,7 @@
 
                 (state.submitError ? '<div class="bk-submit-error" role="alert">' + state.submitError + '</div>' : '') +
 
-                '<button type="submit" class="ly-btn ly-btn--primary ly-btn--lg" style="width:100%;margin-top:12px;"' +
+                '<button type="submit" class="ly-btn ly-btn--primary ly-btn--lg bk-cta-sweep" style="width:100%;margin-top:12px;"' +
                   (state.submitting || state.loading || Boolean(state.quoteError) || !v ? ' disabled' : '') +
                   (state.submitting ? ' aria-busy="true"' : '') + '>' +
                   esc(state.submitting ? t('Submitting…', '提交中…') : (v ? t('Select ' + v.name, '提交预约 · ' + v.name) : t('Submit Request', '提交预约'))) +
@@ -731,6 +751,27 @@
         priceModalHtml;
 
       bindDom();
+    }
+
+    var lastLensRect = null;
+
+    function positionLensThumb(animateFromPrev) {
+      var track = root.querySelector('.bk-lens-track');
+      var thumb = track && track.querySelector('.bk-lens-thumb');
+      var activeBtn = track && track.querySelector('.bk-lens-btn[aria-selected="true"]');
+      if (!track || !thumb || !activeBtn) return;
+      var targetX = activeBtn.offsetLeft;
+      var targetW = activeBtn.offsetWidth;
+      if (animateFromPrev && lastLensRect && (lastLensRect.x !== targetX || lastLensRect.w !== targetW)) {
+        thumb.style.transition = 'none';
+        thumb.style.setProperty('--lens-x', lastLensRect.x + 'px');
+        thumb.style.setProperty('--lens-w', lastLensRect.w + 'px');
+        void thumb.offsetWidth;
+        thumb.style.transition = '';
+      }
+      thumb.style.setProperty('--lens-x', targetX + 'px');
+      thumb.style.setProperty('--lens-w', targetW + 'px');
+      lastLensRect = { x: targetX, w: targetW };
     }
 
     function bindDom() {
@@ -763,8 +804,11 @@
 
       root.querySelectorAll('[data-vehicle-select]').forEach(function (card) {
         var pick = function () {
-          state.selectedType = card.getAttribute('data-vehicle-select');
-          render();
+          var nextType = card.getAttribute('data-vehicle-select');
+          if (nextType && nextType !== state.selectedType) {
+            state.selectedType = nextType;
+            render();
+          }
         };
         card.addEventListener('click', function (e) {
           if (e.target && e.target.closest && e.target.closest('[data-fee-toggle]')) return;
@@ -777,6 +821,20 @@
           }
         });
       });
+
+      root.querySelectorAll('[data-stage-nav]').forEach(function (navBtn) {
+        navBtn.addEventListener('click', function () {
+          if (state.vehicles.length < 2) return;
+          var dir = parseInt(navBtn.getAttribute('data-stage-nav') || '1', 10);
+          var idx = state.vehicles.findIndex(function (item) { return item.vehicleType === state.selectedType; });
+          if (idx < 0) idx = 0;
+          var nextIdx = (idx + dir + state.vehicles.length) % state.vehicles.length;
+          state.selectedType = state.vehicles[nextIdx].vehicleType;
+          render();
+        });
+      });
+
+      requestAnimationFrame(function () { positionLensThumb(true); });
 
       root.querySelectorAll('[data-fee-toggle]').forEach(function (btn) {
         btn.addEventListener('click', function (e) {
@@ -993,6 +1051,10 @@
           render();
         });
     }
+
+    global.addEventListener('resize', function () {
+      positionLensThumb(false);
+    });
 
     var mo = new MutationObserver(function () {
       if (state.confirmed) render();

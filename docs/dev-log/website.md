@@ -11,6 +11,7 @@
 - `assets/lyct-events.js` 新增 `reportBookingSubmit({ bookingNo })`（空 label 只推 `dataLayer`），`scripts/test-lyct-events.js` 扩至 17/17 通过。
 - 新增 `data/airports.json`（263 机场）与 `data/cities.json`（362 城市），均标注平台仓来源 commit `8f20a9b`。
 - 视觉与交互升级（用户 2026-11-30 拍板，同步更新 `DESIGN-TOKENS.md` §6/§7.3/§7.6/§7.7）：首页预订框升级为深色透明 iOS 液态玻璃（无边框底线字段 + 严格单行基线齐平）+ 呼吸果冻滑动切换药丸 + 自研玻璃态月历/15 分钟北京时间刻度/地址联想展开面板；`/booking.html` 升级为 Blacklane 竖版大片车型卡 + 快速切换药丸 + 平铺「服务包含」与点状引导线「费用明细」+ 右侧浅色液态玻璃面板与「为自己/为他人」大卡片单选；并修复 Codex 审出的 4 项问题（首页新草稿换幂等键、首提等令牌满 3 秒、就地修改同步 URL、重报 503 清旧车型禁提交）。记录：Antigravity（aty）
+- 视觉二轮精修（v3）：进一步打磨首页 iOS 26 液态玻璃通透度、镜面折射穹顶与呼吸光晕；`/booking.html` 选车区借鉴光年小程序 `vehicle-select` 改版为 3D 悬浮展台（氛围光幕 + 液态玻璃折射滑块选车条 + 呼吸光池 + 26s 慢旋轨道环 + 16:10 圆角悬浮车型相框 + 联动地面投影 + 拉伸档位点 + CTA 流光扫过），Playwright 全链路 E2E、390px 零溢出与 4 项 Codex 回归全部通过。记录：Antigravity（aty）
 
 ## 2026-11-30 | 施工 | 分支 feat/w1-foundation | W1 官网基础层完成（Tailwind 预编译、2026 品牌资源、自托管字体、统一导航页脚与主图导出）
 
