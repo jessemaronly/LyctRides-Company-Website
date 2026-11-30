@@ -45,7 +45,10 @@
 - **模拟层**：URL 带 `?mock=<场景>` 时不发真实请求。场景包括：
   - `ok`：三种类型都有合理的车型和价格
   - `pending`：部分车型需人工报价
-  - `price_changed`：提交时返回 409
+  - `price_changed`：提交时返回 409，价格从数字变成另一个数字
+  - `price_to_pending`：提交时返回 409，`status` 为 `pending_quote`、`total` 为 `null`
+  - `pending_to_price`：页面显示需人工报价，提交时返回 409，`status` 为 `ok`、带具体价格
+  - `too_many`：返回 400 `TOO_MANY_PENDING`
   - `lead_time`：返回 400
   - `throttled`：返回 429
   - `error`：网络失败

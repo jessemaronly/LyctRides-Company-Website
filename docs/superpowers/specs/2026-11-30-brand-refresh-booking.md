@@ -78,7 +78,7 @@
 
 | 字段 | 规则 |
 |---|---|
-| 为谁预订* | 为自己 / 为他人。选"为他人"时，额外填预订人的姓名*和手机号* |
+| 为谁预订* | 为自己 / 为他人。选"为他人"时，额外填预订人的姓名*、手机号*和邮箱（选填）。客服会联系预订人 |
 | 乘车人姓名* | 2–50 个字 |
 | 手机号* | 国际区号下拉（默认 +86，常用 +852 / +853 / +886 / +1 / +44 / +65 / +81 / +82），提交时转成 E.164 格式 |
 | 邮箱 | 选填，填了就校验格式 |
@@ -90,7 +90,9 @@
 
 隐藏字段：防机器人陷阱字段、表单令牌（`GET /api/public/leads/form-token`，沿用官网联系表单的机制）、`clientRequestId`（每份草稿生成一个 UUID v4，存在 `sessionStorage`；网络失败重试时必须复用同一个）。
 
-提交时把页面上显示的价格作为 `displayedTotal` 一起发给后端。后端会重新计算；如果价格变了，接口返回 `PRICE_CHANGED` 和新价格，页面要显示新价格，请客人再确认一次。
+提交时把页面上显示的价格作为 `displayedTotal` 一起发给后端；页面显示"需人工报价"时传 `null`。后端会重新计算，只要和页面显示的不一致，就返回 409 `PRICE_CHANGED`。不一致包括三种情况：数字变了、数字变成需人工报价、需人工报价变成了数字。页面要按返回的 `status` 和 `total` 更新显示，请客人再确认一次。
+
+**同一手机号限额**：同一个乘车人手机号 24 小时内最多 3 单待处理的预约，超出会返回 400 `TOO_MANY_PENDING`。
 
 ### 4.4 提交成功
 
@@ -108,6 +110,8 @@
 | 提交太频繁（429） | 提示"提交太频繁，请稍后再试" |
 | 网络失败 | 保留已填内容，可以重试（复用同一个 `clientRequestId`） |
 | 路线需人工报价 | 卡片显示"需人工报价"，仍然可以提交；成功页说明价格待客服确认 |
+| 价格变化（409 `PRICE_CHANGED`，双向） | 弹出确认："价格已更新为 ¥X"或"该路线需人工报价"，客人确认后重新提交，复用同一个 `clientRequestId` |
+| 该手机号待处理预约已满（400 `TOO_MANY_PENDING`） | 提示"该手机号已有待确认的预约，客服会尽快联系您"，并显示客服电话 |
 | 页面放太久，表单令牌过期（400） | 自动重新获取令牌，再提交一次 |
 | 英文模式 | 所有文案都有英文版；车型名和代表车型使用接口返回的英文 |
 
@@ -168,7 +172,7 @@
   "vehicleType": "ELITE_SEDAN_5",
   "displayedTotal": 680,               // 页面显示的价格；需人工报价时为 null
   "bookingFor": "SELF",                // SELF | OTHER
-  "booker": null,                      // OTHER 时填 { "name": "…", "phone": "+86…" }
+  "booker": null,                      // OTHER 时填 { "name": "…", "phone": "+86…", "email": null }，email 选填
   "passenger": { "name": "…", "phone": "+8613800000000", "email": null },
   "passengerCount": 2, "luggageCount": 2,
   "flightNo": "CX123", "note": null,
@@ -177,8 +181,8 @@
 }
 // 200（同一个 clientRequestId 重复提交，返回同一份结果）
 { "bookingNo": "WEB202611300001", "total": 680, "currency": "CNY" }
-// 409 { "code": "PRICE_CHANGED", "total": 720 }
-// 400 { "code": "LEAD_TIME", "minLeadHours": 2 } / 字段校验错误
+// 409 { "code": "PRICE_CHANGED", "status": "ok", "total": 720 } / { "code": "PRICE_CHANGED", "status": "pending_quote", "total": null }
+// 400 { "code": "LEAD_TIME", "minLeadHours": 2 } / { "code": "TOO_MANY_PENDING" } / 字段校验错误
 // 429 请求过于频繁
 ```
 
