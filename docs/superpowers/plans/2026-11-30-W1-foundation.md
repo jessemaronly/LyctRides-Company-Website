@@ -74,9 +74,12 @@
 - JSON-LD 里的 `logo` 改为 `https://www.lyctai.com/assets/brand/icon-512-2026.png`，`name` 改为 `Lyctrides`，`alternateName` 加上"光年出行"。**法定名称字段保持原样。**
 - 新增 `<meta name="theme-color" content="#F5F3EE">`。
 
-### 8. 首页主图导出（原图到位后再做，不阻塞本单）
-- 用户会把原图放到 marketing 仓 `06-官网/`。收到后复制到 `brand/2026/photos/`，导出 `assets/img/hero-2026-{3200,2400,1600}.{webp,jpg}` 和手机竖版 `hero-2026-m-1200x1800.{webp,jpg}`。
-- 2400 宽的 WebP 不超过 350KB。导出脚本放进 `scripts/`。
+### 8. 首页主图导出
+- 原图已到位：`brand/2026/photos/hero-maybach-s680-2026.png`（1966×1311，来自 marketing 仓 `451bf4a`）。
+- **不要放大**，原图宽度就是上限。桌面版导出 `assets/img/hero-2026-{1966,1600,1200}.{webp,jpg}`。
+- 手机版不用单独裁竖图，直接用 1200 宽的那张，靠 `object-position` 取景（见 W2）。
+- 1966 宽的 WebP 不超过 300KB，JPEG 不超过 450KB。导出脚本放进 `scripts/`。
+- 以后如果用户提供更高清的版本，用新文件名重新导出（比如 `hero-2026b-*`），不要覆盖旧文件。
 
 ## 不要做
 - 不改页面正文的版式和文案（W2 / W3 负责）。

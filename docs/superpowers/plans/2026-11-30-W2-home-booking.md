@@ -10,11 +10,20 @@
 ### 1. 首页 `index.html` 重做
 - 按需求第 3 节的六个区块重写。旧首页的大段内联 `<style>` 中已经用不到的部分要删掉；新样式只用 `brand.css` 的组件和 Tailwind token。
 - **首屏**
-  - 主图：`<picture>`，桌面用 `hero-2026-*`，手机用竖版；`fetchpriority="high"` 并 `preload`。原图没到位时，先用 `--lyct-paper` 色块占位，并在代码里写 TODO。**不要用仓库里的旧照片。**
+  - 主图：用 `<picture>` 引入 W1 导出的 `hero-2026-*`，加 `fetchpriority="high"` 并 `preload`。**不要用仓库里的旧照片。**
   - 遮罩只用 `--lyct-scrim-top` 和 `--lyct-scrim-bottom`。
-  - 品牌语和预订框的位置参考 Claude 的概念稿 [`specs/assets/2026-11-30-hero-concept.jpg`](../specs/assets/2026-11-30-hero-concept.jpg)：品牌语在画面中下部居中，分段控件在它下方，预订框贴近首屏底部。
-    - 概念稿里的照片是临时的旧图，**不要使用**，主图用用户提供的新图。
-    - 概念稿只看布局；颜色、字号等细节以 DESIGN-TOKENS 为准。
+  - 布局以 Claude 用真实主图验证过的概念稿为准：[`specs/assets/2026-11-30-hero-concept-v2.jpg`](../specs/assets/2026-11-30-hero-concept-v2.jpg)。上半张是中文模式，下半张是英文模式。
+    - **桌面（≥ 760px）**：
+      - 品牌语放在画面上部三分之一（树冠区域），居中，距导航约 6vh。**不要压在人或车上**：这张图的乘客、司机、车尾在画面中部。
+      - 分段控件和预订框贴近首屏底部。
+      - 主图 `object-position: 50% 60%`。
+    - **手机（< 760px）**：照片和预订框分开，参考 Blacklane 手机版。
+      - 照片区高约 `60svh`，`object-position: 70% 50%`，以司机为中心。品牌语放在照片上部。
+      - 预订框放在照片下方的米白底上，向上压住照片底边 24px。
+      - 分段控件放在预订框顶部，用米白底的样式（DESIGN-TOKENS 7.3）。
+      - 原因：手机上预订框高约 360px，叠在照片上会把人全部挡住，品牌语也会落到人身上（已实测）。
+    - 小号的 `ALWAYS AS PROMISED` 压在树叶上会看不清，加 `text-shadow: 0 1px 12px rgba(0,10,30,.5)`，大字品牌语也用同样的阴影。只给文字加阴影，logo 不加。
+    - 概念稿只看布局；颜色、字号等细节以 DESIGN-TOKENS 为准。预订框下方那行小字以需求总表第 3 节为准。
 - 预订框是一个可复用组件（任务 2），首页和预订页共用。
 - SEO：`<title>` 改为「光年出行 Lyctrides｜始终如约 · 商务用车预约」（英文版同义）。meta description 和 `h1` 都要有，`h1` 就是品牌语。
 
