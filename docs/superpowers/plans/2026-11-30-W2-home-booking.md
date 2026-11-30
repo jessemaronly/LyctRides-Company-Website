@@ -1,0 +1,67 @@
+# W2 · 首页 + 预订页 施工单
+
+- 施工：**Antigravity（aty）** ｜ 评审：Codex + Claude（验收）
+- 需求：[`specs/2026-11-30-brand-refresh-booking.md`](../specs/2026-11-30-brand-refresh-booking.md) 第 3、4、5 节 ｜ 规范：[`DESIGN-TOKENS.md`](../../../DESIGN-TOKENS.md)
+- 前置：W1 已验收。从 W1 的分支（或 W1 合并后的 `claude/determined-mayer-l889jg`）切出 `feat/w2-home-booking`，Draft PR 提到 `claude/determined-mayer-l889jg`。**不推 main，不部署。**
+- 平台接口（P1）可能还没上线：先接模拟层（`?mock=…`）开发，P1 上线后去掉对模拟层的默认依赖。
+
+## 任务
+
+### 1. 首页 `index.html` 重做
+- 按需求第 3 节的六个区块重写。旧首页的大段内联 `<style>` 中已经用不到的部分要删掉；新样式只用 `brand.css` 的组件和 Tailwind token。
+- **首屏**
+  - 主图：`<picture>`，桌面用 `hero-2026-*`，手机用竖版；`fetchpriority="high"` 并 `preload`。原图没到位时，先用 `--lyct-paper` 色块占位，并在代码里写 TODO。**不要用仓库里的旧照片。**
+  - 遮罩只用 `--lyct-scrim-top` 和 `--lyct-scrim-bottom`。
+  - 品牌语和预订框的位置参考 Claude 的概念稿：品牌语在画面中下部居中，分段控件在它下方，预订框贴近首屏底部。概念稿截图见 PR 描述，只是参考，以 DESIGN-TOKENS 为准。
+- 预订框是一个可复用组件（任务 2），首页和预订页共用。
+- SEO：`<title>` 改为「光年出行 Lyctrides｜始终如约 · 商务用车预约」（英文版同义）。meta description 和 `h1` 都要有，`h1` 就是品牌语。
+
+### 2. 预订框组件 `assets/booking/widget.js`
+- 三个类型、各自的字段、联想规则、提前量规则，全部按需求 4.1。
+- **时区**：用车时间一律按北京时间（`+08:00`）理解和提交，不管访客浏览器在哪个时区。日期最早可选到 `now + minLeadHours`。
+- 日期和时间先用原生 `<input type="date">` / `<input type="time">`，统一套上 `ly-field` 样式。
+- 地址联想做成无障碍组合框（`role="combobox"` 加 `listbox`），支持上下键选择和回车确认。
+- 点「选择车型」时先校验。通过后跳转：`/booking.html?t=<orderType>&at=<useTime>&o=<起点>&d=<终点>&dir=…&rt=…`。坐标存进 `sessionStorage`，键名用 `lyct-booking-draft`。
+
+### 3. 预订页 `booking.html`（新增）
+- 布局、各种状态、手机版，按需求 4.2–4.4。成功状态直接在同一页切换显示，并更新 URL 的 hash（`#confirmed`）。刷新成功页时，从 `sessionStorage` 恢复显示内容。
+- 车型卡按 DESIGN-TOKENS 7.6。车型图路径为 `images/vehicles/<vehicleType>.webp`，没有图时用统一的车辆剪影 SVG（`assets/booking/vehicle-placeholder.svg`）。
+- 费用说明：把平台仓 `apps/miniprogram-client/src/pages/vehicle-select/fee-lines.ts` 的展示规则移植到 `assets/booking/fees.js`，在文件头注明来源 commit。如果 P1 接口直接返回 `feeLines`，就只做格式化。**前端不计算任何金额。**
+- 表单：字段和校验按需求 4.3。手机号统一转成 E.164。表单令牌从 `GET /api/public/leads/form-token` 获取。`clientRequestId` 每份草稿生成一次，存在 `sessionStorage`。
+- 出错和边界情况：按需求 4.5 的表格逐条实现。
+- `<meta name="robots" content="noindex">`，不加进 sitemap。
+- 提交成功后调用 `LyctTracking.reportBookingSubmit({ bookingNo })`。在 `assets/lyct-events.js` 里新增这个方法，标签为空时只推 `dataLayer`、不调用 gtag，做法与 `reportLeadForm` 相同。同时补测试 `scripts/test-lyct-events.js`。
+
+### 4. 接口层 `assets/booking/api.js`
+- 封装 5 个接口：
+  - `rules()` → `GET /api/public/client-rates`
+  - `suggest()` → 地址联想
+  - `formToken()` → 表单令牌
+  - `quote()` → 估价
+  - `submit()` → 提交预约
+- 请求和返回的格式**严格按需求第 5 节**。
+- **模拟层**：URL 带 `?mock=<场景>` 时不发真实请求。场景包括：
+  - `ok`：三种类型都有合理的车型和价格
+  - `pending`：部分车型需人工报价
+  - `price_changed`：提交时返回 409
+  - `lead_time`：返回 400
+  - `throttled`：返回 429
+  - `error`：网络失败
+  - `token_expired`：提交返回 400，期望页面自动重新获取令牌并重试一次
+- 所有文案中英双语。英文模式请求接口时带上 `lang: "en"`。
+
+### 5. 数据
+- `data/airports.json`：从平台仓 `apps/miniprogram-client/src/utils/airports.ts` 转换而来，保留三字码、城市、中英文名和坐标。文件头注明来源 commit。
+
+## 不要做
+- 不改其他页面（W3）。
+- 不在前端计算、拼接或"修正"任何金额，只显示接口返回的值。
+- 不自动给客人发短信或邮件，也不调用任何发送类接口。
+
+## 交付
+- 一个 Draft PR，目标分支 `claude/determined-mayer-l889jg`。PR 描述附上：
+  - 1440 / 768 / 390 三种宽度 × 中文 / 英文两种模式的截图：首页、预订页（加载中 / 已加载 / 已选车 / 需人工报价 / 各种错误）、成功页；
+  - 只用键盘走完一单的录屏或逐步截图；
+  - 浏览器控制台没有报错的证明。
+- 在 `docs/dev-log/website.md` 顶部补一条记录，并署名。
+- P1 上线后，另开一个小 PR：去掉默认的模拟数据，用真实接口把三种类型各走一遍，并把需求中心里看到的结果截图附上。

@@ -2,6 +2,24 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-11-30 | 规划 | 分支 claude/determined-mayer-l889jg | 2026 品牌改版 + 官网预订：规则、设计系统、施工单
+
+用户拍板：
+- 全站换 2026 新品牌（marketing 仓 `d9f9a5e`）。英文品牌名改写 `Lyctrides`，中文统一「光年出行」；法定名称 `LyctRides Car Service Co., Ltd.` 不改。
+- 首页只留「始终如约 / Always as Promised」和预订框，主图用用户新提供的图。
+- 官网开放散客预约：进平台需求中心，来源为官网，与小程序散客相同；显示预估价，不在线付款。
+- 视觉参考 Blacklane 和 Apple。
+- 分工：Claude 只做规划和验收；Codex、Antigravity 施工；Cursor 额度用完暂停。
+
+本条改动：
+- 重写 `DESIGN-TOKENS.md`（新颜色、字体、组件、logo 用法，对比度逐项核算过）。
+- 更新 `CLAUDE.md` / `AGENTS.md` 的品牌红线：旧的"只用黑白两色""只写 LyctRides"作废。
+- 品牌原件复制到 `brand/2026/`。
+- 新增需求总表 `docs/superpowers/specs/2026-11-30-brand-refresh-booking.md`，以及施工单 W1（基础层）、W2（首页 + 预订页）。
+- 平台侧的接口规格在平台仓 `docs/superpowers/specs/2026-11-30-website-booking-intake.md`。
+
+未改任何页面代码。记录：Claude
+
 ## 2026-07-28 | Google Ads | 后台暂停 Campaign #1 | 零真实询盘，停止付费投放
 
 Google Ads 账户 `704-561-4847` 的唯一广告系列 `Campaign #1` 已由“已启用”改为

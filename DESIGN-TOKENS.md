@@ -1,10 +1,8 @@
-# LyctRides · Design Tokens Reference
+# Lyctrides 光年出行 · 设计系统（2026 品牌版）
 
-> 本文件是 LyctRides 新设计语言的**唯一可信源**。任何二级产品（后台、APP、其他子站）跟主站对齐都读这里。
->
-> **⚠️ 不要 fetch lyctai.com 生产域名 —— 那是旧设计。新设计只在 `claude/jolly-chatelet-049c03` 分支本地未发布。**
-
-工作路径：`/Users/jz/WorkPlace/lyctai-website/`
+> **唯一可信源。** 2026-11-30 起取代旧的"纯黑白 + 衬线斜体"设计语言（旧版见 git 历史）。
+> 品牌原件在 `brand/2026/`（来自 `lyctrides-marketing` 仓）。本文件之外不得引入新的颜色、字体、圆角、阴影；需要新 token 先改本文件。
+> 方向：**Blacklane 的预订体验 + Apple 的克制与留白**。依据是用户提供的 Blacklane 截图和 Apple 官网的通用做法，没有用 UXKIN 的真实站点对比。
 
 ---
 
@@ -12,307 +10,229 @@
 
 | 项 | 值 |
 |---|---|
-| 品牌名（英） | `LyctRides`（驼峰，不要 LYCT-RIDES / Lyctrides / LyctaiRides） |
-| 品牌名（中） | `光年专车` 或 `光年出行` |
-| 公司主张（英） | `Always as Promised` |
-| 公司主张（中） | `始 终 如 约`（大字距 letter-spacing: 0.25em） |
-| 域名 | lyctai.com（官网）/ lyctrides.com（后台 / 登录） |
+| 英文品牌名 | **Lyctrides**（只这样写；不写 LyctRides / LYCTRIDES / Lyct Rides） |
+| 中文品牌名 | **光年出行** |
+| 品牌语 | **始终如约** / **Always as Promised** |
+| 公司法定名称（不改） | `光年（广州）汽车服务有限责任公司` / `LyctRides Car Service Co., Ltd.` —— 只出现在版权行、用户协议、隐私政策等法律位置，必须与平台仓 `docs/legal/company-facts.md` 逐字一致（也是境外汇款收款人户名） |
+| 产品名 | LyctAI（不变） |
+| 域名 | lyctai.com 官网 / lyctrides.com 平台（企业客户登录） |
 
----
+## 2. 设计方向
 
-## 2. 配色（严格黑白）
+**一句话：** 明亮、安静、准时。像 Apple 一样一屏只讲一件事，像 Blacklane 一样首屏就能预订。
 
-```css
---color-primary:    #0A0A0A;   /* 黑色：所有正文、强调、CTA */
---color-surface:    #FAFAF7;   /* 暖白：页面背景 */
---color-secondary:  #50606f;   /* 次要：导航文字、placeholder */
+1. **明亮为主。** 页面底色米白。深色只用在页脚，和最多一个品牌段落。
+2. **一屏一件事。** 每个区块只有一个标题、一句话、一个动作。
+3. **照片要亮。** 用白天或明亮室内的照片。遮罩只允许顶部和底部两条渐变，最深 45%。不加灰度或压暗滤镜。
+4. **金色是签名，不是配色。** 只用在 logo、品牌语句点、选中状态的小圆点或细线。
+5. **一种主按钮。** 海军蓝实心胶囊。一个区块最多一个主按钮。
+6. **文案短。** 标题不超过 12 个汉字或 6 个英文单词；按钮写清楚会发生什么。
+7. **动效克制。** 只做淡入和轻微上移，尊重"减少动态效果"设置。
 
-/* 透明度变体（2026-07-17 对比度决策：/35 /40 /45 三档统一提亮，方案 B）*/
-text-[#0A0A0A]/65   /* 正文 */
-text-[#0A0A0A]/60   /* 信息标签 / mono 小字（原 /40 /45 档并入）*/
-text-[#0A0A0A]/55   /* 副标 / eyebrow / 装饰序号（原 /35 档并入）*/
-border-[#0A0A0A]/8  /* 浅边 */
-```
+不要：深色大遮罩、毛玻璃到处用、渐变文字、emoji 当图标、全大写加大字距的按钮（旧风格）、三张一模一样的说明卡片堆满整屏。
 
-**禁止**：任何蓝、绿、橙、灰等第三色（除黑白外）。SVG icon 用 currentColor 跟随。
+## 3. 颜色
 
----
+| Token | 值 | 用途 | 对比度 |
+|---|---|---|---|
+| `--lyct-navy` | `#0B1F3A` | 标题、主按钮底色、链接、选中边框 | 米白上 14.9:1 |
+| `--lyct-navy-hover` | `#16305A` | 主按钮悬停 | 米白上 11.8:1 |
+| `--lyct-ink` | `#1B1F27` | 正文 | 米白上 14.9:1 |
+| `--lyct-muted` | `#5B6270` | 次要文字、说明、输入框标签 | 米白上 5.5:1 / 白上 6.1:1 |
+| `--lyct-paper` | `#F5F3EE` | 页面底色 | — |
+| `--lyct-white` | `#FFFFFF` | 卡片、预订框、输入框底色 | — |
+| `--lyct-line` | `#E4E0D6` | 分割线、卡片描边（只做装饰） | 1.2:1，不能当控件边界 |
+| `--lyct-line-strong` | `#878377` | 输入框边框、可交互控件的边界 | 米白上 3.4:1（满足非文字 3:1） |
+| `--lyct-night` | `#000A1E` | 深色区块背景、页脚 | — |
+| `--lyct-mist` | `#AEB6C4` | 深色区块上的次要文字 | 深夜蓝上 9.7:1 |
+| `--lyct-gold` | `#C8A44A` | 点缀（见下） | 米白上 **2.1:1** / 深夜蓝上 8.4:1 |
+| `--lyct-error` | `#B42318` | 表单错误文字和边框 | 白上 6.6:1 |
+| `--lyct-success` | `#1E6B45` | 成功状态 | 白上 6.5:1 |
 
-## 3. 字体栈（Google Fonts）
+**金色规则：** 浅色背景上**不能用作文字**，只做 ≥8px 的圆点或 ≥2px 的线。深色背景上可以用于少量文字，比如品牌语。不能做按钮底色，不能做大面积色块。
 
-```html
-<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet"/>
-```
-
-| 用途 | 字体 |
-|---|---|
-| 正文（英 + 中） | `Albert Sans` + `Noto Sans SC` fallback |
-| 大标题英文 | `Crimson Pro`（衬线，常 italic） |
-| 大标题中文 | `Noto Serif SC`（衬线） |
-| 数字 / mono 标签 | `JetBrains Mono` |
-
-中英文切换：`html[lang="en"] .lang-cn { display:none }` / `html[lang="cn"] .lang-en { display:none }`，localStorage 键 `lyct-lang`。
-
----
-
-## 4. CSS Tokens（来自 index.html）
+**照片遮罩**（只允许这两条）：
 
 ```css
-:root {
-  /* 字号 */
-  --fs-display: clamp(2.5rem, 6vw, 4.5rem);
-  --fs-h1:      clamp(1.75rem, 3.5vw, 2.625rem);
-  --fs-h2:      clamp(1.25rem, 2vw, 1.5rem);
-  --fs-body-lg: 1.0625rem;
-  --fs-body:    1rem;
-  --fs-label:   0.6875rem;
-
-  /* 字距 */
-  --tracking-tight: -0.015em;
-  --tracking-label: 0.2em;     /* uppercase 小标签 */
-
-  /* 行高 */
-  --lh-tight: 1.1;
-  --lh-body:  1.55;
-
-  /* 圆角 */
-  --r-sm:   8px;
-  --r-md:   12px;
-  --r-lg:   18px;
-  --r-xl:   22px;
-  --r-pill: 999px;
-
-  /* 阴影 */
-  --shadow-card:       0 1px 2px rgba(10,10,10,0.04), 0 6px 20px rgba(10,10,10,0.04);
-  --shadow-card-hover: 0 2px 6px rgba(10,10,10,0.06), 0 18px 50px rgba(10,10,10,0.10);
-  --inner-highlight:   inset 0 1px 0 rgba(255,255,255,0.7);
-
-  /* iOS 缓动 */
-  --ease-spring:      cubic-bezier(0.34, 1.56, 0.36, 1);   /* 弹簧（hover / 进入） */
-  --ease-spring-soft: cubic-bezier(0.25, 1.25, 0.5, 1);
-  --ease-ios:         cubic-bezier(0.32, 0.72, 0, 1);      /* iOS 标准 */
-  --dur-fast:    200ms;
-  --dur-base:    380ms;
-  --dur-spring:  540ms;
-}
+--lyct-scrim-top:    linear-gradient(180deg, rgba(0,10,30,.45) 0%, rgba(0,10,30,0) 32%);
+--lyct-scrim-bottom: linear-gradient(0deg,   rgba(0,10,30,.40) 0%, rgba(0,10,30,0) 45%);
 ```
 
----
+禁止使用：纯黑 `#000` / `#0A0A0A`、旧金色 `#C6A45C`、任何第三方品牌原色（WhatsApp 绿、Gmail 红等，一律改成单色线性图标）、除遮罩以外的装饰渐变。
+官网不做深色模式。
 
-## 5. 核心组件 class（**复制即用**）
+## 4. 字体
 
-### 5.1 `.ios-pill` — 主 CTA 黑色胶囊按钮
+| 用途 | 字体 | 字重 | 加载方式 |
+|---|---|---|---|
+| 英文标题、品牌语、价格数字 | **Syne** | 500 / 600 | 自托管 woff2（拉丁子集） |
+| 英文正文、界面文字 | **Albert Sans** | 400 / 500 / 600 | 自托管 woff2（拉丁子集） |
+| 中文（标题和正文） | 系统字体 | 400 / 500 / 600 | 不加载网络字体 |
 
 ```css
-.ios-pill {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: 8px;
-  background: linear-gradient(180deg, #1c1917 0%, #0A0A0A 100%);
-  color: #FAFAF7;
-  font-size: 11px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase;
-  padding: 13px 26px;
-  border-radius: 999px;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 4px 16px rgba(10,10,10,0.18);
-  transition: transform 200ms var(--ease-spring), box-shadow 380ms var(--ease-ios);
-}
-.ios-pill:hover  { transform: scale(1.04); box-shadow: 0 1px 0 rgba(255,255,255,0.12) inset, 0 8px 28px rgba(10,10,10,0.28); }
-.ios-pill:active { transform: scale(0.96); }
-.ios-pill svg               { transition: transform 380ms var(--ease-spring-soft); }
-.ios-pill:hover svg         { transform: translateX(4px); }
+--font-cjk:     "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+--font-display: "Syne", "Albert Sans", var(--font-cjk);   /* Syne 没有中文，中文会自动落到系统字体 */
+--font-body:    "Albert Sans", var(--font-cjk);
 ```
 
-### 5.2 `.ios-pill-outline` — 次按钮
+- 中文不加载网络字体：思源黑体体积以 MB 计，而且 Google Fonts 在中国大陆不稳定。品牌规范要求的思源黑体，在苹果设备上由苹方（PingFang SC）承担，安卓上一般是系统自带的 Noto Sans CJK。
+- **停用**：Crimson Pro、Noto Serif SC、JetBrains Mono，以及所有 `fonts.googleapis.com` 外链。
+
+**字号**（桌面 / 手机）：
+
+| 名称 | 桌面 | 手机 | 行高 | 字体与字重 | 字距 |
+|---|---|---|---|---|---|
+| display | 72px | 44px | 1.05 | Syne 600 | -0.02em |
+| h1 | 48px | 34px | 1.1 | Syne 600 | -0.015em |
+| h2 | 32px | 26px | 1.2 | Syne 600 | -0.01em |
+| h3 | 22px | 20px | 1.3 | Albert Sans 600 | 0 |
+| body-lg | 19px | 17px | 1.55 | Albert Sans 400 | 0 |
+| body | 17px | 16px | 1.55 | Albert Sans 400 | 0 |
+| small | 14px | 14px | 1.45 | Albert Sans 400/500 | 0 |
+| label | 12px | 12px | 1.3 | Albert Sans 600 | 英文 0.08em 大写；中文 0.04em，不转大写 |
+
+- 中文标题不加大字距。唯一例外是品牌语"始终如约"：`letter-spacing: 0.3em`，与品牌封面一致。
+- 正文每行不超过 68 个英文字符或 36 个汉字。
+- 价格数字用 Syne 600，开启 `font-variant-numeric: tabular-nums`。
+
+## 5. 间距与布局
+
+- **间距刻度**（8px 为基）：4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 / 128。不使用刻度以外的值。
+- **内容宽度**：宽版 1200px（首页、车型网格）；标准 980px（大多数区块）；阅读 680px（文章、条款）。
+- **页面左右留白**：手机 20px，平板 32px，桌面 48px。
+- **区块上下间距**：桌面 120px，手机 72px。相邻两个同底色区块之间只留一份间距。
+- **网格**：12 列，列间距 24px。
+
+## 6. 形状与层次
+
+| Token | 值 | 用途 |
+|---|---|---|
+| `--r-sm` | 8px | 小标签 |
+| `--r-md` | 12px | 输入框 |
+| `--r-lg` | 20px | 卡片、预订框 |
+| `--r-xl` | 28px | 大图片容器 |
+| `--r-pill` | 999px | 按钮、分段控件、语言切换 |
+
+阴影只有两种：
 
 ```css
-.ios-pill-outline {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(10,10,10,0.05);
-  color: #0A0A0A;
-  border: 1px solid rgba(10,10,10,0.08);
-  padding: 13px 26px;
-  font-size: 11px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase;
-  border-radius: 999px;
-  transition: transform 200ms var(--ease-spring), background 200ms var(--ease-ios);
-}
-.ios-pill-outline:hover { transform: scale(1.04); background: rgba(10,10,10,0.1); }
+--shadow-1:     0 1px 2px rgba(0,10,30,.06), 0 4px 16px rgba(0,10,30,.06);   /* 米白上的卡片 */
+--shadow-float: 0 24px 64px -24px rgba(0,10,30,.45);                          /* 照片上的预订框 */
 ```
 
-### 5.3 `.ios-card` — 白底卡片
+**毛玻璃效果只用在两处**：滚动后的导航（米白 80% + `blur(20px)`）和首页照片上的预订框（米白 94% + `blur(20px)`）。其他地方都不用。
 
-```css
-.ios-card {
-  background: #fff;
-  border-radius: 18px;
-  border: 1px solid rgba(10,10,10,0.05);
-  box-shadow: var(--shadow-card), var(--inner-highlight);
-  transition: transform 540ms var(--ease-spring),
-              box-shadow 380ms var(--ease-ios),
-              border-color 380ms var(--ease-ios);
-}
-.ios-card:hover  { transform: translateY(-4px); box-shadow: var(--shadow-card-hover), var(--inner-highlight); border-color: rgba(10,10,10,0.1); }
-.ios-card:active { transform: translateY(-1px); }
-```
+## 7. 组件
 
-### 5.4 `.ios-glass` — 顶部 nav / dialog 玻璃容器
+### 7.1 导航
+- 高度：桌面 72px，手机 60px。
+- **首页首屏**：导航透明，logo 用"中英横排组合 · 反白"，链接为白色；照片上必须叠 `--lyct-scrim-top`。
+- **滚动超过 8px 后，以及所有子页**：米白 80% 加毛玻璃，底部一条 `--lyct-line` 细线，logo 用"中英横排组合 · 彩色"，链接为海军蓝。
+- 左侧 logo，中间主菜单（15px Albert Sans 500），右侧依次是语言切换（文字按钮"EN | 中文"）和"企业登录"（次按钮，链接到 `https://www.lyctrides.com/login`）。
+- 手机：logo、语言切换、菜单按钮。菜单展开为全屏米白面板，大字号列表，"企业登录"放在面板底部。
+- 当前页用 2px 海军蓝下划线标示，不用胶囊高亮。
 
-```css
-.ios-glass {
-  background: rgba(250,250,247,0.65);
-  backdrop-filter:         saturate(200%) blur(32px);
-  -webkit-backdrop-filter: saturate(200%) blur(32px);
-  box-shadow: 0 1px 0 rgba(10,10,10,0.04), inset 0 1px 0 rgba(255,255,255,0.5);
-  border-bottom: 1px solid rgba(10,10,10,0.05);
-}
-```
+### 7.2 按钮
+| 类型 | 样式 | 用途 |
+|---|---|---|
+| 主按钮 | 海军蓝底、米白字、16px Albert Sans 500、高 48px（预订提交按钮 56px）、左右内边距 28px、胶囊圆角 | 每个区块最多一个 |
+| 反色主按钮 | 米白底、海军蓝字 | 深色区块或照片上 |
+| 次按钮 | 透明底、1px 海军蓝描边、海军蓝字 | 次要动作 |
+| 文字链接 | 海军蓝 17px，后面跟 `›`，悬停时出下划线 | Apple 式"了解更多 ›" |
 
-### 5.5 `.nav-glass-pill` — 顶部右侧小玻璃 chip（语言切换、Sign In）
+- 状态：悬停换 `--lyct-navy-hover`；按下 `scale(.98)`；聚焦时 2px 海军蓝描边、外扩 2px（深色上用米白）；禁用时 30% 不透明度且鼠标显示禁止。
+- 文字正常大小写，不再全大写加大字距。
+- 加载中：按钮宽度不变，文字换成"提交中…"，同时禁用，防止重复提交。
 
-```css
-.nav-glass-pill {
-  display: inline-flex; align-items: center;
-  padding: 7px 14px;
-  font-size: 11px; font-weight: 500;
-  letter-spacing: 0.18em; text-transform: uppercase;
-  color: #0A0A0A;
-  background: rgba(255,255,255,0.55);
-  border: 1px solid rgba(10,10,10,0.08);
-  border-radius: 999px;
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(10,10,10,0.04);
-  transition: background 380ms var(--ease-ios),
-              transform 200ms var(--ease-spring),
-              box-shadow 380ms var(--ease-ios);
-  cursor: pointer;
-}
-.nav-glass-pill:hover  { background: rgba(255,255,255,0.78); transform: scale(1.04); }
-.nav-glass-pill:active { transform: scale(0.97); }
-```
+### 7.3 分段控件（预订类型切换）
+- 外层胶囊：照片上用 `rgba(245,243,238,.22)` 加 1px `rgba(255,255,255,.35)` 描边；米白背景上用 `#ECE9E1`。
+- 选中项：白色或米白底、海军蓝字，带 `--shadow-1`。未选中项：照片上为白字，米白背景上为 `--lyct-muted` 字。
+- 三项固定为：**接送机 / 市内用车 / 包车·跨城**（英文 Airport / City / Charter）。
+- 无障碍：用 `role="radiogroup"` 加三个 `role="radio"`，支持方向键切换。
 
-### 5.6 `.nav-pill` + `.nav-pill-active` — nav 链接 + 当前页玻璃 pill 高亮
+### 7.4 输入框
+- 标签在上方：13px Albert Sans 500，`--lyct-muted` 色。
+- 输入框：高 48px，白底，1px `--lyct-line-strong` 描边，圆角 12px，左右内边距 14px，字号 16px（手机上不会触发自动放大）。
+- 聚焦：描边换成 2px 海军蓝。
+- 错误：描边换成 `--lyct-error`，下方 13px 红字写明原因和改法，并加 `aria-live="polite"`。
+- 必填项在标签后加 `*`，同时设置 `aria-required`。
 
-```css
-.nav-pill {
-  position: relative;
-  display: inline-flex; align-items: center;
-  padding: 6px 12px;
-  border-radius: 999px;
-  color: #50606f;
-  border: 1px solid transparent;
-  background: transparent;
-  transition: color 200ms var(--ease-ios),
-              background 380ms var(--ease-ios),
-              border-color 380ms var(--ease-ios),
-              box-shadow 380ms var(--ease-ios);
-}
-.nav-pill:hover         { color: #0A0A0A; background: rgba(10,10,10,0.04); }
-.nav-pill-active {
-  color: #0A0A0A;
-  background: rgba(255,255,255,0.6);
-  border-color: rgba(10,10,10,0.08);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(10,10,10,0.04);
-}
-```
+### 7.5 卡片
+- 白底，圆角 20px，1px `--lyct-line` 描边，`--shadow-1` 阴影，内边距 24px（桌面 32px）。
+- 可点击的卡片悬停时上移 2px，阴影略加深。不要弹簧动画。
 
-### 5.7 `.hero-signature` — Always as Promised 签名行（Crimson italic / Noto Serif SC）
+### 7.6 车型卡（预订页）
+- 上方是图片区，比例 4:3，背景为米白到白色的浅渐变，车辆统一为 3/4 前视角。
+- 下方依次是：车型名（h3）、代表车型（如"奔驰E级 或同级"，`--lyct-muted`），以及乘客数和行李数（线性图标 + 数字）。
+- 价格放在右侧：Syne 600 22px，例如"¥1,280"，上方 12px 小字"预估价"。需要人工报价的路线显示"需人工报价"。
+- 选中态：2px 海军蓝描边，右上角一个 8px 金色圆点。
 
-```css
-.hero-signature {
-  font-family: 'Crimson Pro', serif;
-  font-style: italic; font-weight: 400;
-  font-size: clamp(1rem, 1.6vw, 1.25rem);
-  color: rgba(10,10,10,0.7);
-  letter-spacing: 0.02em;
-}
-.hero-signature .lang-cn {
-  font-family: 'Noto Serif SC', serif;
-  font-style: normal; font-weight: 500;
-  letter-spacing: 0.25em;
-  color: rgba(10,10,10,0.75);
-}
-```
+### 7.7 首页预订框
+- 位置在首屏底部，最大宽度 1120px。米白 94% 加毛玻璃，圆角 20px，带 `--shadow-float` 阴影，内边距 22px 26px。
+- 分段控件放在预订框上方居中。字段和按钮在一行排开；手机上两列，地点字段占满整行，按钮在最下方占满整行。
+- 字段结构见施工单 W2。
 
-HTML 用法（中间一条短横线 + signature + 短横线）：
+### 7.8 页脚
+- 深夜蓝底，logo 用"中英横排组合 · 反白"（高 32px）。
+- 分栏链接用 `--lyct-mist` 色，悬停变白。
+- 最底一行放版权（使用公司法定名称）和备案号，14px `--lyct-mist`。
 
-```html
-<p class="flex items-center justify-center gap-4">
-  <span class="w-10 h-px bg-[#0A0A0A]/25"></span>
-  <span class="hero-signature">
-    <span class="lang-en">Always as Promised</span>
-    <span class="lang-cn">始 终 如 约</span>
-  </span>
-  <span class="w-10 h-px bg-[#0A0A0A]/25"></span>
-</p>
-```
+### 7.9 图标
+- 只用一套线性图标，Lucide 风格，线宽 1.5px，尺寸 20 或 24px，颜色跟随 `currentColor`，以内联 SVG 引入。
+- 联系方式图标（电话、邮件、微信、WhatsApp）全部单色，不用品牌原色。
 
-### 5.8 表单输入框（建议给登录页用的）
+## 8. 图片
 
-```css
-.ios-input {
-  width: 100%;
-  padding: 14px 16px;
-  background: #fff;
-  border: 1px solid rgba(10,10,10,0.08);
-  border-radius: 12px;
-  font-size: 15px;
-  color: #0A0A0A;
-  transition: border-color 380ms var(--ease-ios),
-              box-shadow 380ms var(--ease-ios),
-              background 380ms var(--ease-ios);
-  outline: none;
-}
-.ios-input::placeholder { color: rgba(10,10,10,0.35); }
-.ios-input:hover  { border-color: rgba(10,10,10,0.18); }
-.ios-input:focus  {
-  border-color: rgba(10,10,10,0.7);
-  background: rgba(255,255,255,0.95);
-  box-shadow: 0 0 0 4px rgba(10,10,10,0.04), inset 0 1px 0 rgba(255,255,255,0.7);
-}
-.ios-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(10,10,10,0.55);
-  margin-bottom: 8px;
-}
-```
+- **首页主图**：使用用户 2026-11-30 提供的图片（白天，迈巴赫 S680，车牌是新 logo，司机为乘客开门）。原图放在 marketing 仓，W1 负责导出：
+  - 导出 3200 / 2400 / 1600 宽的 WebP 和 JPEG，2400 宽的版本控制在 350KB 以内；另出一张 1200×1800 的手机竖版裁切。
+  - 首屏图片要 `preload`，并设置 `fetchpriority="high"`。
+  - 构图：桌面 `object-position: 50% 55%`；手机 `62% 50%`，以司机和乘客为中心。
+  - 只叠加两条遮罩（第 3 节），不加滤镜，不做缓慢漂移动画。
+- **车型图**（预订页）：浅色背景、3/4 前视角、统一大小和角度。没有合适的图时，用同一张占位剪影，不要混用风格差异大的照片。
+- **禁止**：深色压暗的氛围图、灰度滤镜、带旧 logo 的照片（`fleet-chauffeur-1.jpg`、`news-airport-rail.jpg`、`platform-login-page.jpg` 都要替换）。
+- **图片缓存**：图片和字体在 nginx 上是 30 天强缓存（immutable）。**内容变了必须换文件名**，不能覆盖同名文件。
 
----
+## 9. 动效
 
-## 6. Logo
+- 时长 200 / 320ms，缓动 `cubic-bezier(.2,.8,.2,1)`。
+- 进入视口时淡入，并从下方 16px 移到原位，只触发一次。
+- 主图不做缓慢漂移，页面不做视差滚动。
+- `prefers-reduced-motion: reduce` 时取消所有位移和缩放，只保留颜色变化。
 
-文件：`/Users/jz/WorkPlace/lyctai-website/images/logo.svg`（圆形 L + LyctRides 文本）。后台用一份相同 SVG，不要再画新 logo。
+## 10. Logo 使用
 
-```html
-<img src="/images/logo.svg" alt="LyctRides" class="h-8 w-auto">
-```
+| 位置 | 文件（`brand/2026/logo-svg/`） | 尺寸 |
+|---|---|---|
+| 桌面导航（首页首屏，照片上） | `中英横排组合-反白.svg` | 高 28px（英文部分宽度 ≥100px） |
+| 桌面导航（滚动后 / 子页） | `中英横排组合-彩色.svg` | 高 28px |
+| 手机导航 | `英文字标-反白.svg` / `英文字标-彩色.svg` | 高 24px（约 104px 宽） |
+| 页脚 | `中英横排组合-反白.svg` | 高 32px |
+| favicon、apple-touch-icon | `brand/2026/icons/` | 按文件原尺寸 |
+| 结构化数据 `logo`、站点清单图标 | `网站图标-512.png` | 512px |
 
----
+品牌规范要求（摘自《品牌标识使用说明》）：
+- logo 四周至少留出"L 高度的一半"作为空白。
+- 英文字标在屏幕上宽度不小于 100px，图形不小于 16px。
+- 不拉伸、不倾斜、不加阴影或描边或发光、不改金色、不用普通字体重新打出 logo。
+- 深色背景用"反白"版。不要把 logo 直接放在杂乱的照片上，先加遮罩。
+- **不要用 CSS 滤镜给 logo 换色**（旧页脚的 `brightness-0 invert` 会把金色也变成白色），要直接用对应配色的文件。
 
-## 7. 参考实现（直接读这几个文件）
+## 11. 双语
 
-| 模式 | 文件 |
-|---|---|
-| 主 hero（满屏 + signature + metadata 一行） | `/Users/jz/WorkPlace/lyctai-website/index.html` line ~426–520 |
-| 子页 hero（紧凑 380/440px min-height） | `/Users/jz/WorkPlace/lyctai-website/about.html` line ~625–680 |
-| 玻璃 nav（含 dropdown + nav-pill-active） | `/Users/jz/WorkPlace/lyctai-website/index.html` line ~377–420 |
-| 表单（含 input / textarea / submit pill） | `/Users/jz/WorkPlace/lyctai-website/contact.html` line ~700–810 |
-| FAB 浮标 + QR popover | 任何主页面底部 `<div class="fab-group">` |
+- 机制不变：`<span class="lang-en">…</span><span class="lang-cn">…</span>` 成对出现；`localStorage` 键为 `lyct-lang`。
+- 不混排：`lang-en` 里不放中文，反之亦然。
+- **唯一例外是品牌语组合**：中文模式下首屏显示"始终如约"，下方配小号 `ALWAYS AS PROMISED`，作为品牌标识的一部分（与品牌封面一致）。英文模式只显示 `Always as Promised.`，句点用金色。
 
----
+## 12. 无障碍
 
-## 8. 设计原则（短版）
+- 文字对比度 ≥4.5:1，大字 ≥3:1，控件边界 ≥3:1（第 3 节已经核算）。
+- 所有可交互元素都要有可见的聚焦样式；点击区域不小于 44×44px。
+- 表单字段都要有 `<label>`；错误信息用文字说明，不能只靠变红。
+- 图片要有 `alt`，纯装饰图用 `alt=""`。
 
-1. **低调商务**，不要活泼/装饰/促销词
-2. **纯黑白**，没有第三种主色
-3. **大圆角 18–22px** 卡片 / 999px pill 按钮
-4. **iOS 弹簧 hover**（spring 缓动 + scale 1.04 / translateY-4px）
-5. **双语必须配对** 用 `lang-en` + `lang-cn` 兄弟 span，不要混排
-6. **紧凑节奏**，section padding 56/88px，避免大面积空白
-7. **Always as Promised / 始终如约** 在每个独立页面都应出现一次（不强制但是品牌签名）
+## 13. 实现约定
+
+- 所有 token 写在 `assets/brand.css` 的 `:root` 里。页面只用变量或 Tailwind 主题名，不写裸色值。
+- Tailwind 预先编译成静态 CSS（W1 负责），不再使用 `cdn.tailwindcss.com`。主题名对应 token：颜色 `navy` `ink` `muted` `paper` `night` `mist` `gold` `line`，字体 `display` `body`，圆角 `sm` `md` `lg` `xl` `pill`。
+- CSS/JS 改动后，页面引用处更新 `?v=YYYYMMDD`。
+- 改了本文件，要在 `docs/dev-log/website.md` 顶部记一条。

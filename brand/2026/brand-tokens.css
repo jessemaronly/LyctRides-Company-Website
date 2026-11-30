@@ -1,0 +1,21 @@
+/* 光年出行 LyctRides — brand tokens (2026)
+   Use these values on the website, the platform and any web page. */
+:root {
+  /* colours */
+  --lyct-navy: #0B1F3A;      /* 海军蓝：字母、正文标题 */
+  --lyct-gold: #C8A44A;      /* 金：只用在转弯和圆点，或很少量的强调 */
+  --lyct-night: #000A1E;     /* 深夜蓝：深色背景 */
+  --lyct-paper: #F5F3EE;     /* 米白：浅色背景 */
+  --lyct-mist: #AEB6C4;      /* 深色背景上的次要文字 */
+  --lyct-ink: #1B1F27;       /* 正文 */
+  --lyct-muted: #5B6270;     /* 次要文字（浅色背景） */
+  --lyct-line: #E4E0D6;      /* 分割线 */
+
+  /* type — both families are open source and free for commercial use */
+  --lyct-font-latin: "Syne", system-ui, sans-serif;
+  --lyct-font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", sans-serif;
+
+  /* the logo's minimum sizes */
+  --lyct-logo-min-width: 100px;   /* 英文字标 */
+  --lyct-symbol-min-size: 16px;   /* 图形 */
+}
