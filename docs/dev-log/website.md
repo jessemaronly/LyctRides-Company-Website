@@ -2,6 +2,19 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-11-30 | 施工 | 分支 feat/w1-foundation | W1 官网基础层完成（Tailwind 预编译、2026 品牌资源、自托管字体、统一导航页脚与主图导出）
+
+按 `docs/superpowers/plans/2026-11-30-W1-foundation.md` 完成全部 8 节（目标分支 `claude/determined-mayer-l889jg`，不推 main、不部署）：
+- §1 Tailwind 预编译单独提交（`7d425c2`）：`tailwindcss@3.4.17` + `@tailwindcss/forms@0.5.9` + `@tailwindcss/container-queries@0.1.1`，输出 `assets/tw.css`；22 页删 CDN 与内联 config，16 页 × 2 宽度（1440/390）前后对比一致。
+- §2 品牌 SVG 经 `svgo` 压缩至全部 < 4KB（去 width/height 与元数据，保留 viewBox）输出至 `assets/brand/`；根目录补 `/favicon.ico`、`/apple-touch-icon.png`、`/site.webmanifest`。
+- §3 `scripts/build-og.py` 生成 1200×630 `assets/brand/og-2026.jpg`。
+- §4 新增 `assets/brand.css`（全部 `:root` token + `ly-` 前缀组件）、同步 `tailwind.config.js` 2026 token 并重编 `assets/tw.css`、新增 `brand-preview.html`（`noindex`）。
+- §5 自托管 Syne 500/600 与 Albert Sans 400/500/600（latin + latin-ext woff2 + OFL 许可）至 `assets/fonts/`，22 页加 preload 并移除全部 Google Fonts 外链。
+- §6 新增 `partials/nav.html`、`partials/footer.html`、`assets/brand-nav.js` 与幂等同步脚本 `scripts/sync-partials.js`（连跑两次 0 diff）；首页 `data-nav="over-hero"` 滚动 >8px 切换米白与彩色 logo，语言切换同步切换 `nav-en-*` / `nav-cn-*`；原样保留 `<!-- BEIAN:start -->…<!-- BEIAN:end -->` 与法定名称。
+- §7 22 页 `<head>` 统一 favicon/manifest/theme-color/`og:image`/`twitter:image`/JSON-LD（`name: "Lyctrides"`、`legalName` 不变）。
+- §8 `scripts/build-hero.py` 导出 `assets/img/hero-2026-{1966,1600,1200}.{webp,jpg}`（不放大；1966 WebP 294.8KB ≤ 300KB，JPEG 432.9KB ≤ 450KB）。
+- 验证：三条必填 grep 均为 0；23 页无头 Chrome 检查 `pageerror = 0`；`node scripts/test-lyct-events.js` 13/13 通过。记录：Antigravity（aty）
+
 ## 2026-11-30 | 规划 | 分支 claude/determined-mayer-l889jg | 2026 品牌改版 + 官网预订：规则、设计系统、施工单
 
 用户拍板：

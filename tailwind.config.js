@@ -31,14 +31,18 @@ module.exports = {
         },
       },
       fontFamily: {
-        // Legacy font families (preserved identically in Step 1)
+        // Legacy font families kept for unmigrated pages
         headline: ['Albert Sans'],
-        body: ['Albert Sans'],
         mono: ['JetBrains Mono'],
-        // 2026 Brand display font family
+        // 2026 Brand font families (DESIGN-TOKENS.md §4 & §13)
         display: ['Syne', 'Albert Sans', 'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+        body: ['Albert Sans', 'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
       },
       borderRadius: {
+        sm: 'var(--r-sm, 8px)',
+        md: 'var(--r-md, 12px)',
+        lg: 'var(--r-lg, 20px)',
+        xl: 'var(--r-xl, 28px)',
         pill: 'var(--r-pill, 999px)',
       },
     },

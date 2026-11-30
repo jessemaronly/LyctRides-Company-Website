@@ -1,0 +1,21 @@
+{
+  "name": "光年出行 Lyctrides",
+  "short_name": "Lyctrides",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0B1F3A",
+  "background_color": "#F5F3EE",
+  "icons": [
+    {
+      "src": "/assets/brand/icon-512-2026.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

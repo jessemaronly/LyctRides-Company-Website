@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/**
+ * Sync partials/nav.html and partials/footer.html into all 22 site pages.
+ * Idempotent: running twice produces zero diff.
+ * Usage: node scripts/sync-partials.js
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const NAV_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'nav.html'), 'utf8').trim();
+const FOOTER_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'footer.html'), 'utf8').trim();
+
+// 22 site pages and their data-page values (only pages with desktop nav items highlight)
+const PAGES = [
+  ['index.html', 'home', true],
+  ['services.html', 'services', false],
+  ['vehicles.html', 'vehicles', false],
+  ['enterprise.html', 'enterprise', false],
+  ['lyctai.html', 'lyctai', false],
+  ['coverage.html', 'coverage', false],
+  ['about.html', 'about', false],
+  ['contact.html', 'contact', false],
+  ['news.html', 'news', false],
+  ['careers.html', 'careers', false],
+  ['article.html', 'article', false],
+  ['holding.html', 'holding', false],
+  ['privacy.html', 'privacy', false],
+  ['terms.html', 'terms', false],
+  ['services/airport.html', 'services/airport', false],
+  ['services/airport-rail.html', 'services/airport-rail', false],
+  ['services/cityrides.html', 'services/cityrides', false],
+  ['services/citytocity.html', 'services/citytocity', false],
+  ['services/events.html', 'services/events', false],
+  ['services/hourly.html', 'services/hourly', false],
+  ['services/longterm.html', 'services/longterm', false],
+  ['services/privatejet.html', 'services/privatejet', false],
+];
+
+const NAV_BLOCK = `<!-- NAV:start -->\n${NAV_HTML}\n<!-- NAV:end -->`;
+const FOOTER_BLOCK = `<!-- FOOTER:start -->\n${FOOTER_HTML}\n<!-- FOOTER:end -->`;
+
+let changed = 0;
+
+for (const [relPath, pageKey, overHero] of PAGES) {
+  const filePath = path.join(ROOT, relPath);
+  const orig = fs.readFileSync(filePath, 'utf8');
+  let html = orig;
+
+  // 1. Ensure <body data-page="..."> and data-nav="over-hero" on index.html
+  html = html.replace(/<body([^>]*)>/i, (match, attrs) => {
+    let nextAttrs = attrs
+      .replace(/\s+data-page="[^"]*"/g, '')
+      .replace(/\s+data-nav="[^"]*"/g, '');
+    nextAttrs += ` data-page="${pageKey}"`;
+    if (overHero) nextAttrs += ' data-nav="over-hero"';
+    return `<body${nextAttrs}>`;
+  });
+
+  // 2. Replace NAV block (existing markers OR legacy <nav ...> + optional mobile menu)
+  if (/<!-- NAV:start -->[\s\S]*?<!-- NAV:end -->/.test(html)) {
+    html = html.replace(/<!-- NAV:start -->[\s\S]*?<!-- NAV:end -->/, NAV_BLOCK);
+  } else if (/<nav\b[^>]*class="[^"]*fixed top-0[^"]*"[\s\S]*?<\/nav>/i.test(html)) {
+    html = html.replace(
+      /<nav\b[^>]*class="[^"]*fixed top-0[^"]*"[\s\S]*?<\/nav>(?:\s*<!--\s*Mobile menu\s*-->)?(?:\s*<div\b[^>]*id="mobile-menu"[\s\S]*?<div\b[^>]*>[\s\S]*?<\/div>\s*<\/div>)?/i,
+      NAV_BLOCK
+    );
+  } else {
+    throw new Error(`Could not locate NAV markers or legacy <nav> in ${relPath}`);
+  }
+
+  // 3. Replace FOOTER block (existing markers OR legacy <footer>...</footer>)
+  if (/<!-- FOOTER:start -->[\s\S]*?<!-- FOOTER:end -->/.test(html)) {
+    html = html.replace(/<!-- FOOTER:start -->[\s\S]*?<!-- FOOTER:end -->/, FOOTER_BLOCK);
+  } else if (/<footer\b[\s\S]*?<\/footer>/i.test(html)) {
+    html = html.replace(/<footer\b[\s\S]*?<\/footer>/i, FOOTER_BLOCK);
+  } else {
+    throw new Error(`Could not locate FOOTER markers or legacy <footer> in ${relPath}`);
+  }
+
+  // 4. Ensure brand-nav.js is loaded once before </body>
+  if (!html.includes('/assets/brand-nav.js')) {
+    html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261130"></script>\n</body>`);
+  }
+
+  if (html !== orig) {
+    fs.writeFileSync(filePath, html, 'utf8');
+    changed++;
+  }
+}
+
+console.log(`sync-partials: checked ${PAGES.length} pages, updated ${changed}`);
