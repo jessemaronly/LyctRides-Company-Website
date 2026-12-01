@@ -683,10 +683,13 @@
             return;
           }
           suggestTimer = setTimeout(function () {
+            if (document.activeElement !== input) return;
             suggestController = new AbortController();
+            var signal = suggestController.signal;
             if (!global.LyctBookingApi) return;
-            global.LyctBookingApi.suggest(q, state[role].city, suggestController.signal)
+            global.LyctBookingApi.suggest(q, state[role].city, signal)
               .then(function (data) {
+                if (signal.aborted || document.activeElement !== input || input.value.trim() !== q) return;
                 state.suggestItems = (data && Array.isArray(data.places)) ? data.places.slice(0, 6) : [];
                 state.suggestActiveIdx = -1;
                 state.openPanel = state.suggestItems.length ? ('suggest:' + role) : null;

@@ -750,6 +750,12 @@
         ) : '') +
         priceModalHtml;
 
+      if (state.submitting) {
+        root.querySelectorAll('button, input, select, textarea').forEach(function (field) {
+          field.disabled = true;
+        });
+        return;
+      }
       bindDom();
     }
 
@@ -892,7 +898,7 @@
             v.total = state.priceModal.total;
           }
           state.priceModal = null;
-          submitBooking(false);
+          submitBooking();
         });
       }
 
@@ -900,7 +906,7 @@
       if (formEl) {
         formEl.addEventListener('submit', function (e) {
           e.preventDefault();
-          submitBooking(false);
+          submitBooking();
         });
       }
     }
@@ -940,12 +946,11 @@
       var isOther = f.bookingFor === 'OTHER';
       return {
         clientRequestId: state.clientRequestId,
-        formToken: state.formToken,
         hpField: f.hpField || '',
         orderType: effectiveOrderType(),
         useTime: state.draft.useTime,
-        origin: state.draft.origin,
-        dest: state.draft.dest || null,
+        origin: Object.assign({}, state.draft.origin),
+        dest: state.draft.dest ? Object.assign({}, state.draft.dest) : null,
         direction: state.draft.direction || 'ONE_WAY',
         returnTime: state.draft.returnTime || null,
         vehicleType: v.vehicleType,
@@ -975,26 +980,30 @@
       };
     }
 
-    function submitBooking(isTokenRetry) {
+    function submitBooking() {
       if (state.submitting || state.loading || state.quoteError) return;
       if (!validateForm()) return;
       var v = selectedVehicle();
       if (!v) return;
 
+      var payload = buildPayload();
+      var vehicleName = v.name;
       state.submitting = true;
       state.submitError = null;
       render();
 
-      // Codex P1-2: ensure valid token has aged >= 3s before submitting (both initial and retry)
-      ensureTokenReady().then(function () {
-        var payload = buildPayload();
-        return global.LyctBookingApi.submit(payload).then(function (res) {
-          return { res: res, payload: payload };
+      function sendSnapshot() {
+        return ensureTokenReady().then(function (token) {
+          return global.LyctBookingApi.submit(Object.assign({}, payload, { formToken: token }));
         });
-      })
-        .then(function (out) {
-          var res = out.res;
-          var payload = out.payload;
+      }
+
+      sendSnapshot()
+        .catch(function (err) {
+          if (!err || err.status !== 400 || err.code !== 'FORM_TOKEN_INVALID') throw err;
+          return fetchToken().then(sendSnapshot);
+        })
+        .then(function (res) {
           state.submitting = false;
           var conf = {
             bookingNo: res.bookingNo,
@@ -1004,7 +1013,7 @@
             useTime: payload.useTime,
             originAddress: payload.origin.address,
             destAddress: payload.dest ? payload.dest.address : '',
-            vehicleName: v.name,
+            vehicleName: vehicleName,
           };
           state.confirmed = conf;
           try { sessionStorage.setItem(CONFIRMED_KEY, JSON.stringify(conf)); } catch (_) {}
@@ -1025,15 +1034,6 @@
             render();
             return;
           }
-          // 400 FORM_TOKEN_INVALID -> auto re-fetch token, wait >= 3s via ensureTokenReady, retry ONCE with same clientRequestId
-          if (err && err.status === 400 && err.code === 'FORM_TOKEN_INVALID' && !isTokenRetry) {
-            fetchToken().then(function () {
-              state.submitting = false;
-              submitBooking(true);
-            });
-            return;
-          }
-
           state.submitting = false;
           if (err && err.status === 400 && err.code === 'FORM_TOKEN_INVALID') {
             state.submitError = esc(t('This page has expired. Please refresh and try again.', '页面已过期，请刷新后重试。'));
@@ -1057,6 +1057,7 @@
     });
 
     var mo = new MutationObserver(function () {
+      if (state.submitting) return;
       if (state.confirmed) render();
       else loadQuote();
     });

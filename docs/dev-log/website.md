@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-01 | 修复 | PR #26 | 预约提交与地址联想
+
+点击提交时固定行程、车型、金额和幂等键，等待令牌及重试期间锁定表单；已离开输入框的联想响应不再抢焦点。Chromium 模拟接口回归 3/3、埋点测试 17/17 通过。记录：Codex。
+
 ## 2026-11-30 | 施工 | 分支 feat/w2-home-booking | W2 首页重做 + 预订页与模拟层（叠加于 feat/w1-foundation）
 
 按 `docs/superpowers/plans/2026-11-30-W2-home-booking.md` 与 `specs/2026-11-30-brand-refresh-booking.md` 完成 W2 全部 5 节（目标分支先指 `feat/w1-foundation`，不推 main、不部署）：
