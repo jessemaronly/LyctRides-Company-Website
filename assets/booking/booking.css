@@ -740,6 +740,8 @@ html[lang^="zh"] .home-hero__eyebrow {
   font-size: 13px;
   min-height: 0;
 }
+.bw-help-line a { display: inline-block; padding: 4px 5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.bw-help-line--light { color: var(--lyct-muted); text-shadow: none; }
 .bw-feedback:empty { display: none; }
 .bw-feedback--hint { color: rgba(245, 243, 238, 0.80); }
 .bw-feedback--error { color: #FCA5A5; font-weight: 500; }
@@ -1398,6 +1400,9 @@ html[lang^="zh"] .home-sec__label {
   padding: 10px 12px;
   border-radius: var(--r-sm);
   margin: 0 0 12px;
+}
+.bk-cap-warn button, .bk-cap-warn a {
+  color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 5px 0;
 }
 .bk-consent {
   display: flex;

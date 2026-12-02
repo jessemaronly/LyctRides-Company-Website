@@ -6,6 +6,7 @@ import threading
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -98,6 +99,46 @@ class BookingInteractions(unittest.TestCase):
         p.reload()
         expect(p.locator('.bk-confirmed')).to_contain_text("Luxury MPV")
 
+    def test_intercity_without_map_result_can_request_a_quote(self):
+        p = self.page
+        p.goto(self.base + "/?mock=ok")
+        p.locator('[data-tab=charter]').click()
+        p.locator('[data-charter-type=INTERCITY_TRIP]').click()
+        p.locator('[data-addr-input=origin]').fill("Private pickup")
+        p.locator('[data-addr-input=dest]').fill("Private drop-off")
+        p.locator('.bw-submit-btn').click()
+        expect(p.locator('.bw-feedback')).to_contain_text("online pricing")
+        p.context.route("https://wa.me/**", lambda route: route.fulfill(status=200, body="WhatsApp handoff"))
+        with p.expect_popup() as opened:
+            p.locator('[data-bw-quote]').click()
+        chat = opened.value
+        chat.wait_for_load_state()
+        target = urlsplit(chat.url)
+        self.assertEqual((target.scheme, target.netloc, target.path), ("https", "wa.me", "/8615822918415"))
+        summary = parse_qs(target.query)["text"][0]
+        self.assertIn("Intercity", summary)
+        self.assertIn("Guangzhou", summary)
+        self.assertNotIn("Private", summary)
+        chat.close()
+        expect(p.locator('[data-addr-input=origin]')).to_have_value("Private pickup")
+
+    def test_capacity_suggestion_preserves_booking_and_large_party_can_request_help(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?mock=ok")
+        p.locator('.bk-stage').wait_for()
+        p.locator('#bk-pname').fill("Test Rider")
+        p.locator('#bk-pax').fill("6")
+        p.locator('#bk-lug').fill("4")
+        p.locator('[data-fit-vehicle]').click()
+        expect(p.locator('.bk-stage')).to_have_attribute('data-stage-key', 'BUSINESS_MPV_7')
+        expect(p.locator('#bk-pname')).to_have_value("Test Rider")
+        p.reload()
+        expect(p.locator('.bk-stage')).to_have_attribute('data-stage-key', 'BUSINESS_MPV_7')
+        expect(p.locator('#bk-pname')).to_have_value("Test Rider")
+        p.locator('#bk-pax').fill("22")
+        url = p.locator('[data-capacity-hint] [data-bk-whatsapp]').get_attribute('href')
+        self.assertIn("Passengers · 22", parse_qs(urlsplit(url).query)["text"][0])
+
     def check_submission(self, mode):
         p = self.page
         p.goto(self.base + "/booking.html?mock=" + mode)
@@ -132,6 +173,38 @@ class BookingInteractions(unittest.TestCase):
 
     def test_token_retry(self):
         self.check_submission("token_expired")
+
+    def test_manual_quote_concierge_keeps_private_details_in_the_form(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?mock=pending")
+        p.locator('[data-vehicle-select="LUXURY_SEDAN_5"]').click()
+        p.locator('#bk-pname').fill("Private Passenger")
+        p.locator('#bk-pphone').fill("13800000000")
+        link = urlsplit(p.locator('[data-bk-whatsapp]').get_attribute('href'))
+        self.assertEqual((link.scheme, link.netloc, link.path), ("https", "wa.me", "/8615822918415"))
+        message = parse_qs(link.query)['text'][0]
+        self.assertIn("Luxury Sedan", message)
+        for private in ("Private Passenger", "13800000000", "Four Seasons Hotel"):
+            self.assertNotIn(private, message)
+        p.context.route("https://wa.me/**", lambda route: route.fulfill(body="WhatsApp test destination", content_type="text/html"))
+        with p.expect_popup() as popup:
+            p.locator('[data-bk-whatsapp]').click()
+        popup.value.wait_for_url("https://wa.me/**")
+        destination = urlsplit(popup.value.url)
+        self.assertEqual((destination.netloc, destination.path), (link.netloc, link.path))
+        self.assertEqual(parse_qs(destination.query), parse_qs(link.query))
+        popup.value.close()
+        expect(p.locator('dialog[open]')).to_have_count(0)
+        other = p.locator('[data-bk-concierge]')
+        other.click()
+        dialog = p.get_by_role('dialog', name='Contact the concierge')
+        expect(dialog.locator('textarea')).to_have_value(message)
+        expect(dialog.locator('a[href^="tel:"]')).to_have_attribute('href', 'tel:+8615822918415')
+        self.assertTrue(dialog.locator('a[href^="mailto:"]').get_attribute('href').startswith('mailto:bd@lyctai.com?'))
+        expect(dialog.locator('img')).to_have_count(0)
+        p.keyboard.press('Escape')
+        expect(other).to_be_focused()
+        expect(p.locator('#bk-pname')).to_have_value("Private Passenger")
 
 
 if __name__ == "__main__":

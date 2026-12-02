@@ -64,6 +64,14 @@
     return citiesPromise;
   }
 
+  function cityDirectory(airports, cities) {
+    var byName = new Map(cities.map(function (c) { return [c.nameZh, makeCity(c.nameZh, c.pinyin)]; }));
+    airports.forEach(function (a) {
+      if (!byName.has(a.city) && a.cityPinyin) byName.set(a.city, makeCity(a.city, a.cityPinyin));
+    });
+    return byName;
+  }
+
   function isZh() {
     return (document.documentElement.lang || 'en').toLowerCase().indexOf('zh') === 0;
   }
@@ -155,7 +163,7 @@
         state.tab = 'charter';
         state.charterType = ot;
       }
-      if (initial.airportId) state.airportId = initial.airportId;
+      if (state.tab === 'airport') state.airportId = initial.airportId || '';
       if (initial.direction) state.direction = initial.direction;
       if (initial.origin) state.origin = Object.assign({}, state.origin, initial.origin);
       if (initial.dest) state.dest = Object.assign({}, state.dest, initial.dest);
@@ -210,6 +218,8 @@
           if (dateButton && timeButton) {
             dateButton.textContent = formatDisplayDate(next.date);
             timeButton.textContent = next.time;
+            var quoteLink = container.querySelector('[data-bw-quote]');
+            if (quoteLink) quoteLink.href = whatsAppQuoteUrl();
           }
         }
       }).catch(function () {});
@@ -218,10 +228,14 @@
       if (destroyed) return;
       ready = true;
       airports = res[0];
-      var byName = new Map(res[1].map(function (c) { return [c.nameZh, makeCity(c.nameZh, c.pinyin)]; }));
-      airports.forEach(function (a) {
-        if (!byName.has(a.city) && a.cityPinyin) byName.set(a.city, makeCity(a.city, a.cityPinyin));
-      });
+      if (initial && state.tab === 'airport' && !airports.some(function (a) { return a.id === state.airportId; })) {
+        var airportPoint = state.airportDir === 'pickup' ? initial.origin : initial.dest;
+        var match = airportPoint && airports.find(function (a) {
+          return a.nameEn === airportPoint.address || a.nameZh === airportPoint.address;
+        });
+        state.airportId = match ? match.id : '';
+      }
+      var byName = cityDirectory(airports, res[1]);
       cities = HOT_CITIES.map(function (name) { return byName.get(name); }).filter(Boolean)
         .concat(Array.from(byName.values()).filter(function (c) { return !HOT_CITIES.includes(c.value); }));
       airportChoices = airports.map(function (a) {
@@ -235,6 +249,29 @@
 
     function cityChoice(name) {
       return cities.find(function (c) { return c.value === name || c.value + '市' === name; });
+    }
+
+    function whatsAppQuoteUrl() {
+      var airport = airports.find(function (a) { return a.id === state.airportId; });
+      var pickup = state.tab === 'airport' && state.airportDir === 'pickup';
+      var dropoff = state.tab === 'airport' && state.airportDir === 'dropoff';
+      var intercity = state.tab === 'charter' && state.charterType === 'INTERCITY_TRIP';
+      var labels = {
+        AIRPORT_PICKUP_DOMESTIC: t('Airport pickup', '接机'), AIRPORT_DROPOFF_DOMESTIC: t('Airport drop-off', '送机'),
+        CITY_TRIP: t('City ride', '市内用车'), HALF_DAY_CHARTER: t('Half-day charter', '半日包车'),
+        FULL_DAY_CHARTER: t('Full-day charter', '全日包车'), INTERCITY_TRIP: t('Intercity ride', '跨城用车')
+      };
+      function cityLabel(value) {
+        var city = cityChoice(value);
+        return city ? t(city.en, city.zh) : '';
+      }
+      return global.LyctBookingConcierge.whatsAppUrl({
+        service: labels[getOrderType()],
+        pickup: state.date + ' ' + state.time + ' (GMT+8)',
+        returnAt: intercity && state.direction === 'ROUND_TRIP' ? state.returnDate + ' ' + state.returnTime + ' (GMT+8)' : '',
+        originCity: cityLabel(pickup ? airport && airport.city : state.origin.city),
+        destCity: state.tab === 'charter' && !intercity ? '' : cityLabel(dropoff ? airport && airport.city : state.dest.city)
+      });
     }
 
     function renderPicker(role, value, label) {
@@ -609,6 +646,10 @@
             drawerHtml +
             fbHtml +
           '</form>' +
+          '<p class="home-hero__subcaption bw-help-line' + (onPhoto ? '' : ' bw-help-line--light') + '">' +
+            (onPhoto ? escHtml(t('Reserve ahead · confirmed by our concierge', '提前预约 · 客服确认后安排车辆')) + ' ' : '') +
+            '<a data-bw-quote target="_blank" rel="noopener noreferrer" href="' + escHtml(whatsAppQuoteUrl()) + '">' +
+              escHtml(t('Get a quote on WhatsApp', 'WhatsApp 人工报价')) + '</a></p>' +
         '</div>';
 
       container.setAttribute('aria-busy', 'false');
@@ -875,7 +916,7 @@
       var originObj, destObj = null;
 
       if (state.tab === 'airport') {
-        var ap = airports.find(function (a) { return a.id === state.airportId; }) || airports[0];
+        var ap = airports.find(function (a) { return a.id === state.airportId; });
         if (!ap) return showError(t('Please select an airport.', '请选择机场。'));
         var apPoint = {
           address: isZh() ? ap.nameZh : ap.nameEn,
@@ -912,7 +953,7 @@
         if (!originObj.address) return showError(t('Please enter a pickup location.', '请填写上车地点。'));
         if (!originObj.city) return showError(t('Please select a city.', '请选择城市。'));
         if (isIntercity && (originObj.lat == null || originObj.lng == null)) {
-          return showError(t('Intercity rides require choosing an address from the dropdown.', '跨城用车请从地址联想结果中选择起点。'));
+          return showError(t('Select a suggested pickup for online pricing, or ask our concierge for a quote below.', '在线估价需选择联想的上车地点。找不到可直接点「WhatsApp 人工报价」。'));
         }
         if (state.tab === 'city' || isIntercity) {
           destObj = {
@@ -924,7 +965,7 @@
           if (!destObj.address) return showError(t('Please enter a drop-off location.', '请填写下车地点。'));
           if (!destObj.city) return showError(t('Please select a destination city.', '请选择目的地城市。'));
           if (isIntercity && (destObj.lat == null || destObj.lng == null)) {
-            return showError(t('Intercity rides require choosing a destination from the dropdown.', '跨城用车请从地址联想结果中选择目的地。'));
+            return showError(t('Select a suggested drop-off for online pricing, or ask our concierge for a quote below.', '在线估价需选择联想的下车地点。找不到可直接点「WhatsApp 人工报价」。'));
           }
         }
       }
@@ -969,6 +1010,7 @@
               });
           sessionStorage.setItem('lyct-booking-req-id', newReqId);
           sessionStorage.removeItem('lyct-booking-confirmed');
+          sessionStorage.removeItem('lyct-booking-progress');
         }
       } catch (_) {}
 
@@ -980,6 +1022,7 @@
       var qs = new URLSearchParams();
       qs.set('t', draft.orderType);
       qs.set('at', draft.useTime);
+      if (draft.airportId) qs.set('airport', draft.airportId);
       qs.set('o', draft.origin.address);
       qs.set('oc', draft.origin.city);
       if (draft.dest) {
@@ -1029,6 +1072,9 @@
 
   global.LyctBookingWidget = {
     mount: mount,
+    cityDirectory: function () {
+      return Promise.all([loadAirports(), loadCities()]).then(function (res) { return cityDirectory(res[0], res[1]); });
+    },
     DRAFT_KEY: DRAFT_KEY,
   };
 })(window);
