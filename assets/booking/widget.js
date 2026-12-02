@@ -37,6 +37,21 @@
     return { value: name, zh: name, en: english, keys: [name, english, pinyin] };
   }
 
+  var STATION_DIRECTIONS = { north: '北', south: '南', east: '东', west: '西' };
+
+  function railwayStationQuery(query, city) {
+    var parts = /^(.+?)\s+(north|south|east|west)\s+(?:railway|train)\s+station$/i.exec(query);
+    if (!parts || !city) return null;
+    var cityName = city.en.replace(/\s*\([^)]*\)$/, '');
+    var cityKey = searchKey(parts[1]);
+    if (![cityName, city.en, city.keys[2]].some(function (name) { return searchKey(name) === cityKey; })) return null;
+    var direction = parts[2].toLowerCase();
+    return {
+      keyword: city.zh + STATION_DIRECTIONS[direction] + '站',
+      label: cityName + ' ' + direction.charAt(0).toUpperCase() + direction.slice(1) + ' Railway Station'
+    };
+  }
+
   var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var DOW_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   var DOW_CN = ['日', '一', '二', '三', '四', '五', '六'];
@@ -122,6 +137,10 @@
       .replace(/"/g, '&quot;');
   }
 
+  function legTimeHtml(date, time) {
+    return escHtml(formatDisplayDate(date)) + '<small>' + escHtml(time) + '</small>';
+  }
+
   var CHEVRON_SVG = '<svg class="bw-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
 
   function mount(container, options) {
@@ -131,7 +150,6 @@
     var rules = { minLeadHours: 2, suggestedLeadHours: 4 };
 
     var def = defaultBjDateTime(4);
-    var defRet = defaultBjDateTime(28);
 
     var state = {
       tab: 'airport',
@@ -143,8 +161,8 @@
       dest: { address: '', city: '广州', lat: null, lng: null, fromSuggestion: false },
       date: def.date,
       time: def.time,
-      returnDate: defRet.date,
-      returnTime: defRet.time,
+      returnDate: '',
+      returnTime: '',
       openPanel: null, // date, time, rdate or rtime
       calYear: def.year,
       calMonth: def.month,
@@ -192,6 +210,14 @@
     var airportChoices = [];
     var ready = false;
     var timeEdited = false;
+    var returnEdited = Boolean(initial && initial.returnTime);
+    function suggestReturn() {
+      if (returnEdited) return;
+      var next = bjPartsFromEpoch(epochFromBj(state.date, state.time) + 24 * 3600 * 1000);
+      state.returnDate = next.date;
+      state.returnTime = next.time;
+    }
+    suggestReturn();
     var destroyed = false;
     var uid = 'bw-' + Math.random().toString(36).slice(2, 7);
     var suggestTimer = null;
@@ -208,6 +234,7 @@
           var next = defaultBjDateTime(Math.max(rules.suggestedLeadHours, rules.minLeadHours + 1));
           state.date = next.date;
           state.time = next.time;
+          suggestReturn();
           if (!state.openPanel) {
             state.calYear = next.year;
             state.calMonth = next.month;
@@ -218,9 +245,13 @@
           if (dateButton && timeButton) {
             dateButton.textContent = formatDisplayDate(next.date);
             timeButton.textContent = next.time;
-            var quoteLink = container.querySelector('[data-bw-quote]');
-            if (quoteLink) quoteLink.href = whatsAppQuoteUrl();
+          } else if (dateButton) {
+            dateButton.innerHTML = legTimeHtml(state.date, state.time);
+            var returnButton = container.querySelector('[data-open-panel="rdate"]');
+            if (returnButton) returnButton.innerHTML = legTimeHtml(state.returnDate, state.returnTime);
           }
+          var quoteLink = container.querySelector('[data-bw-quote]');
+          if (quoteLink) quoteLink.href = whatsAppQuoteUrl();
         }
       }).catch(function () {});
     }
@@ -268,7 +299,8 @@
       return global.LyctBookingConcierge.whatsAppUrl({
         service: labels[getOrderType()],
         pickup: state.date + ' ' + state.time + ' (GMT+8)',
-        returnAt: intercity && state.direction === 'ROUND_TRIP' ? state.returnDate + ' ' + state.returnTime + ' (GMT+8)' : '',
+        returnAt: intercity && state.direction === 'ROUND_TRIP' && epochFromBj(state.returnDate, state.returnTime) > epochFromBj(state.date, state.time)
+          ? state.returnDate + ' ' + state.returnTime + ' (GMT+8)' : '',
         originCity: cityLabel(pickup ? airport && airport.city : state.origin.city),
         destCity: state.tab === 'charter' && !intercity ? '' : cityLabel(dropoff ? airport && airport.city : state.dest.city)
       });
@@ -606,7 +638,7 @@
         function legColumn(label, panel, date, time) {
           return '<div class="bw-col"><span class="bw-label">' + escHtml(label) +
             '</span><div class="bw-underline-ctrl"><button type="button" class="bw-trigger bw-leg-time" data-open-panel="' + panel + '">' +
-            escHtml(formatDisplayDate(date)) + '<small>' + escHtml(time) + '</small></button>' + CHEVRON_SVG + '</div></div>';
+            legTimeHtml(date, time) + '</button>' + CHEVRON_SVG + '</div></div>';
         }
         dateCol = legColumn(t('Outbound', '去程'), 'date', state.date, state.time);
         timeCol = legColumn(t('Return', '返程'), 'rdate', state.returnDate, state.returnTime);
@@ -647,9 +679,11 @@
             fbHtml +
           '</form>' +
           '<p class="home-hero__subcaption bw-help-line' + (onPhoto ? '' : ' bw-help-line--light') + '">' +
-            (onPhoto ? escHtml(t('Reserve ahead · confirmed by our concierge', '提前预约 · 客服确认后安排车辆')) + ' ' : '') +
-            '<a data-bw-quote target="_blank" rel="noopener noreferrer" href="' + escHtml(whatsAppQuoteUrl()) + '">' +
-              escHtml(t('Get a quote on WhatsApp', 'WhatsApp 人工报价')) + '</a></p>' +
+            (onPhoto ? '<span class="bw-advance-note">' + escHtml(t('Reserve ahead · confirmed by our concierge', '提前预约 · 客服确认后安排车辆')) + '</span>' : '') +
+            '<a class="bw-quote-action" data-bw-quote target="_blank" rel="noopener noreferrer" title="' + escHtml(t('Get a quote on WhatsApp', '在 WhatsApp 咨询人工报价')) + '" aria-label="' + escHtml(t('Get a quote on WhatsApp', '在 WhatsApp 咨询人工报价')) + '" href="' + escHtml(whatsAppQuoteUrl()) + '">' +
+              global.LyctBookingConcierge.icon('whatsapp') + escHtml(t('Ask for a quote', '人工询价')) + '</a>' +
+            (onPhoto ? '<a class="bw-trips-action" href="/trip.html" title="' + escHtml(t('My trips', '我的行程')) + '">' +
+              global.LyctBookingConcierge.icon('trips') + escHtml(t('My trips', '我的行程')) + '</a>' : '') + '</p>' +
         '</div>';
 
       container.setAttribute('aria-busy', 'false');
@@ -768,7 +802,7 @@
           var p = btn.getAttribute('data-open-panel');
           state.openPanel = state.openPanel === p ? null : p;
           if (p === 'date' || p === 'rdate') {
-            var ds = p === 'rdate' ? state.returnDate : state.date;
+            var ds = p === 'rdate' && state.returnDate >= state.date ? state.returnDate : state.date;
             if (ds) {
               var parts = ds.split('-').map(Number);
               if (parts.length === 3) { state.calYear = parts[0]; state.calMonth = parts[1] - 1; }
@@ -798,10 +832,12 @@
           var ds = btn.getAttribute('data-pick-date');
           var target = btn.getAttribute('data-date-target');
           if (target === 'rdate') {
+            returnEdited = true;
             state.returnDate = ds;
             state.openPanel = 'rtime';
           } else {
             state.date = ds;
+            suggestReturn();
             state.openPanel = 'time';
             updateSoftLeadHint();
           }
@@ -817,6 +853,11 @@
           if (target === 'rtime') state.returnTime = ts;
           else {
             state.time = ts;
+            suggestReturn();
+            if (returnEdited && epochFromBj(state.returnDate, state.returnTime) <= epochFromBj(state.date, state.time)) {
+              state.returnDate = '';
+              state.returnTime = '';
+            }
             updateSoftLeadHint();
           }
           state.openPanel = null;
@@ -853,16 +894,22 @@
             suggestController = new AbortController();
             var signal = suggestController.signal;
             var city = cityChoice(state[role].city);
-            global.LyctBookingApi.suggest(q, state[role].city, signal, city && city.en)
+            var station = railwayStationQuery(q, city);
+            global.LyctBookingApi.suggest(station ? station.keyword : q, state[role].city, signal, city && city.en)
               .then(function (data) {
                 if (signal.aborted || document.activeElement !== input || input.value.trim() !== q) return;
-                items = (data && Array.isArray(data.places)) ? data.places.slice(0, 6) : [];
+                var places = data && Array.isArray(data.places) ? data.places : [];
+                var exact = station && places.find(function (place) {
+                  return place.name === station.keyword && cityChoice(place.city) === city;
+                });
+                items = exact ? [exact].concat(places.filter(function (place) { return place !== exact; })).slice(0, 6) : places.slice(0, 6);
                 if (!items.length) return;
                 list.innerHTML = items.map(function (item, i) {
-                  var city = cityChoice(item.city);
-                  var prefix = city ? t(city.en, city.zh) : item.city;
+                  var placeCity = cityChoice(item.city);
+                  var prefix = placeCity ? t(placeCity.en, placeCity.zh) : item.city;
+                  var label = item === exact ? t(station.label, item.name) : item.name || item.address;
                   return '<li id="' + list.id + '-' + i + '" role="option" data-index="' + i + '" aria-selected="false">' +
-                    '<strong>' + escHtml(item.name || item.address) + '</strong><small>' +
+                    '<strong>' + escHtml(label) + '</strong><small>' +
                     escHtml([prefix, item.address].filter(Boolean).join(' · ')) + '</small></li>';
                 }).join('');
                 list.hidden = false;
@@ -953,7 +1000,7 @@
         if (!originObj.address) return showError(t('Please enter a pickup location.', '请填写上车地点。'));
         if (!originObj.city) return showError(t('Please select a city.', '请选择城市。'));
         if (isIntercity && (originObj.lat == null || originObj.lng == null)) {
-          return showError(t('Select a suggested pickup for online pricing, or ask our concierge for a quote below.', '在线估价需选择联想的上车地点。找不到可直接点「WhatsApp 人工报价」。'));
+          return showError(t('Select a suggested pickup for online pricing, or ask our concierge for a quote below.', '在线估价需选择联想的上车地点。找不到可直接点「人工询价」。'));
         }
         if (state.tab === 'city' || isIntercity) {
           destObj = {
@@ -965,7 +1012,7 @@
           if (!destObj.address) return showError(t('Please enter a drop-off location.', '请填写下车地点。'));
           if (!destObj.city) return showError(t('Please select a destination city.', '请选择目的地城市。'));
           if (isIntercity && (destObj.lat == null || destObj.lng == null)) {
-            return showError(t('Select a suggested drop-off for online pricing, or ask our concierge for a quote below.', '在线估价需选择联想的下车地点。找不到可直接点「WhatsApp 人工报价」。'));
+            return showError(t('Select a suggested drop-off for online pricing, or ask our concierge for a quote below.', '在线估价需选择联想的下车地点。找不到可直接点「人工询价」。'));
           }
         }
       }

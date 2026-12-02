@@ -50,6 +50,56 @@ class BookingInteractions(unittest.TestCase):
         expect(dest).to_be_focused()
         expect(p.locator('.bw-address-results:visible')).to_have_count(0)
 
+    def test_private_trip_refresh_reads_new_status_and_handles_expiry(self):
+        p = self.page
+        token = "A" * 64
+        responses = [
+            {"bookingNo": "WEB-TEST", "state": "QUOTED_PENDING", "useTime": "2027-01-02T10:00:00+08:00",
+             "orderType": "CITY_TRIP", "vehicleType": "BUSINESS_MPV_7", "originCity": "广州",
+             "estimate": {"total": 600, "currency": "CNY"}, "quote": {"total": 680, "currency": "CNY"}},
+            {"bookingNo": "WEB-TEST", "state": "CONVERTED", "order": {"state": "ASSIGNED", "publicNo": "TRIP-TEST"}},
+        ]
+        queries = []
+
+        def trip_response(route):
+            queries.append(route.request.post_data_json)
+            self.assertNotIn(token, route.request.url)
+            if responses:
+                route.fulfill(json=responses.pop(0))
+            else:
+                route.fulfill(status=404, json={"code": "TRIP_UNAVAILABLE"})
+
+        p.route("**/api/public/website-bookings/trip", trip_response)
+        p.goto(self.base + "/trip.html#" + token)
+        expect(p.get_by_role("heading", name="Quote ready to confirm")).to_be_visible()
+        expect(p.locator("dl")).to_contain_text("Guangzhou")
+        expect(p.locator("dl")).to_contain_text("680")
+        reply = urlsplit(p.get_by_role("link", name="Reply to the quote on WhatsApp").get_attribute("href"))
+        self.assertEqual((reply.hostname, reply.path), ("wa.me", "/8615822918415"))
+        message = parse_qs(reply.query)["text"][0]
+        self.assertIn("WEB-TEST", message)
+        self.assertIn("680", message)
+        self.assertNotIn(token, message)
+        p.get_by_role("button", name="Save trip on this device").click()
+        expect(p.get_by_role("status").filter(has_text="Saved on this device")).to_be_visible()
+        p.get_by_role("button", name="Refresh status").click()
+        expect(p.get_by_role("heading", name="Dispatch confirmed")).to_be_visible()
+        expect(p.get_by_role("button", name="Refresh status")).to_be_focused()
+        expect(p.locator("dl")).to_contain_text("TRIP-TEST")
+        p.get_by_role("button", name="Refresh status").click()
+        expect(p.get_by_role("heading", name="Trip link unavailable")).to_be_visible()
+        self.assertEqual(queries, [{"viewToken": token}] * 3)
+        p.get_by_role("link", name="My trips on this device").click()
+        expect(p.get_by_role("link", name="WEB-TEST", exact=False)).to_be_visible()
+        expect(p.get_by_role("link", name="Email the concierge")).to_be_visible()
+
+    def test_shared_receipt_address_without_local_receipt_uses_trip_recovery(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?t=CITY_TRIP&at=2027-01-02T10%3A00%3A00%2B08%3A00&o=Mock+Pickup&oc=广州#confirmed")
+        p.wait_for_url("**/trip.html")
+        expect(p.locator('#bk-submit-form')).to_have_count(0)
+        expect(p.get_by_role("link", name="Contact us on WhatsApp")).to_be_visible()
+
     def test_booking_types_keep_the_same_bounds(self):
         p = self.page
         p.goto(self.base + "/?mock=ok")
@@ -96,8 +146,44 @@ class BookingInteractions(unittest.TestCase):
             p.locator(f'[data-f={field}]').check()
         p.locator('#bk-submit-form [type=submit]').click()
         expect(p.locator('.bk-confirmed')).to_contain_text("Luxury MPV", timeout=15000)
+        self.assertEqual(parse_qs(urlsplit(p.url).query), {"mock": ["ok"]})
         p.reload()
         expect(p.locator('.bk-confirmed')).to_contain_text("Luxury MPV")
+
+    def test_english_railway_station_requires_matching_map_name_and_city(self):
+        p = self.page
+        queries = []
+        places = [
+            {"name": "广州南站地上停车场", "city": "广州市"},
+            {"name": "广州南站", "city": "深圳市"},
+            *[{"name": f"地铁出入口{i}", "city": "广州市"} for i in range(4)],
+            {"name": "广州南站", "city": "广州市", "address": "地图返回的站点地址", "lat": 22.98, "lng": 113.26},
+        ]
+
+        def lookup(route):
+            queries.append(parse_qs(urlsplit(route.request.url).query)["keyword"][0])
+            route.fulfill(json={"places": places})
+
+        p.route("**/api/public/client-rates/address-suggestions?*", lookup)
+        p.goto(self.base + "/?mock=off")
+        p.locator('[data-tab=city]').click()
+        address = p.locator('[data-addr-input=origin]')
+        results = p.locator('.bw-address-results:visible strong')
+        address.fill("Guangzhou South train station")
+        expect(results.first).to_have_text("Guangzhou South Railway Station")
+        self.assertEqual(queries[-1], "广州南站")
+        self.assertEqual(results.all_text_contents()[1:3], ["广州南站地上停车场", "广州南站"])
+        results.first.click()
+        expect(address).to_have_value("地图返回的站点地址")
+
+        places.pop()  # The map no longer contains the station in the selected city.
+        for term, keyword in [("GUANGZHOU SOUTH RAILWAY STATION", "广州南站"),
+                              ("Shenzhen North Railway Station", "Shenzhen North Railway Station"),
+                              ("Hotel near Guangzhou South Railway Station", "Hotel near Guangzhou South Railway Station")]:
+            address.fill(term)
+            expect(results.first).to_have_text("广州南站地上停车场")
+            self.assertEqual(queries[-1], keyword)
+            self.assertFalse(any("Railway Station" in label for label in results.all_text_contents()))
 
     def test_intercity_without_map_result_can_request_a_quote(self):
         p = self.page
@@ -173,6 +259,62 @@ class BookingInteractions(unittest.TestCase):
 
     def test_token_retry(self):
         self.check_submission("token_expired")
+
+    def test_international_phones_for_passenger_and_booker(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?mock=ok")
+        p.locator('[data-flight-scope="INTL"]').click()
+        p.locator('[data-booking-for="OTHER"]').click()
+        p.locator('#bk-bname').fill("Test Assistant")
+        p.locator('#bk-bphone').fill("００８５２ ５１２３ ４５６７")
+        p.locator('#bk-pname').fill("Test Passenger")
+        p.locator('[data-f="passengerDial"]').select_option("international")
+        p.locator('#bk-pphone').fill("1512345678")
+        p.locator('#bk-flight').fill("LH731")
+        for key in ("consentTerms", "consentPrivacy"):
+            p.locator(f'[data-f="{key}"]').check()
+        p.locator('#bk-submit-form [type=submit]').click()
+        expect(p.locator('[data-ferr="passengerPhone"]')).to_contain_text("country code")
+        p.locator('#bk-pphone').fill("0049 151 234 5678")
+        p.evaluate("""() => {
+          const submit = LyctBookingApi.submit.bind(LyctBookingApi);
+          LyctBookingApi.submit = body => { window.sentBooking = body; return submit(body); };
+        }""")
+        p.locator('#bk-submit-form [type=submit]').click()
+        expect(p.locator('.bk-confirmed')).to_be_visible(timeout=15000)
+        sent = p.evaluate("window.sentBooking")
+        self.assertEqual(sent["bookingFor"], "OTHER")
+        self.assertEqual(sent["orderType"], "AIRPORT_PICKUP_INTL")
+        self.assertEqual(sent["passenger"]["phone"], "+491512345678")
+        self.assertEqual(sent["booker"]["phone"], "+85251234567")
+
+    def test_round_trip_dates_follow_outbound_until_return_is_selected(self):
+        p = self.page
+        p.goto(self.base + "/?mock=ok")
+        p.locator('[data-tab=charter]').click()
+        p.locator('[data-charter-type=INTERCITY_TRIP]').click()
+        p.locator('[data-trip-dir=ROUND_TRIP]').click()
+        outbound = p.locator('[data-open-panel=date]')
+        returning = p.locator('[data-open-panel=rdate]')
+        outbound.click()
+        p.locator('[data-cal-next]').click()
+        p.locator('[data-pick-date$="-14"]').click()
+        p.locator('[data-pick-time="12:00"]').click()
+        expect(returning).to_contain_text("15,")
+        returning.click()
+        p.locator('[data-pick-date$="-18"]').click()
+        p.locator('[data-pick-time="14:00"]').click()
+        outbound.click()
+        p.locator('[data-pick-date$="-15"]').click()
+        p.locator('[data-pick-time="10:00"]').click()
+        expect(returning).to_contain_text("18,")
+        expect(returning).to_contain_text("14:00")
+        outbound.click()
+        p.locator('[data-pick-date$="-20"]').click()
+        p.locator('[data-pick-time="10:00"]').click()
+        expect(returning).to_contain_text("Select a date")
+        returning.click()
+        expect(p.locator('[data-pick-date$="-21"]')).to_be_enabled()
 
     def test_manual_quote_concierge_keeps_private_details_in_the_form(self):
         p = self.page

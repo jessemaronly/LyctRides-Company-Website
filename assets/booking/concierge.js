@@ -9,6 +9,10 @@
     return /^(zh|cn)/i.test(document.documentElement.lang) ? zh : en;
   }
 
+  function icon(name) {
+    return '<svg class="bk-icon" aria-hidden="true" focusable="false"><use href="/assets/booking/icons.svg#' + name + '"></use></svg>';
+  }
+
   function message(context) {
     var lines = [context.ref
       ? t('Hello, I have a question about my booking.', '您好，我想咨询已提交的预约。')
@@ -33,7 +37,7 @@
   }
 
   function whatsAppUrl(context) {
-    return whatsapp + '?text=' + encodeURIComponent(message(context));
+    return whatsapp + '?text=' + encodeURIComponent(context.message || message(context));
   }
 
   function open(context, trigger) {
@@ -43,14 +47,14 @@
     dialog.setAttribute('aria-labelledby', 'bk-concierge-heading');
     dialog.innerHTML =
       '<header><h2 class="ly-h2" id="bk-concierge-heading">' + t('Contact the concierge', '联系出行客服') + '</h2>' +
-      '<button type="button" class="bk-concierge-close" autofocus aria-label="' + t('Close', '关闭') + '">×</button></header>' +
-      '<label for="bk-concierge-summary">' + t('Trip summary', '行程摘要') + '</label>' +
+      '<button type="button" class="bk-icon-button bk-concierge-close" autofocus title="' + t('Close', '关闭') + '" aria-label="' + t('Close', '关闭') + '">' + icon('close') + '</button></header>' +
+      '<div class="bk-concierge-copy-row"><label for="bk-concierge-summary">' + t('Trip summary', '行程摘要') + '</label>' +
+      '<span role="status" class="bk-concierge-copy-status"></span>' +
+      '<button type="button" class="bk-icon-button" data-copy-trip title="' + t('Copy trip summary', '复制行程摘要') + '" aria-label="' + t('Copy trip summary', '复制行程摘要') + '">' + icon('copy') + '</button></div>' +
       '<textarea id="bk-concierge-summary" rows="4" readonly></textarea>' +
-      '<div class="bk-concierge-copy-row"><button type="button" class="bk-concierge-link" data-copy-trip>' + t('Copy trip summary', '复制行程摘要') + '</button>' +
-      '<span role="status" class="bk-concierge-copy-status"></span></div>' +
       '<div class="bk-concierge-channels">' +
-      '<a href="tel:+8615822918415">' + t('Call', '致电') + ' +86 158 2291 8415</a>' +
-      '<a data-chat-email>' + t('Email concierge', '邮件咨询') + '</a></div>';
+      '<a title="' + t('Call the concierge', '致电客服') + '" aria-label="' + t('Call the concierge', '致电客服') + ' +86 158 2291 8415" href="tel:+8615822918415">' + icon('phone') + '<span>+86 158 2291 8415</span></a>' +
+      '<a data-chat-email title="' + t('Email the concierge', '发送咨询邮件') + '" aria-label="' + t('Email the concierge', '发送咨询邮件') + ' bd@lyctai.com">' + icon('email') + '<span>bd@lyctai.com</span></a></div>';
 
     var summary = dialog.querySelector('textarea');
     var text = message(context);
@@ -71,6 +75,7 @@
         }
       }
       status.textContent = t('Copied', '已复制');
+      dialog.querySelector('[data-copy-trip]').innerHTML = icon('check');
     });
     dialog.querySelector('.bk-concierge-close').addEventListener('click', function () { dialog.close(); });
     dialog.addEventListener('click', function (event) {
@@ -87,5 +92,5 @@
     summary.style.height = Math.min(summary.scrollHeight + 2, 176) + 'px';
   }
 
-  global.LyctBookingConcierge = { open: open, whatsAppUrl: whatsAppUrl };
+  global.LyctBookingConcierge = { open: open, whatsAppUrl: whatsAppUrl, icon: icon };
 })(window);

@@ -12,13 +12,12 @@
       var params = new URLSearchParams(global.location.search);
       var m = params.get('mock');
       var local = ['localhost', '127.0.0.1', '[::1]'].includes(global.location.hostname);
-      if (local) {
-        try {
-          if (m === 'ok' || m === '1') sessionStorage.setItem('lyct-local-booking-preview', 'ok');
-          if (m === 'off') sessionStorage.removeItem('lyct-local-booking-preview');
-          if (!m) return sessionStorage.getItem('lyct-local-booking-preview');
-        } catch (_) { /* An explicit preview URL also works with storage disabled. */ }
-      }
+      if (!local) return null;
+      try {
+        if (m === 'ok' || m === '1') sessionStorage.setItem('lyct-local-booking-preview', 'ok');
+        if (m === 'off') sessionStorage.removeItem('lyct-local-booking-preview');
+        if (!m) return sessionStorage.getItem('lyct-local-booking-preview');
+      } catch (_) { /* An explicit preview URL also works with storage disabled. */ }
       if (m === 'off') return null;
       return m === '1' ? 'ok' : m;
     } catch (_) {

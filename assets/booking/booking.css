@@ -740,7 +740,26 @@ html[lang^="zh"] .home-hero__eyebrow {
   font-size: 13px;
   min-height: 0;
 }
-.bw-help-line a { display: inline-block; padding: 4px 5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.bw-help-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 18px; }
+.bw-help-line a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; font-weight: 600; color: inherit; text-decoration: none; }
+.bw-help-line a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bw-help-line .bk-icon { width: 19px; height: 19px; }
+.bw-help-line a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (min-width: 960px) {
+  .home-hero__dock .bw-help-line {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 0 18px;
+    border-radius: 24px;
+    background: var(--lyct-navy);
+    color: var(--lyct-paper);
+    text-shadow: none;
+  }
+}
+@media (max-width: 550px) {
+  .bw-help-line { column-gap: 16px; margin-top: 8px; }
+  .bw-help-line .bw-advance-note { flex-basis: 100%; }
+}
 .bw-help-line--light { color: var(--lyct-muted); text-shadow: none; }
 .bw-feedback:empty { display: none; }
 .bw-feedback--hint { color: rgba(245, 243, 238, 0.80); }
@@ -1071,7 +1090,7 @@ html[lang^="zh"] .home-sec__label {
 
 .bk-stage-car-wrap {
   position: relative; z-index: 2; width: min(76%, 490px); height: 83%;
-  display: grid; place-items: center;
+  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center;
   animation: vsCarFloat 4.5s ease-in-out infinite;
 }
 .bk-stage-car { display: block; width: 100%; height: 100%; object-fit: contain; transform: translateX(var(--drag-x, 0px)); pointer-events: none; }
@@ -1483,6 +1502,9 @@ html[lang^="zh"] .home-sec__label {
 .bk-confirmed__summary dd { margin: 0; font-weight: 500; color: var(--lyct-navy); text-align: right; }
 .bk-mono { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 .bk-confirmed__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.bk-confirmed__actions { align-items: center; }
+.bk-confirmed__actions .ly-btn { gap: 8px; }
+.bk-confirmed__actions .bk-icon-button { flex-shrink: 0; }
 .bk-confirmed__contacts { padding-top: 16px; border-top: 1px solid var(--lyct-line); }
 .bk-confirmed__contacts-title { font-size: 13px; font-weight: 600; color: var(--lyct-muted); margin: 0 0 10px; }
 .bk-contact-links { display: flex; flex-wrap: wrap; gap: 20px; }
