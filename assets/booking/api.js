@@ -11,7 +11,15 @@
     try {
       var params = new URLSearchParams(global.location.search);
       var m = params.get('mock');
-      if (!m) return null;
+      var local = ['localhost', '127.0.0.1', '[::1]'].includes(global.location.hostname);
+      if (local) {
+        try {
+          if (m === 'ok' || m === '1') sessionStorage.setItem('lyct-local-booking-preview', 'ok');
+          if (m === 'off') sessionStorage.removeItem('lyct-local-booking-preview');
+          if (!m) return sessionStorage.getItem('lyct-local-booking-preview');
+        } catch (_) { /* An explicit preview URL also works with storage disabled. */ }
+      }
+      if (m === 'off') return null;
       return m === '1' ? 'ok' : m;
     } catch (_) {
       return null;
@@ -92,7 +100,7 @@
         borderNote: isHkMo,
       },
       {
-        vehicleType: 'EXECUTIVE_MPV_7',
+        vehicleType: 'PREMIUM_MPV_7',
         name: isZh ? '7座尊享级 MPV' : 'Executive MPV (7-Seat)',
         model: isZh ? '奔驰 V 级 / 丰田埃尔法或同级' : 'Mercedes-Benz V-Class / Alphard or similar',
         maxPassengers: 6,
@@ -110,7 +118,7 @@
         borderNote: isHkMo,
       },
       {
-        vehicleType: 'MINIBUS_19',
+        vehicleType: 'EXECUTIVE_BUS_19',
         name: isZh ? '19座行政巴士' : 'Executive Minibus (19-Seat)',
         model: isZh ? '丰田考斯特或同级' : 'Toyota Coaster or similar',
         maxPassengers: 18,
@@ -124,6 +132,19 @@
         borderNote: isHkMo,
       },
     ];
+    // Demo fixtures only. Live availability, prices and inclusions come from the quote API.
+    [
+      ['COMFORT_SEDAN', 'Comfort Sedan', '舒适型轿车', 'BYD Han L', '比亚迪汉 L', 4, 2, 480, 980, 1180],
+      ['BUSINESS_MPV_7', 'Business MPV', '商务级 MPV', 'Buick GL8', '别克 GL8', 6, 4, 780, 1380, 1580],
+      ['GREEN_MPV_7', 'Electric MPV', '新能源 MPV', 'Zeekr 009', '极氪 009', 6, 4, 880, 1480, 1680],
+      ['LUXURY_MPV_7', 'Luxury MPV', '豪华级 MPV', 'Toyota Alphard', '丰田埃尔法', 6, 4, 1580, 2580, 2880]
+    ].forEach(function ([vehicleType, en, zh, modelEn, modelZh, passengers, bags, standard, charter, intercity]) {
+      var total = isCharter ? charter : isIntercity ? intercity : standard;
+      list.push({ vehicleType: vehicleType, name: isZh ? zh : en, model: isZh ? modelZh : modelEn,
+        maxPassengers: passengers, maxLuggage: bags, status: 'ok', pendingReason: null,
+        total: total, currency: 'CNY', feeLines: [Object.assign({}, list[2].feeLines[0], { amount: total })],
+        feesExcluded: excluded, borderNote: isHkMo });
+    });
     return list;
   }
 
@@ -159,11 +180,19 @@
       return requestJson('/api/public/client-rates', { method: 'GET', headers: { Accept: 'application/json' } });
     },
 
-    async suggest(keyword, city, signal) {
+    async suggest(keyword, city, signal, displayCity) {
       var mock = getMockMode();
       if (mock) {
         await delay(120);
         var c = city || '广州';
+        if (getLangCode() === 'en') {
+          var area = displayCity || '';
+          return { places: [
+            { name: keyword + ' Business District', address: [keyword + ' Plaza', area].filter(Boolean).join(', '), city: c, lat: 23.1291, lng: 113.2644 },
+            { name: keyword + ' Hotel', address: [keyword + ' Hotel Lobby', area].filter(Boolean).join(', '), city: c, lat: 23.1185, lng: 113.3212 },
+            { name: keyword + ' Station', address: [keyword + ' Station', area].filter(Boolean).join(', '), city: c, lat: 23.1489, lng: 113.3188 }
+          ] };
+        }
         return {
           places: [
             { name: keyword + '（核心商务区）', address: c + '市中心 ' + keyword + ' 1号', city: c, lat: 23.1291, lng: 113.2644 },

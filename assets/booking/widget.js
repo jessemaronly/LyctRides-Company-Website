@@ -15,6 +15,28 @@
   var DRAFT_KEY = 'lyct-booking-draft';
   var BJ_OFFSET_MS = 8 * 3600 * 1000;
   var HOT_CITIES = ['广州', '深圳', '上海', '北京', '香港', '澳门', '杭州', '成都', '南京', '苏州', '重庆', '西安', '厦门', '三亚', '武汉', '天津', '珠海', '佛山', '东莞'];
+  // Conventional English names and ambiguous romanizations in the source directory.
+  var CITY_NAMES_EN = {
+    '香港': 'Hong Kong', '澳门': 'Macau', '台北': 'Taipei', '新北': 'New Taipei',
+    '高雄': 'Kaohsiung', '嘉义': 'Chiayi', '西安': "Xi'an", '延安': "Yan'an",
+    '淮安': "Huai'an", '吉安': "Ji'an", '泰安': "Tai'an", '雅安': "Ya'an",
+    '六安': "Lu'an", '广安': "Guang'an", '哈尔滨': 'Harbin', '呼和浩特': 'Hohhot',
+    '乌鲁木齐': 'Ürümqi', '拉萨': 'Lhasa', '喀什地区': 'Kashgar', '和田地区': 'Hotan',
+    '鄂尔多斯': 'Ordos', '日喀则': 'Shigatse', '吐鲁番': 'Turpan', '齐齐哈尔': 'Qiqihar',
+    '呼伦贝尔': 'Hulunbuir', '克拉玛依': 'Karamay', '佳木斯': 'Jiamusi',
+    '苏州': 'Suzhou (Jiangsu)', '宿州': 'Suzhou (Anhui)', '福州': 'Fuzhou (Fujian)',
+    '抚州': 'Fuzhou (Jiangxi)', '台州': 'Taizhou (Zhejiang)', '泰州': 'Taizhou (Jiangsu)',
+    '宜春': 'Yichun (Jiangxi)', '伊春': 'Yichun (Heilongjiang)', '榆林': 'Yulin (Shaanxi)',
+    '玉林': 'Yulin (Guangxi)', '澳门特别行政区': 'Macau', '香港特别行政区': 'Hong Kong'
+  };
+  function searchKey(text) {
+    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s'’()-]/g, '');
+  }
+  function makeCity(name, pinyin) {
+    var english = CITY_NAMES_EN[name] || pinyin.charAt(0).toUpperCase() + pinyin.slice(1);
+    return { value: name, zh: name, en: english, keys: [name, english, pinyin] };
+  }
+
   var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var DOW_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   var DOW_CN = ['日', '一', '二', '三', '四', '五', '六'];
@@ -93,7 +115,6 @@
   }
 
   var CHEVRON_SVG = '<svg class="bw-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
-  var PIN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;opacity:.75;" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
 
   function mount(container, options) {
     options = options || {};
@@ -116,14 +137,13 @@
       time: def.time,
       returnDate: defRet.date,
       returnTime: defRet.time,
-      openPanel: null, // null | 'date' | 'time' | 'rdate' | 'rtime' | 'suggest:origin' | 'suggest:dest'
+      openPanel: null, // date, time, rdate or rtime
       calYear: def.year,
       calMonth: def.month,
-      suggestItems: [],
-      suggestActiveIdx: -1,
+
       feedback: '',
       feedbackType: '',
-      bounceJelly: false,
+
     };
 
     if (initial) {
@@ -161,55 +181,191 @@
 
     var airports = [];
     var cities = [];
+    var airportChoices = [];
+    var ready = false;
+    var timeEdited = false;
+    var destroyed = false;
     var uid = 'bw-' + Math.random().toString(36).slice(2, 7);
     var suggestTimer = null;
     var suggestController = null;
 
-    Promise.all([
-      global.LyctBookingApi ? global.LyctBookingApi.rules().catch(function () { return null; }) : Promise.resolve(null),
-      loadAirports(),
-      loadCities(),
-    ]).then(function (res) {
-      var r = res[0];
-      if (r && r.rules && r.rules.booking) {
-        if (typeof r.rules.booking.minLeadHours === 'number') rules.minLeadHours = r.rules.booking.minLeadHours;
-        if (typeof r.rules.booking.suggestedLeadHours === 'number') rules.suggestedLeadHours = r.rules.booking.suggestedLeadHours;
-      }
-      airports = res[1];
-      cities = res[2];
-      if (!initial) {
-        var d0 = defaultBjDateTime(Math.max(rules.suggestedLeadHours, rules.minLeadHours + 1));
-        state.date = d0.date;
-        state.time = d0.time;
-        state.calYear = d0.year;
-        state.calMonth = d0.month;
-      }
+    // Load the local directories independently of the network request for lead-time rules.
+    if (global.LyctBookingApi) {
+      global.LyctBookingApi.rules().then(function (res) {
+        var booking = res && res.rules && res.rules.booking;
+        if (destroyed || !booking) return;
+        if (typeof booking.minLeadHours === 'number') rules.minLeadHours = booking.minLeadHours;
+        if (typeof booking.suggestedLeadHours === 'number') rules.suggestedLeadHours = booking.suggestedLeadHours;
+        if (!initial && !timeEdited) {
+          var next = defaultBjDateTime(Math.max(rules.suggestedLeadHours, rules.minLeadHours + 1));
+          state.date = next.date;
+          state.time = next.time;
+          if (!state.openPanel) {
+            state.calYear = next.year;
+            state.calMonth = next.month;
+          }
+          // Preserve search input focus and partially composed text.
+          var dateButton = container.querySelector('[data-open-panel="date"]');
+          var timeButton = container.querySelector('[data-open-panel="time"]');
+          if (dateButton && timeButton) {
+            dateButton.textContent = formatDisplayDate(next.date);
+            timeButton.textContent = next.time;
+          }
+        }
+      }).catch(function () {});
+    }
+    Promise.all([loadAirports(), loadCities()]).then(function (res) {
+      if (destroyed) return;
+      ready = true;
+      airports = res[0];
+      var byName = new Map(res[1].map(function (c) { return [c.nameZh, makeCity(c.nameZh, c.pinyin)]; }));
+      airports.forEach(function (a) {
+        if (!byName.has(a.city) && a.cityPinyin) byName.set(a.city, makeCity(a.city, a.cityPinyin));
+      });
+      cities = HOT_CITIES.map(function (name) { return byName.get(name); }).filter(Boolean)
+        .concat(Array.from(byName.values()).filter(function (c) { return !HOT_CITIES.includes(c.value); }));
+      airportChoices = airports.map(function (a) {
+        var city = byName.get(a.city);
+        return { value: a.id, zh: a.nameZh + ' (' + a.id + ')', en: a.nameEn + ' (' + a.id + ')',
+          keys: [a.id, a.nameZh, a.nameEn, a.city, a.cityPinyin || '', city ? city.en : ''] };
+      });
+
       render();
     });
 
-    function buildCityOptions(selected) {
-      var seen = {};
-      var opts = [];
-      HOT_CITIES.forEach(function (c) {
-        seen[c] = true;
-        opts.push('<option value="' + escHtml(c) + '"' + (selected === c ? ' selected' : '') + '>' + escHtml(c) + '</option>');
-      });
-      cities.forEach(function (c) {
-        if (!seen[c.nameZh]) {
-          seen[c.nameZh] = true;
-          opts.push('<option value="' + escHtml(c.nameZh) + '"' + (selected === c.nameZh ? ' selected' : '') + '>' + escHtml(c.nameZh) + '</option>');
-        }
-      });
-      return opts.join('');
+    function cityChoice(name) {
+      return cities.find(function (c) { return c.value === name || c.value + '市' === name; });
     }
 
-    function buildAirportOptions(selectedId) {
-      return airports.map(function (a) {
-        var label = isZh()
-          ? a.nameZh + ' (' + a.id + ')'
-          : a.nameEn + ' (' + a.id + ')';
-        return '<option value="' + escHtml(a.id) + '"' + (selectedId === a.id ? ' selected' : '') + '>' + escHtml(label) + '</option>';
-      }).join('');
+    function renderPicker(role, value, label) {
+      var airport = role === 'airport';
+      var selected = airport ? airportChoices.find(function (a) { return a.value === value; }) : cityChoice(value);
+      var display = selected ? t(selected.en, selected.zh) : t('Select', value || '选择');
+      var id = uid + '-' + role + '-picker';
+      return '<div class="bw-picker' + (airport ? ' bw-picker--airport' : '') + '" data-picker="' + role + '">' +
+        '<button id="' + id + '" class="bw-picker-button" type="button" aria-expanded="false" aria-controls="' + id + '-panel" ' +
+          'aria-label="' + escHtml(label + ' · ' + display) + '">' +
+          '<span>' + escHtml(display) + '</span>' + CHEVRON_SVG + '</button>' +
+        '<div class="bw-picker-panel" id="' + id + '-panel" hidden>' +
+          '<input class="bw-picker-search" type="text" autocomplete="off" role="combobox" ' +
+            'aria-label="' + escHtml(label) + '" aria-expanded="false" aria-autocomplete="list" aria-controls="' + id + '-list" ' +
+            'placeholder="' + escHtml(airport ? t('Search airport or code', '搜索机场或三字码') : t('Search city', '输入城市名或拼音')) + '" />' +
+          '<ul id="' + id + '-list" role="listbox" aria-label="' + escHtml(label) + '"></ul>' +
+          '<div class="bw-picker-empty" role="status"></div>' +
+        '</div></div>';
+    }
+
+    function changeCity(role, city) {
+      if (state[role].city === city) return;
+      state[role] = { address: '', city: city, lat: null, lng: null, fromSuggestion: false };
+    }
+
+    function bindPicker(picker) {
+      var role = picker.dataset.picker;
+      var airport = role === 'airport';
+      var choices = airport ? airportChoices : cities;
+      var button = picker.querySelector('button');
+      var input = picker.querySelector('input');
+      var panel = picker.querySelector('.bw-picker-panel');
+      var list = picker.querySelector('ul');
+      var results = [];
+      var active = -1;
+
+      function highlight(index) {
+        active = index;
+        Array.from(list.children).forEach(function (option, i) {
+          option.setAttribute('aria-selected', String(i === active));
+        });
+        if (index < 0) input.removeAttribute('aria-activedescendant');
+        else {
+          input.setAttribute('aria-activedescendant', list.children[index].id);
+          list.children[index].scrollIntoView({ block: 'nearest' });
+        }
+      }
+      function filter() {
+        var query = searchKey(input.value.trim());
+        results = choices.filter(function (c) {
+          return c.keys.some(function (key) { return searchKey(key).includes(query); });
+        });
+        if (query) {
+          function rank(c) {
+            var keys = c.keys.map(searchKey);
+            if (keys.includes(query)) return 0;
+            return keys.some(function (key) { return key.startsWith(query); }) ? 1 : 2;
+          }
+          results.sort(function (a, b) { return rank(a) - rank(b); });
+        }
+        results = results.slice(0, 6);
+        list.innerHTML = results.map(function (c, i) {
+          return '<li id="' + list.id + '-' + i + '" role="option" data-index="' + i +
+            '" aria-selected="false">' + escHtml(t(c.en, c.zh)) + '</li>';
+        }).join('');
+        picker.querySelector('.bw-picker-empty').textContent = results.length ? '' : t('No matches', '无匹配结果');
+        highlight(-1);
+      }
+      function close(restoreFocus) {
+        panel.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) button.focus();
+      }
+      function open() {
+        input.value = '';
+        panel.hidden = false;
+        filter();
+        var bounds = button.getBoundingClientRect();
+        panel.classList.toggle('opens-up', innerHeight - bounds.bottom < panel.offsetHeight + 10 && bounds.top > innerHeight - bounds.bottom);
+        panel.style.setProperty('--picker-shift', '0px');
+        var right = panel.getBoundingClientRect().right;
+        panel.style.setProperty('--picker-shift', Math.min(0, innerWidth - right - 8) + 'px');
+        button.setAttribute('aria-expanded', 'true');
+        input.setAttribute('aria-expanded', 'true');
+        input.focus({ preventScroll: true });
+      }
+      function select(index) {
+        var selected = results[index];
+        if (!selected) return;
+        if (airport) {
+          if (state.airportId !== selected.value) {
+            state.airportId = selected.value;
+            var ap = airports.find(function (a) { return a.id === selected.value; });
+            changeCity(state.airportDir === 'pickup' ? 'dest' : 'origin', ap.city);
+          }
+        } else {
+          changeCity(role, selected.value);
+        }
+        state.openPanel = null;
+        state.feedback = '';
+        render();
+        container.querySelector('[data-picker="' + role + '"] button').focus({ preventScroll: true });
+      }
+      button.addEventListener('click', function () { if (panel.hidden) open(); else close(true); });
+      button.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); open(); }
+      });
+      input.addEventListener('input', filter);
+      input.addEventListener('keydown', function (e) {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (results.length) highlight(e.key === 'ArrowDown' ? Math.min(active + 1, results.length - 1) :
+            (active < 0 ? results.length - 1 : Math.max(0, active - 1)));
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          select(active < 0 ? 0 : active);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          close(true);
+        }
+      });
+      list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      list.addEventListener('click', function (e) {
+        var option = e.target.closest('[data-index]');
+        if (option) select(Number(option.dataset.index));
+      });
+      picker.addEventListener('focusout', function (e) {
+        if (!picker.contains(e.relatedTarget)) close(false);
+      });
     }
 
     function getOrderType() {
@@ -220,22 +376,21 @@
       return state.charterType;
     }
 
-    function renderAddressCol(roleKey, labelEn, labelCn, placeholderEn, placeholderCn, obj) {
+    function renderAddressCol(roleKey, labelEn, labelCn, placeholderEn, placeholderCn, obj, separateCity) {
       var inputId = uid + '-' + roleKey;
       var listId = uid + '-' + roleKey + '-list';
-      var isOpen = state.openPanel === 'suggest:' + roleKey;
+      var addressCityPicker = separateCity ? '' : renderPicker(roleKey, obj.city, t(labelEn + ' city', labelCn + '城市'));
       return (
         '<div class="bw-col">' +
           '<label class="bw-label" for="' + inputId + '">' + escHtml(t(labelEn, labelCn)) + '</label>' +
-          '<div class="bw-underline-ctrl' + (isOpen ? ' is-open' : '') + '">' +
-            '<select class="bw-city-mini" data-city-role="' + roleKey + '" aria-label="' + escHtml(t('City', '城市')) + '">' +
-              buildCityOptions(obj.city || '广州') +
-            '</select>' +
+          '<div class="bw-underline-ctrl bw-address-ctrl">' +
+            addressCityPicker +
             '<input id="' + inputId + '" class="bw-input" type="text" autocomplete="off" ' +
-              'role="combobox" aria-expanded="' + isOpen + '" aria-autocomplete="list" aria-controls="' + listId + '" aria-required="true" ' +
+              'role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="' + listId + '" aria-required="true" ' +
               'data-addr-input="' + roleKey + '" ' +
               'value="' + escHtml(obj.address || '') + '" ' +
               'placeholder="' + escHtml(t(placeholderEn, placeholderCn)) + '" />' +
+            '<ul class="bw-address-results" id="' + listId + '" role="listbox" hidden></ul>' +
           '</div>' +
         '</div>'
       );
@@ -316,45 +471,8 @@
       );
     }
 
-    function renderSuggestDrawer(roleKey) {
-      if (!state.suggestItems.length) return '';
-      var listId = uid + '-' + roleKey + '-list';
-      return (
-        '<div class="bw-drawer">' +
-          '<ul id="' + listId + '" class="bw-suggest-list" role="listbox">' +
-            state.suggestItems.map(function (it, i) {
-              return (
-                '<li role="option" class="bw-option' + (i === state.suggestActiveIdx ? ' is-active' : '') + '" aria-selected="' + (i === state.suggestActiveIdx) + '" data-opt-role="' + roleKey + '" data-opt-idx="' + i + '">' +
-                  PIN_SVG +
-                  '<span>' +
-                    '<span class="bw-option__name">' + escHtml(it.name || it.address) + '</span>' +
-                    '<span class="bw-option__addr">' + escHtml((it.city ? it.city + ' · ' : '') + (it.address || '')) + '</span>' +
-                  '</span>' +
-                '</li>'
-              );
-            }).join('') +
-          '</ul>' +
-        '</div>'
-      );
-    }
-
-    function positionJellyThumb(bounce) {
-      var seg = container.querySelector('.bw-jelly-seg');
-      var thumb = container.querySelector('.bw-jelly-thumb');
-      var active = container.querySelector('.bw-jelly-btn[aria-checked="true"]');
-      if (!seg || !thumb || !active) return;
-      var x = active.offsetLeft;
-      var w = active.offsetWidth;
-      thumb.style.setProperty('--jelly-x', x + 'px');
-      thumb.style.setProperty('--jelly-w', w + 'px');
-      if (bounce) {
-        thumb.classList.remove('is-bouncing');
-        void thumb.offsetWidth;
-        thumb.classList.add('is-bouncing');
-      }
-    }
-
     function render() {
+      if (!ready || destroyed) return;
       var isIntercity = state.tab === 'charter' && state.charterType === 'INTERCITY_TRIP';
       var showDest = state.tab === 'city' || isIntercity;
       var isSingleLoc = state.tab === 'charter' && !isIntercity;
@@ -371,13 +489,22 @@
             '</div>' +
           '</div>';
       } else if (state.tab === 'charter') {
+        var charterTypes = [
+          ['HALF_DAY_CHARTER', t('Half-Day (4h)', '半日包车')],
+          ['FULL_DAY_CHARTER', t('Full-Day (8h)', '全日包车')],
+          ['INTERCITY_TRIP', t('Intercity', '跨城用车')]
+        ];
         subBar =
           '<div class="bw-subrow">' +
-            '<div class="bw-pill-group" role="radiogroup" aria-label="' + escHtml(t('Charter type', '包车类型')) + '">' +
-              '<button type="button" class="bw-subpill" role="radio" aria-checked="' + (state.charterType === 'HALF_DAY_CHARTER') + '" data-charter-type="HALF_DAY_CHARTER">' + escHtml(t('Half-Day (4h)', '半日包车')) + '</button>' +
-              '<button type="button" class="bw-subpill" role="radio" aria-checked="' + (state.charterType === 'FULL_DAY_CHARTER') + '" data-charter-type="FULL_DAY_CHARTER">' + escHtml(t('Full-Day (8h)', '全日包车')) + '</button>' +
-              '<button type="button" class="bw-subpill" role="radio" aria-checked="' + (state.charterType === 'INTERCITY_TRIP') + '" data-charter-type="INTERCITY_TRIP">' + escHtml(t('Intercity', '跨城用车')) + '</button>' +
-            '</div>' +
+            '<div class="bw-charter-buttons bw-pill-group" role="radiogroup" aria-label="' + escHtml(t('Charter type', '包车类型')) + '">' +
+              charterTypes.map(function ([value, label]) {
+                return '<button type="button" class="bw-subpill" role="radio" aria-checked="' + (value === state.charterType) +
+                  '" data-charter-type="' + value + '">' + escHtml(label) + '</button>';
+              }).join('') + '</div>' +
+            '<select class="bw-charter-select" aria-label="' + escHtml(t('Charter type', '包车类型')) + '">' +
+              charterTypes.map(function ([value, label]) {
+                return '<option value="' + value + '"' + (value === state.charterType ? ' selected' : '') + '>' + escHtml(label) + '</option>';
+              }).join('') + '</select>' +
             (isIntercity
               ? '<div class="bw-pill-group" role="radiogroup" aria-label="' + escHtml(t('Trip direction', '单程或往返')) + '">' +
                   '<button type="button" class="bw-subpill" role="radio" aria-checked="' + (state.direction === 'ONE_WAY') + '" data-trip-dir="ONE_WAY">' + escHtml(t('One-way', '单程')) + '</button>' +
@@ -391,12 +518,9 @@
       if (state.tab === 'airport') {
         var airportCol =
           '<div class="bw-col">' +
-            '<label class="bw-label" for="' + uid + '-airport">' + escHtml(t('Airport', '机场')) + '</label>' +
+            '<label class="bw-label" for="' + uid + '-airport-picker">' + escHtml(t('Airport', '机场')) + '</label>' +
             '<div class="bw-underline-ctrl">' +
-              '<select id="' + uid + '-airport" class="bw-select-inline" data-airport-select aria-required="true">' +
-                buildAirportOptions(state.airportId) +
-              '</select>' +
-              CHEVRON_SVG +
+              renderPicker('airport', state.airportId, t('Airport', '机场')) +
             '</div>' +
           '</div>';
         var otherCol = state.airportDir === 'pickup'
@@ -404,7 +528,12 @@
           : renderAddressCol('origin', 'Pickup location', '上车地点', 'Hotel, office, address…', '酒店、写字楼或地址…', state.origin);
         locCols = state.airportDir === 'pickup' ? (airportCol + otherCol) : (otherCol + airportCol);
       } else {
-        locCols = renderAddressCol('origin', 'Pickup location', '上车地点', 'Address, hotel, station…', '酒店、机场或地址…', state.origin);
+        if (isSingleLoc) {
+          locCols = '<div class="bw-col"><label class="bw-label" for="' + uid + '-origin-picker">' +
+            escHtml(t('Pickup city', '上车城市')) + '</label><div class="bw-underline-ctrl">' +
+            renderPicker('origin', state.origin.city, t('Pickup city', '上车城市')) + '</div></div>';
+        }
+        locCols += renderAddressCol('origin', 'Pickup location', '上车地点', 'Address, hotel, station…', '酒店、机场或地址…', state.origin, isSingleLoc);
         if (showDest) {
           locCols += renderAddressCol('dest', 'Drop-off location', '下车地点', 'Destination address…', '目的地详细地址…', state.dest);
         }
@@ -436,32 +565,19 @@
           '</div>' +
         '</div>';
 
-      var returnRow = '';
       if (isIntercity && state.direction === 'ROUND_TRIP') {
-        returnRow =
-          '<div class="bw-return-row">' +
-            '<div class="bw-col" style="border:0;padding:0;">' +
-              '<span class="bw-label">' + escHtml(t('Return date', '返程日期')) + '</span>' +
-              '<div class="bw-underline-ctrl' + (state.openPanel === 'rdate' ? ' is-open' : '') + '">' +
-                '<button type="button" class="bw-trigger" data-open-panel="rdate">' + escHtml(formatDisplayDate(state.returnDate)) + '</button>' +
-                CHEVRON_SVG +
-              '</div>' +
-            '</div>' +
-            '<div class="bw-col" style="border:0;padding:0;">' +
-              '<span class="bw-label">' + escHtml(t('Return time', '返程时间')) + '</span>' +
-              '<div class="bw-underline-ctrl' + (state.openPanel === 'rtime' ? ' is-open' : '') + '">' +
-                '<button type="button" class="bw-trigger" data-open-panel="rtime">' + escHtml(state.returnTime) + '</button>' +
-                CHEVRON_SVG +
-              '</div>' +
-            '</div>' +
-          '</div>';
+        function legColumn(label, panel, date, time) {
+          return '<div class="bw-col"><span class="bw-label">' + escHtml(label) +
+            '</span><div class="bw-underline-ctrl"><button type="button" class="bw-trigger bw-leg-time" data-open-panel="' + panel + '">' +
+            escHtml(formatDisplayDate(date)) + '<small>' + escHtml(time) + '</small></button>' + CHEVRON_SVG + '</div></div>';
+        }
+        dateCol = legColumn(t('Outbound', '去程'), 'date', state.date, state.time);
+        timeCol = legColumn(t('Return', '返程'), 'rdate', state.returnDate, state.returnTime);
       }
 
       var drawerHtml = '';
       if (state.openPanel === 'date' || state.openPanel === 'rdate') drawerHtml = renderCalendarDrawer(state.openPanel);
       else if (state.openPanel === 'time' || state.openPanel === 'rtime') drawerHtml = renderTimeDrawer(state.openPanel);
-      else if (state.openPanel === 'suggest:origin') drawerHtml = renderSuggestDrawer('origin');
-      else if (state.openPanel === 'suggest:dest') drawerHtml = renderSuggestDrawer('dest');
 
       var fbHtml = state.feedback
         ? '<div class="bw-feedback bw-feedback--' + escHtml(state.feedbackType || 'hint') + '" aria-live="polite">' + escHtml(state.feedback) + '</div>'
@@ -471,15 +587,15 @@
         '<div class="bw-root">' +
           '<div class="bw-seg-wrap">' +
             '<div class="' + segClass + '" role="radiogroup" aria-label="' + escHtml(t('Booking type', '预订类型')) + '">' +
-              '<span class="bw-jelly-thumb" aria-hidden="true"></span>' +
+
               '<button type="button" class="bw-jelly-btn" role="radio" aria-checked="' + (state.tab === 'airport') + '" data-tab="airport">' + escHtml(t('Airport', '接送机')) + '</button>' +
               '<button type="button" class="bw-jelly-btn" role="radio" aria-checked="' + (state.tab === 'city') + '" data-tab="city">' + escHtml(t('City', '市内用车')) + '</button>' +
               '<button type="button" class="bw-jelly-btn" role="radio" aria-checked="' + (state.tab === 'charter') + '" data-tab="charter">' + escHtml(t('Charter', '包车·跨城')) + '</button>' +
             '</div>' +
           '</div>' +
           '<form class="' + barClass + '" novalidate>' +
-            subBar +
-            '<div class="bw-row' + (isSingleLoc ? ' bw-row--single-loc' : '') + '">' +
+            (subBar || '<div class="bw-subrow" aria-hidden="true"></div>') +
+            '<div class="bw-row">' +
               locCols +
               dateCol +
               timeCol +
@@ -489,14 +605,14 @@
                 '</button>' +
               '</div>' +
             '</div>' +
-            returnRow +
+
             drawerHtml +
             fbHtml +
           '</form>' +
         '</div>';
 
-      positionJellyThumb(state.bounceJelly);
-      state.bounceJelly = false;
+      container.setAttribute('aria-busy', 'false');
+
       bindEvents();
     }
 
@@ -527,10 +643,24 @@
         fromSuggestion: true,
       };
       state.openPanel = null;
-      state.suggestItems = [];
-      state.suggestActiveIdx = -1;
+
       state.feedback = '';
       render();
+    }
+
+    function panelTrigger(panel) {
+      return container.querySelector('[data-open-panel="' + panel + '"]') ||
+        container.querySelector('[data-open-panel="' + (panel === 'rtime' ? 'rdate' : 'date') + '"]');
+    }
+
+    function focusDrawer() {
+      var drawer = container.querySelector('.bw-drawer');
+      if (!drawer) return;
+      var choice = drawer.querySelector('.is-selected:not(:disabled)') ||
+        drawer.querySelector('[data-pick-date]:not(:disabled), [data-pick-time]:not(:disabled)');
+      if (choice) choice.focus({ preventScroll: true });
+      if (innerWidth < 960) drawer.scrollIntoView({ block: 'nearest' });
+      if (choice && choice.hasAttribute('data-pick-time')) choice.scrollIntoView({ block: 'nearest' });
     }
 
     function bindEvents() {
@@ -542,7 +672,6 @@
           state.tab = next;
           state.openPanel = null;
           state.feedback = '';
-          state.bounceJelly = true;
           render();
         });
         btn.addEventListener('keydown', function (e) {
@@ -552,7 +681,6 @@
             var target = tabBtns[(idx + dir + tabBtns.length) % tabBtns.length];
             state.tab = target.getAttribute('data-tab');
             state.openPanel = null;
-            state.bounceJelly = true;
             render();
             var focused = container.querySelector('[data-tab="' + state.tab + '"]');
             if (focused) focused.focus();
@@ -562,19 +690,26 @@
 
       container.querySelectorAll('[data-airport-dir]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          state.airportDir = btn.getAttribute('data-airport-dir');
+          var next = btn.getAttribute('data-airport-dir');
+          if (next === state.airportDir) return;
+          if (next === 'dropoff') state.origin = Object.assign({}, state.dest);
+          else state.dest = Object.assign({}, state.origin);
+          state.airportDir = next;
           state.openPanel = null;
           render();
         });
       });
+      function chooseCharterType(value) {
+        state.charterType = value;
+        if (value !== 'INTERCITY_TRIP') state.direction = 'ONE_WAY';
+        state.openPanel = null;
+        render();
+      }
       container.querySelectorAll('[data-charter-type]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          state.charterType = btn.getAttribute('data-charter-type');
-          if (state.charterType !== 'INTERCITY_TRIP') state.direction = 'ONE_WAY';
-          state.openPanel = null;
-          render();
-        });
+        btn.addEventListener('click', function () { chooseCharterType(btn.dataset.charterType); });
       });
+      var charterSelect = container.querySelector('.bw-charter-select');
+      if (charterSelect) charterSelect.addEventListener('change', function () { chooseCharterType(charterSelect.value); });
       container.querySelectorAll('[data-trip-dir]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           state.direction = btn.getAttribute('data-trip-dir');
@@ -583,28 +718,12 @@
         });
       });
 
-      var apSel = container.querySelector('[data-airport-select]');
-      if (apSel) {
-        apSel.addEventListener('change', function () {
-          state.airportId = apSel.value;
-          var ap = airports.find(function (a) { return a.id === state.airportId; });
-          if (ap) {
-            if (state.airportDir === 'pickup') state.dest.city = ap.city;
-            else state.origin.city = ap.city;
-            render();
-          }
-        });
-      }
-
-      container.querySelectorAll('[data-city-role]').forEach(function (sel) {
-        sel.addEventListener('change', function () {
-          state[sel.getAttribute('data-city-role')].city = sel.value;
-        });
-      });
+      container.querySelectorAll('[data-picker]').forEach(bindPicker);
 
       // Open/close calendar & time drawers
       container.querySelectorAll('[data-open-panel]').forEach(function (btn) {
         btn.addEventListener('click', function () {
+          timeEdited = true;
           var p = btn.getAttribute('data-open-panel');
           state.openPanel = state.openPanel === p ? null : p;
           if (p === 'date' || p === 'rdate') {
@@ -615,6 +734,8 @@
             }
           }
           render();
+          if (state.openPanel) focusDrawer();
+          else panelTrigger(p).focus({ preventScroll: true });
         });
       });
 
@@ -644,6 +765,7 @@
             updateSoftLeadHint();
           }
           render();
+          focusDrawer();
         });
       });
 
@@ -658,77 +780,74 @@
           }
           state.openPanel = null;
           render();
+          panelTrigger(target).focus({ preventScroll: true });
         });
       });
 
-      // Address inputs + debounced glass suggestions
       container.querySelectorAll('[data-addr-input]').forEach(function (input) {
-        var role = input.getAttribute('data-addr-input');
-        input.addEventListener('input', function () {
+        var role = input.dataset.addrInput;
+        var list = input.parentElement.querySelector('.bw-address-results');
+        var items = [];
+        var active = -1;
+        function close() {
+          list.hidden = true;
+          input.setAttribute('aria-expanded', 'false');
+          input.removeAttribute('aria-activedescendant');
+          active = -1;
+        }
+        function select(index) {
+          if (!items[index]) return;
+          pickSuggestion(role, items[index]);
+          container.querySelector('[data-addr-input="' + role + '"]').focus({ preventScroll: true });
+        }
+        input.addEventListener('input', function (e) {
           var q = input.value.trim();
-          state[role].address = q;
-          state[role].lat = null;
-          state[role].lng = null;
-          state[role].fromSuggestion = false;
-          if (suggestTimer) clearTimeout(suggestTimer);
+          Object.assign(state[role], { address: input.value, lat: null, lng: null, fromSuggestion: false });
+          close();
+          clearTimeout(suggestTimer);
           if (suggestController) suggestController.abort();
-          if (q.length < 2) {
-            if (state.openPanel === 'suggest:' + role) {
-              state.openPanel = null;
-              state.suggestItems = [];
-              render();
-              var reInput = container.querySelector('[data-addr-input="' + role + '"]');
-              if (reInput) { reInput.focus(); reInput.setSelectionRange(q.length, q.length); }
-            }
-            return;
-          }
+          if (q.length < 2 || e.isComposing || !global.LyctBookingApi) return;
           suggestTimer = setTimeout(function () {
             if (document.activeElement !== input) return;
             suggestController = new AbortController();
             var signal = suggestController.signal;
-            if (!global.LyctBookingApi) return;
-            global.LyctBookingApi.suggest(q, state[role].city, signal)
+            var city = cityChoice(state[role].city);
+            global.LyctBookingApi.suggest(q, state[role].city, signal, city && city.en)
               .then(function (data) {
                 if (signal.aborted || document.activeElement !== input || input.value.trim() !== q) return;
-                state.suggestItems = (data && Array.isArray(data.places)) ? data.places.slice(0, 6) : [];
-                state.suggestActiveIdx = -1;
-                state.openPanel = state.suggestItems.length ? ('suggest:' + role) : null;
-                render();
-                var reInput = container.querySelector('[data-addr-input="' + role + '"]');
-                if (reInput) { reInput.focus(); reInput.setSelectionRange(reInput.value.length, reInput.value.length); }
-              })
-              .catch(function () {});
+                items = (data && Array.isArray(data.places)) ? data.places.slice(0, 6) : [];
+                if (!items.length) return;
+                list.innerHTML = items.map(function (item, i) {
+                  var city = cityChoice(item.city);
+                  var prefix = city ? t(city.en, city.zh) : item.city;
+                  return '<li id="' + list.id + '-' + i + '" role="option" data-index="' + i + '" aria-selected="false">' +
+                    '<strong>' + escHtml(item.name || item.address) + '</strong><small>' +
+                    escHtml([prefix, item.address].filter(Boolean).join(' · ')) + '</small></li>';
+                }).join('');
+                list.hidden = false;
+                var bounds = input.getBoundingClientRect();
+                list.classList.toggle('opens-up', innerHeight - bounds.bottom < list.offsetHeight + 8 && bounds.top > innerHeight - bounds.bottom);
+                input.setAttribute('aria-expanded', 'true');
+              }).catch(function () {});
           }, 300);
         });
-
+        input.addEventListener('blur', close);
         input.addEventListener('keydown', function (e) {
-          if (state.openPanel !== 'suggest:' + role || !state.suggestItems.length) return;
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            state.suggestActiveIdx = (state.suggestActiveIdx + 1) % state.suggestItems.length;
-            render();
-            var r1 = container.querySelector('[data-addr-input="' + role + '"]');
-            if (r1) r1.focus();
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            state.suggestActiveIdx = (state.suggestActiveIdx - 1 + state.suggestItems.length) % state.suggestItems.length;
-            render();
-            var r2 = container.querySelector('[data-addr-input="' + role + '"]');
-            if (r2) r2.focus();
-          } else if (e.key === 'Enter' && state.suggestActiveIdx >= 0) {
-            e.preventDefault();
-            pickSuggestion(role, state.suggestItems[state.suggestActiveIdx]);
-          } else if (e.key === 'Escape') {
-            state.openPanel = null;
-            render();
-          }
-        });
-      });
-
-      container.querySelectorAll('[data-opt-idx]').forEach(function (li) {
-        li.addEventListener('mousedown', function (e) {
+          if (list.hidden || e.isComposing || e.keyCode === 229) return;
+          if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+          if (e.key === 'Enter' && active >= 0) { e.preventDefault(); select(active); return; }
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
           e.preventDefault();
-          pickSuggestion(li.getAttribute('data-opt-role'), state.suggestItems[Number(li.getAttribute('data-opt-idx'))]);
+          active = e.key === 'ArrowDown' ? (active + 1) % items.length :
+            (active < 0 ? items.length - 1 : (active + items.length - 1) % items.length);
+          Array.from(list.children).forEach(function (li, i) { li.setAttribute('aria-selected', String(i === active)); });
+          input.setAttribute('aria-activedescendant', list.children[active].id);
+          list.children[active].scrollIntoView({ block: 'nearest' });
+        });
+        list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        list.addEventListener('click', function (e) {
+          var item = e.target.closest('[data-index]');
+          if (item) select(Number(item.dataset.index));
         });
       });
 
@@ -874,13 +993,38 @@
       global.location.href = '/booking.html?' + qs.toString();
     }
 
-    var onResize = function () { positionJellyThumb(false); };
-    global.addEventListener('resize', onResize, { passive: true });
+    function dismissDrawer(e) {
+      if (!state.openPanel) return;
+      if (e.type === 'keydown' && e.key !== 'Escape') return;
+      if (e.type === 'pointerdown' && container.contains(e.target) && e.target.closest('.bw-drawer, [data-open-panel]')) return;
+      var panel = state.openPanel;
+      state.openPanel = null;
+      // Keep the element about to receive the click in the DOM.
+      var drawer = container.querySelector('.bw-drawer');
+      if (drawer) drawer.remove();
+      var trigger = panelTrigger(panel);
+      if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.parentElement.classList.remove('is-open');
+        if (e.type === 'keydown') trigger.focus();
+      }
+    }
+    container.ownerDocument.addEventListener('pointerdown', dismissDrawer);
+    container.ownerDocument.addEventListener('keydown', dismissDrawer);
+
     var mo = new MutationObserver(function () { render(); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-    render();
-    return { rerender: render, destroy: function () { mo.disconnect(); global.removeEventListener('resize', onResize); } };
+    container.setAttribute('aria-busy', 'true');
+    return { rerender: render, destroy: function () {
+      destroyed = true;
+      mo.disconnect();
+      clearTimeout(suggestTimer);
+      if (suggestController) suggestController.abort();
+      document.removeEventListener('pointerdown', dismissDrawer);
+      document.removeEventListener('keydown', dismissDrawer);
+
+    } };
   }
 
   global.LyctBookingWidget = {

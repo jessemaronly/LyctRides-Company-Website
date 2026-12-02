@@ -104,19 +104,14 @@
     var atParam = qs.get('at');
     var oParam = qs.get('o');
     if (tParam && atParam && oParam) {
-      var origin = {
-        address: oParam,
-        city: qs.get('oc') || (stored && stored.origin && stored.origin.city) || '广州',
-        lat: stored && stored.origin && stored.origin.address === oParam ? stored.origin.lat : null,
-        lng: stored && stored.origin && stored.origin.address === oParam ? stored.origin.lng : null,
-      };
+      function restorePoint(address, city, saved, fallbackCity) {
+        var matches = saved && saved.address === address && (!city || saved.city === city);
+        return { address: address, city: city || (matches && saved.city) || fallbackCity,
+          lat: matches ? saved.lat : null, lng: matches ? saved.lng : null };
+      }
+      var origin = restorePoint(oParam, qs.get('oc'), stored && stored.origin, '广州');
       var dParam = qs.get('d');
-      var dest = dParam ? {
-        address: dParam,
-        city: qs.get('dc') || (stored && stored.dest && stored.dest.city) || origin.city,
-        lat: stored && stored.dest && stored.dest.address === dParam ? stored.dest.lat : null,
-        lng: stored && stored.dest && stored.dest.address === dParam ? stored.dest.lng : null,
-      } : null;
+      var dest = dParam ? restorePoint(dParam, qs.get('dc'), stored && stored.dest, origin.city) : null;
       return {
         orderType: tParam,
         airportId: stored ? stored.airportId : null,
@@ -130,7 +125,8 @@
     if (stored && stored.orderType && stored.useTime && stored.origin) {
       return stored;
     }
-    // Fallback default draft so direct visits to /booking.html?mock=ok work immediately
+    if (!global.LyctBookingApi.getMockMode()) return null;
+    // Sample route for direct visits in the simulator.
     var ms = Math.ceil((Date.now() + 4 * 3600 * 1000) / (15 * 60 * 1000)) * (15 * 60 * 1000);
     var bj = new Date(ms + 8 * 3600 * 1000);
     var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -139,8 +135,8 @@
       orderType: 'AIRPORT_PICKUP_DOMESTIC',
       airportId: 'CAN',
       useTime: iso,
-      origin: { address: '广州白云国际机场', city: '广州', lat: 23.3924, lng: 113.2988 },
-      dest: { address: '广州四季酒店', city: '广州', lat: 23.1185, lng: 113.3212 },
+      origin: { address: t('Guangzhou Baiyun International Airport', '广州白云国际机场'), city: '广州', lat: 23.3924, lng: 113.2988 },
+      dest: { address: t('Four Seasons Hotel Guangzhou', '广州四季酒店'), city: '广州', lat: 23.1185, lng: 113.3212 },
       direction: 'ONE_WAY',
       returnTime: null,
     };
@@ -151,29 +147,41 @@
     return iso.replace('T', ' ').slice(0, 16) + ' (GMT+8)';
   }
 
-  var FLEET_IMAGE_FALLBACK = {
-    ELITE_SEDAN_5: '/images/e-class.jpg',
-    LUXURY_SEDAN_5: '/images/s-class.jpg',
-    EXECUTIVE_MPV_7: '/images/Mercedes-Benz V-class-1.jpg',
+  // Seat groups, transparent vehicles and stage lighting from the client mini program.
+  var STAGE = {
+    COMFORT_SEDAN: ['han-l', 5, '#AFC0D2'],
+    ELITE_SEDAN_5: ['e-class', 5, '#B8B4AC'],
+    LUXURY_SEDAN_5: ['s-class', 5, '#E0C48A'],
+    BUSINESS_MPV_7: ['gl8', 7, '#D8BE9C'],
+    GREEN_MPV_7: ['zeekr009', 7, '#8FB79C'],
+    PREMIUM_MPV_7: ['v-class', 7, '#C9A47E'],
+    LUXURY_MPV_7: ['alphard', 7, '#E3C68C'],
+    EXECUTIVE_BUS_19: ['coaster', 19, '#8FA8B5']
   };
-
-  function vehicleImageUrl(vehicleType) {
-    return FLEET_IMAGE_FALLBACK[vehicleType] || ('/images/vehicles/' + encodeURIComponent(vehicleType) + '.webp');
+  STAGE.EXECUTIVE_MPV_7 = STAGE.PREMIUM_MPV_7;
+  STAGE.MINIBUS_19 = STAGE.EXECUTIVE_BUS_19;
+  function seatGroup(vehicle) {
+    return STAGE[vehicle.vehicleType] ? STAGE[vehicle.vehicleType][1] : 0;
   }
 
   function init() {
     var root = document.getElementById('booking-app');
     if (!root) return;
 
+    var draft = loadDraftFromUrlAndSession();
+    if (!draft) {
+      global.location.replace('/index.html#home-booking-widget');
+      return;
+    }
     var state = {
-      draft: loadDraftFromUrlAndSession(),
+      draft: draft,
       loading: true,
       quoteError: null,
       minLeadHours: 2,
       estimatedKm: null,
       vehicles: [],
       selectedType: null,
-      expandedFeeType: null,
+
       modifyOpen: false,
       formToken: '',
       clientRequestId: getOrCreateRequestId(),
@@ -222,6 +230,8 @@
     var tokenReceivedAt = 0;
     var tokenPromise = null;
     var quoteSeq = 0;
+    var formObserver = null;
+    var editor = null;
 
     function fetchToken() {
       state.formToken = '';
@@ -329,6 +339,10 @@
           } else {
             state.selectedType = state.vehicles[0] ? state.vehicles[0].vehicleType : null;
           }
+          var order = Object.keys(STAGE);
+          state.vehicles.sort(function (a, b) {
+            return order.indexOf(a.vehicleType) - order.indexOf(b.vehicleType);
+          });
           render();
         })
         .catch(function (err) {
@@ -350,6 +364,11 @@
           }
           render();
         });
+    }
+
+    function homeUrl() {
+      var mock = global.LyctBookingApi.getMockMode();
+      return '/index.html' + (mock ? '?mock=' + encodeURIComponent(mock) : '');
     }
 
     function renderConfirmed() {
@@ -377,7 +396,7 @@
           '</dl>' +
           '<div class="bk-confirmed__actions">' +
             '<button type="button" class="ly-btn ly-btn--primary" data-bk-another>' + esc(t('Book another ride', '再订一程')) + '</button>' +
-            '<a href="/index.html" class="ly-btn ly-btn--secondary">' + esc(t('Back to home', '返回首页')) + '</a>' +
+            '<a href="' + homeUrl() + '" class="ly-btn ly-btn--secondary">' + esc(t('Back to home', '返回首页')) + '</a>' +
           '</div>' +
           '<div class="bk-confirmed__contacts">' +
             '<p class="bk-confirmed__contacts-title">' + esc(t('24/7 Bilingual Concierge', '24 小时双语礼宾支持')) + '</p>' +
@@ -392,20 +411,15 @@
       if (anotherBtn) {
         anotherBtn.addEventListener('click', function () {
           try { sessionStorage.removeItem(CONFIRMED_KEY); } catch (_) {}
-          state.confirmed = null;
-          state.clientRequestId = resetRequestId();
-          global.history.replaceState(null, '', global.location.pathname + global.location.search);
-          fetchToken();
-          loadQuote();
+          global.location.assign(homeUrl());
         });
       }
     }
 
     function renderVehicleShowcase() {
       if (state.loading) {
-        return '<div class="bk-skeleton-list">' + [1, 2, 3].map(function () {
-          return '<div class="bk-skeleton ly-card"><div class="bk-skel-img"></div><div class="bk-skel-line"></div><div class="bk-skel-line bk-skel-line--short"></div></div>';
-        }).join('') + '</div>';
+        return '<div class="bk-showroom bk-loading" role="status"><div class="bk-skel-track"></div>' +
+          '<div class="bk-skel-stage"></div><p>' + esc(t('Finding vehicles for your ride…', '正在查询可选车型…')) + '</p></div>';
       }
       if (state.quoteError) {
         return (
@@ -430,19 +444,16 @@
         : '<span class="bk-stage-price-lbl">' + esc(t('Estimated fare', '预估价')) + '</span>' +
           '<span class="bk-stage-price-val">' + esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) + '</span>';
 
-      // 1. Miniprogram-inspired 3D Showroom Stage + Liquid Glass Lens Selector
-      var lensHtml =
-        '<div class="bk-lens-track" role="listbox" aria-label="' + esc(t('Available vehicles', '可选车型')) + '">' +
-          '<span class="bk-lens-thumb" aria-hidden="true"></span>' +
-          state.vehicles.map(function (item) {
-            var sel = item.vehicleType === state.selectedType;
-            return (
-              '<button type="button" class="bk-lens-btn bk-vcard' + (sel ? ' is-selected' : '') + '" role="option" aria-selected="' + sel + '" data-vehicle-select="' + esc(item.vehicleType) + '">' +
-                '<span>' + esc(item.name) + '</span>' +
-              '</button>'
-            );
-          }).join('') +
-        '</div>';
+      var stage = STAGE[v.vehicleType];
+      var groups = Array.from(new Set(state.vehicles.map(seatGroup))).sort(function (a, b) { return a - b; });
+      var tiers = state.vehicles.filter(function (item) { return seatGroup(item) === seatGroup(v); });
+      var lensHtml = groups.length > 1 ? '<div class="bk-lens-track" role="group" aria-label="' + esc(t('Vehicle size', '车型座位数')) + '">' +
+        groups.map(function (seats) {
+          var first = state.vehicles.find(function (item) { return seatGroup(item) === seats; });
+          return '<button type="button" class="bk-lens-btn" aria-pressed="' + (seats === seatGroup(v)) +
+            '" data-seat-group="' + seats + '" data-vehicle-select="' + esc(first.vehicleType) + '">' +
+            esc(seats ? t(seats + ' seats', seats + ' 座') : t('Other', '其他')) + '</button>';
+        }).join('') + '</div>' : '';
 
       var arrowsHtml = state.vehicles.length > 1 ? (
         '<button type="button" class="bk-stage-nav bk-stage-nav--prev" data-stage-nav="-1" aria-label="' + esc(t('Previous vehicle', '上一车型')) + '">' +
@@ -453,29 +464,28 @@
         '</button>'
       ) : '';
 
-      var dotsHtml = state.vehicles.length > 1 ? (
-        '<div class="bk-tier-dots" aria-label="' + esc(t('Vehicle tier indicators', '车型档位指示')) + '">' +
-          state.vehicles.map(function (item) {
-            var sel = item.vehicleType === state.selectedType;
-            return '<button type="button" class="bk-tier-dot' + (sel ? ' is-active' : '') + '" data-vehicle-select="' + esc(item.vehicleType) + '" aria-label="' + esc(item.name) + '"></button>';
-          }).join('') +
-        '</div>'
-      ) : '';
+      var tierPicker = '<div class="bk-tier-picker" role="group" aria-label="' +
+        esc(t('Service class', '车型等级')) + '">' + tiers.map(function (item) {
+          var name = item.name.replace(/^\d+座\s*/, '').replace(/\s*\(\d+-Seat\)$/i, '');
+          return '<button type="button" ' + (tiers.length === 1 ? 'disabled ' : '') + 'data-vehicle-select="' + esc(item.vehicleType) + '" aria-pressed="' +
+            (v.vehicleType === item.vehicleType) + '">' + esc(name) + '</button>';
+        }).join('') + '</div>';
 
       var showroomHtml =
-        '<div class="bk-showroom">' +
+        '<div class="bk-showroom" style="--stage-tone:' + (stage ? stage[2] : 'var(--lyct-paper)') + '">' +
           '<div class="bk-color-veil" aria-hidden="true"></div>' +
           lensHtml +
-          '<div class="bk-stage" data-stage-key="' + esc(v.vehicleType) + '">' +
+          '<div class="bk-stage" role="region" tabindex="0" aria-label="' + esc(t('Vehicle gallery', '车型展台')) + '" data-stage-key="' + esc(v.vehicleType) + '">' +
             '<div class="bk-light-pool" aria-hidden="true"></div>' +
             '<div class="bk-stage-arc" aria-hidden="true"></div>' +
             '<div class="bk-ground-shadow" aria-hidden="true"></div>' +
             '<div class="bk-stage-car-wrap">' +
-              '<img class="bk-stage-car" src="' + vehicleImageUrl(v.vehicleType) + '" alt="' + esc(v.name) + '" onerror="this.onerror=null;this.src=\'/assets/booking/vehicle-placeholder.svg\';" />' +
+              (stage ? '<img class="bk-stage-car" draggable="false" src="/assets/booking/vehicles/' + stage[0] + '.png" alt="' + esc(v.model || v.name) + '" />' :
+                '<span>' + esc(v.model || v.name) + '</span>') +
             '</div>' +
             arrowsHtml +
           '</div>' +
-          dotsHtml +
+          tierPicker +
           '<div class="bk-stage-meta">' +
             '<h2 class="ly-h2 bk-stage-title">' + esc(v.name) + '</h2>' +
             '<p class="bk-stage-model">' + esc(v.model) + '</p>' +
@@ -489,8 +499,7 @@
 
       // 2. What's Included (Blacklane image_7.png)
       var includedHtml =
-        '<section class="bk-detail-section">' +
-          '<h2 class="ly-h2" style="color:var(--lyct-navy);margin:0;">' + esc(t("What's included", '服务包含')) + '</h2>' +
+        '<section class="bk-detail-section"><details><summary>' + esc(t("What's included", '服务包含')) + '</summary>' +
           '<div class="bk-included-grid">' +
             '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>' + esc(t('Bilingual executive chauffeur', '双语礼宾管家全程服务')) + '</span></div>' +
             '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>' + esc(t('Real-time flight & traffic tracking', '实时航班与路况追踪')) + '</span></div>' +
@@ -499,7 +508,7 @@
             '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg><span>' + esc(t('Complimentary water & chargers', '车内饮用水与多接口充电线')) + '</span></div>' +
             '<div class="bk-included-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>' + esc(t('Confirmed by concierge — no prepay', '客服确认后安排 · 无需在线预付')) + '</span></div>' +
           '</div>' +
-        '</section>';
+        '</details></section>';
 
       // 3. Price Breakdown with Dotted Leaders (Blacklane image_8.png)
       var lines = (v && Array.isArray(v.feeLines)) ? v.feeLines.map(function (ln) {
@@ -518,13 +527,12 @@
       }).join('');
 
       var breakdownHtml =
-        '<section class="bk-detail-section bk-fee-drawer">' +
-          '<h2 class="ly-h2" style="color:var(--lyct-navy);margin:0 0 12px;">' + esc(t('Price breakdown', '费用明细')) + '</h2>' +
+        '<section class="bk-detail-section bk-fee-drawer"><details><summary>' + esc(t('Price breakdown', '费用明细')) + '</summary>' +
           (lines || '<p style="margin:0;color:var(--lyct-muted);font-size:14px;">' + esc(t('This route requires a tailored manual quote from our concierge.', '该路线将由客服人工核价确认，提交预约后客服会尽快与您联系。')) + '</p>') +
           '<ul class="bk-breakdown-notes">' + notes + '</ul>' +
-        '</section>';
+        '</details></section>';
 
-      return showroomHtml + includedHtml + breakdownHtml;
+      return showroomHtml + breakdownHtml + includedHtml;
     }
 
     function dialOptions(sel) {
@@ -533,7 +541,23 @@
       }).join('');
     }
 
+    function capacityHint(v) {
+      if (v && (state.form.passengerCount > v.maxPassengers || state.form.luggageCount > v.maxLuggage)) {
+        return '<p class="bk-cap-warn" role="status">' + esc(t(
+          'Exceeds recommended capacity for ' + v.name + ' (' + v.maxPassengers + ' pax / ' + v.maxLuggage + ' bags). You may still submit or choose a larger vehicle.',
+          '超出当前车型建议承载（' + v.maxPassengers + ' 人 / ' + v.maxLuggage + ' 件行李），您仍可提交或更换更大车型。'
+        )) + '</p>';
+      }
+      return '';
+    }
+
     function render() {
+      if (formObserver) formObserver.disconnect();
+      var oldHost = document.getElementById('bk-modify-host');
+      if (editor && (!state.modifyOpen || state.confirmed || state.submitting)) {
+        editor.destroy();
+        editor = null;
+      }
       if (state.confirmed) {
         renderConfirmed();
         return;
@@ -543,13 +567,6 @@
       var ot = effectiveOrderType();
       var typeLbl = ORDER_TYPE_LABELS[ot] || [ot, ot];
       var routeText = state.draft.origin.address + (state.draft.dest ? ' → ' + state.draft.dest.address : '');
-      var capWarn = '';
-      if (v && (state.form.passengerCount > v.maxPassengers || state.form.luggageCount > v.maxLuggage)) {
-        capWarn = '<p class="bk-cap-warn" role="status">' + esc(t(
-          'Exceeds recommended capacity for ' + v.name + ' (' + v.maxPassengers + ' pax / ' + v.maxLuggage + ' bags). You may still submit or choose a larger vehicle.',
-          '超出当前车型建议承载（' + v.maxPassengers + ' 人 / ' + v.maxLuggage + ' 件行李），您仍可提交或更换更大车型。'
-        )) + '</p>';
-      }
 
       var priceModalHtml = '';
       if (state.priceModal) {
@@ -558,16 +575,14 @@
           ? t('This route now requires a manual quote from our concierge.', '该路线当前需人工报价，是否按人工报价继续提交？')
           : t('The estimated fare has been updated to ' + global.LyctBookingFees.formatCurrency(state.priceModal.total, 'CNY') + '. Confirm to continue.', '预估价已更新为 ' + global.LyctBookingFees.formatCurrency(state.priceModal.total, 'CNY') + '，确认后重新提交。');
         priceModalHtml =
-          '<div class="bk-modal-backdrop" role="dialog" aria-modal="true" aria-label="' + esc(t('Fare updated', '价格更新提示')) + '">' +
-            '<div class="bk-modal bk-glass-panel">' +
+          '<dialog class="bk-modal bk-glass-panel" aria-label="' + esc(t('Fare updated', '价格更新提示')) + '">' +
               '<h2 class="ly-h2" style="color:var(--lyct-navy);margin:0 0 12px;">' + esc(t('Estimated Fare Updated', '预估价已更新')) + '</h2>' +
               '<p style="margin:0 0 24px;color:var(--lyct-muted);">' + esc(modalMsg) + '</p>' +
               '<div style="display:flex;gap:12px;justify-content:flex-end;">' +
                 '<button type="button" class="ly-btn ly-btn--secondary ly-btn--sm" data-modal-cancel>' + esc(t('Cancel', '取消')) + '</button>' +
                 '<button type="button" class="ly-btn ly-btn--primary ly-btn--sm" data-modal-confirm>' + esc(t('Confirm & Submit', '确认并提交')) + '</button>' +
               '</div>' +
-            '</div>' +
-          '</div>';
+          '</dialog>';
       }
 
       root.innerHTML =
@@ -589,24 +604,20 @@
         // Main 2-column Layout
         '<div class="bk-layout">' +
           '<section class="bk-col-vehicles">' +
-            '<h1 class="ly-h1" style="color:var(--lyct-navy);margin:0 0 20px;">' + esc(t('Choose your experience', '选择您的出行体验')) + '</h1>' +
-            renderVehicleShowcase() +
+            '<h1 class="ly-h1" style="color:var(--lyct-navy);margin:0 0 20px;">' + esc(t('Choose a vehicle', '选择车型')) + '</h1>' +
+            '<div data-bk-vehicles>' + renderVehicleShowcase() + '</div>' +
           '</section>' +
 
           '<aside id="bk-form-panel" class="bk-col-form bk-sticky-col">' +
             '<div class="bk-glass-panel">' +
-              '<div class="bk-route-card">' +
-                '<span class="bk-route-card__badge">' + esc(t(typeLbl[0], typeLbl[1])) + '</span>' +
-                '<div class="bk-route-card__path">' + esc(routeText) + '</div>' +
-                '<div class="bk-route-card__time">' + esc(formatBjDisplay(state.draft.useTime)) + '</div>' +
-              '</div>' +
+              '<h2 class="ly-h2 bk-form-title">' + esc(t('Passenger details', '乘客信息')) + '</h2>' +
 
               '<div class="bk-selected-head">' +
                 '<div>' +
-                  '<div class="bk-selected-name">' + esc(v ? v.name : t('Select a vehicle', '请先选择车型')) + '</div>' +
-                  '<div style="font-size:13px;color:var(--lyct-muted);">' + esc(v ? v.model : '') + '</div>' +
+                  '<div data-current-name aria-live="polite" class="bk-selected-name">' + esc(v ? v.name : t('Select a vehicle', '请先选择车型')) + '</div>' +
+                  '<div data-current-model style="font-size:13px;color:var(--lyct-muted);">' + esc(v ? v.model : '') + '</div>' +
                 '</div>' +
-                '<div class="bk-selected-price">' +
+                '<div data-current-fare class="bk-selected-price">' +
                   (v ? (v.status === 'ok' && v.total != null ? esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) : esc(t('Manual quote', '需人工报价'))) : '—') +
                 '</div>' +
               '</div>' +
@@ -688,13 +699,15 @@
                   '<div class="ly-field">' +
                     '<label class="ly-field__label" for="bk-pax">' + esc(t('Passengers', '乘客人数')) + '<span class="ly-field__req">*</span></label>' +
                     '<input id="bk-pax" class="ly-field__input" type="number" min="1" max="60" value="' + esc(state.form.passengerCount) + '" data-f="passengerCount" aria-required="true" />' +
+                    '<span class="ly-field__error" data-ferr="passengerCount" aria-live="polite"></span>' +
                   '</div>' +
                   '<div class="ly-field">' +
                     '<label class="ly-field__label" for="bk-lug">' + esc(t('Luggage', '行李件数')) + '<span class="ly-field__req">*</span></label>' +
                     '<input id="bk-lug" class="ly-field__input" type="number" min="0" max="60" value="' + esc(state.form.luggageCount) + '" data-f="luggageCount" aria-required="true" />' +
+                    '<span class="ly-field__error" data-ferr="luggageCount" aria-live="polite"></span>' +
                   '</div>' +
                 '</div>' +
-                capWarn +
+                '<div data-capacity-hint>' + capacityHint(v) + '</div>' +
 
                 (isAirport() ? (
                   '<div class="ly-field" style="margin-bottom:12px;">' +
@@ -726,7 +739,7 @@
                 '<button type="submit" class="ly-btn ly-btn--primary ly-btn--lg bk-cta-sweep" style="width:100%;margin-top:12px;"' +
                   (state.submitting || state.loading || Boolean(state.quoteError) || !v ? ' disabled' : '') +
                   (state.submitting ? ' aria-busy="true"' : '') + '>' +
-                  esc(state.submitting ? t('Submitting…', '提交中…') : (v ? t('Select ' + v.name, '提交预约 · ' + v.name) : t('Submit Request', '提交预约'))) +
+                  esc(state.submitting ? t('Submitting…', '提交中…') : t('Submit booking request', '提交预约')) +
                 '</button>' +
               '</form>' +
 
@@ -742,8 +755,8 @@
         (v && !state.loading && !state.quoteError ? (
           '<div class="bk-mobile-bar">' +
             '<div>' +
-              '<div style="font-size:13px;color:var(--lyct-muted);">' + esc(v.name) + '</div>' +
-              '<div class="bk-price-num" style="font-size:18px;">' + (v.status === 'ok' && v.total != null ? esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) : esc(t('Manual quote', '需人工报价'))) + '</div>' +
+              '<div data-current-name style="font-size:13px;color:var(--lyct-muted);">' + esc(v.name) + '</div>' +
+              '<div data-current-fare class="bk-price-num" style="font-size:18px;">' + (v.status === 'ok' && v.total != null ? esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) : esc(t('Manual quote', '需人工报价'))) + '</div>' +
             '</div>' +
             '<button type="button" class="ly-btn ly-btn--primary ly-btn--sm" data-bk-scroll-form>' + esc(t('Continue', '继续')) + '</button>' +
           '</div>'
@@ -756,28 +769,94 @@
         });
         return;
       }
+      if (state.modifyOpen) {
+        var host = document.getElementById('bk-modify-host');
+        if (editor && oldHost) host.replaceWith(oldHost);
+        else editor = global.LyctBookingWidget.mount(host, {
+          onPhoto: false, initial: state.draft, submitLabel: t('Update quote', '更新报价'),
+          onSubmit: function (newDraft) {
+            state.draft = newDraft;
+            state.modifyOpen = false;
+            state.clientRequestId = resetRequestId();
+            syncDraftToUrl(newDraft);
+            loadQuote();
+          }
+        });
+      }
       bindDom();
     }
 
-    var lastLensRect = null;
+    function selectVehicle(type, focusSelector) {
+      if (state.submitting || state.priceModal || !type || type === state.selectedType) return;
+      var details = Array.from(root.querySelectorAll('[data-bk-vehicles] details')).map(function (el) { return el.open; });
+      state.selectedType = type;
+      var vehicle = selectedVehicle();
+      var fare = vehicle.status === 'ok' && vehicle.total != null
+        ? global.LyctBookingFees.formatCurrency(vehicle.total, vehicle.currency) : t('Manual quote', '需人工报价');
+      var gallery = root.querySelector('[data-bk-vehicles]');
+      gallery.innerHTML = renderVehicleShowcase();
+      gallery.querySelectorAll('details').forEach(function (el, i) { el.open = details[i]; });
+      root.querySelectorAll('[data-current-name]').forEach(function (el) { el.textContent = vehicle.name; });
+      root.querySelector('[data-current-model]').textContent = vehicle.model || '';
+      root.querySelectorAll('[data-current-fare]').forEach(function (el) { el.textContent = fare; });
+      root.querySelector('[data-capacity-hint]').innerHTML = capacityHint(vehicle);
+      bindShowroom();
+      var target = root.querySelector(focusSelector);
+      if (target) target.focus({ preventScroll: true });
+    }
 
-    function positionLensThumb(animateFromPrev) {
-      var track = root.querySelector('.bk-lens-track');
-      var thumb = track && track.querySelector('.bk-lens-thumb');
-      var activeBtn = track && track.querySelector('.bk-lens-btn[aria-selected="true"]');
-      if (!track || !thumb || !activeBtn) return;
-      var targetX = activeBtn.offsetLeft;
-      var targetW = activeBtn.offsetWidth;
-      if (animateFromPrev && lastLensRect && (lastLensRect.x !== targetX || lastLensRect.w !== targetW)) {
-        thumb.style.transition = 'none';
-        thumb.style.setProperty('--lens-x', lastLensRect.x + 'px');
-        thumb.style.setProperty('--lens-w', lastLensRect.w + 'px');
-        void thumb.offsetWidth;
-        thumb.style.transition = '';
+    function stepVehicle(step, focusSelector) {
+      var index = state.vehicles.findIndex(function (v) { return v.vehicleType === state.selectedType; });
+      var next = state.vehicles[(index + step + state.vehicles.length) % state.vehicles.length];
+      if (next) selectVehicle(next.vehicleType, focusSelector);
+    }
+
+    function bindShowroom() {
+      root.querySelectorAll('[data-vehicle-select]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          if (button.getAttribute('aria-pressed') === 'true') return;
+          var focus = button.hasAttribute('data-seat-group') ? '.bk-lens-btn[aria-pressed="true"]' :
+            '.bk-tier-picker [aria-pressed="true"]';
+          selectVehicle(button.dataset.vehicleSelect, focus);
+        });
+      });
+      root.querySelectorAll('[data-stage-nav]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          stepVehicle(Number(button.dataset.stageNav), '[data-stage-nav="' + button.dataset.stageNav + '"]');
+        });
+      });
+      var stage = root.querySelector('.bk-stage');
+      if (stage) {
+        var start = null;
+        stage.addEventListener('keydown', function (e) {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          e.preventDefault();
+          stepVehicle(e.key === 'ArrowLeft' ? -1 : 1, '.bk-stage');
+        });
+        stage.addEventListener('pointerdown', function (e) {
+          if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) return;
+          start = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          stage.setPointerCapture(e.pointerId);
+        });
+        stage.addEventListener('pointermove', function (e) {
+          if (!start || e.pointerId !== start.id) return;
+          stage.style.setProperty('--drag-x', Math.max(-50, Math.min(50, (e.clientX - start.x) * .4)) + 'px');
+        });
+        stage.addEventListener('pointerup', function (e) {
+          if (!start || e.pointerId !== start.id) return;
+          var dx = e.clientX - start.x;
+          var dy = e.clientY - start.y;
+          start = null;
+          stage.style.removeProperty('--drag-x');
+          if (Math.abs(dx) > 32 && Math.abs(dx) > 1.5 * Math.abs(dy)) stepVehicle(dx < 0 ? 1 : -1, '.bk-stage');
+        });
+        stage.addEventListener('pointercancel', function (e) {
+          if (start && e.pointerId === start.id) {
+            start = null;
+            stage.style.removeProperty('--drag-x');
+          }
+        });
       }
-      thumb.style.setProperty('--lens-x', targetX + 'px');
-      thumb.style.setProperty('--lens-w', targetW + 'px');
-      lastLensRect = { x: targetX, w: targetW };
     }
 
     function bindDom() {
@@ -785,71 +864,14 @@
         modBtn.addEventListener('click', function () {
           state.modifyOpen = !state.modifyOpen;
           render();
-          if (state.modifyOpen) {
-            var host = document.getElementById('bk-modify-host');
-            if (host && global.LyctBookingWidget) {
-              global.LyctBookingWidget.mount(host, {
-                onPhoto: false,
-                initial: state.draft,
-                submitLabel: t('Update Quote', '更新报价'),
-                onSubmit: function (newDraft) {
-                  state.draft = newDraft;
-                  state.modifyOpen = false;
-                  state.clientRequestId = resetRequestId();
-                  syncDraftToUrl(newDraft);
-                  loadQuote();
-                },
-              });
-            }
-          }
+
         });
       });
 
       var retryBtn = root.querySelector('[data-bk-retry]');
       if (retryBtn) retryBtn.addEventListener('click', loadQuote);
 
-      root.querySelectorAll('[data-vehicle-select]').forEach(function (card) {
-        var pick = function () {
-          var nextType = card.getAttribute('data-vehicle-select');
-          if (nextType && nextType !== state.selectedType) {
-            state.selectedType = nextType;
-            render();
-          }
-        };
-        card.addEventListener('click', function (e) {
-          if (e.target && e.target.closest && e.target.closest('[data-fee-toggle]')) return;
-          pick();
-        });
-        card.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            pick();
-          }
-        });
-      });
-
-      root.querySelectorAll('[data-stage-nav]').forEach(function (navBtn) {
-        navBtn.addEventListener('click', function () {
-          if (state.vehicles.length < 2) return;
-          var dir = parseInt(navBtn.getAttribute('data-stage-nav') || '1', 10);
-          var idx = state.vehicles.findIndex(function (item) { return item.vehicleType === state.selectedType; });
-          if (idx < 0) idx = 0;
-          var nextIdx = (idx + dir + state.vehicles.length) % state.vehicles.length;
-          state.selectedType = state.vehicles[nextIdx].vehicleType;
-          render();
-        });
-      });
-
-      requestAnimationFrame(function () { positionLensThumb(true); });
-
-      root.querySelectorAll('[data-fee-toggle]').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var vt = btn.getAttribute('data-fee-toggle');
-          state.expandedFeeType = state.expandedFeeType === vt ? null : vt;
-          render();
-        });
-      });
+      bindShowroom();
 
       root.querySelectorAll('[data-flight-scope]').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -870,15 +892,24 @@
         var evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
         el.addEventListener(evt, function () {
           if (el.type === 'checkbox') state.form[key] = el.checked;
-          else if (el.type === 'number') state.form[key] = Math.max(0, parseInt(el.value || '0', 10));
+          else if (el.type === 'number') state.form[key] = el.value;
           else state.form[key] = el.value;
-          if (key === 'passengerCount' || key === 'luggageCount') render();
+          if (key === 'passengerCount' || key === 'luggageCount') {
+            root.querySelector('[data-capacity-hint]').innerHTML = capacityHint(selectedVehicle());
+          }
         });
       });
 
       var hp = root.querySelector('input[name="hpField"]');
       if (hp) hp.addEventListener('input', function () { state.form.hpField = hp.value; });
 
+      var bar = root.querySelector('.bk-mobile-bar');
+      if (bar) {
+        formObserver = new IntersectionObserver(function (entries) {
+          bar.hidden = entries[0].isIntersecting;
+        });
+        formObserver.observe(root.querySelector('#bk-submit-form'));
+      }
       var scrollBtn = root.querySelector('[data-bk-scroll-form]');
       if (scrollBtn) {
         scrollBtn.addEventListener('click', function () {
@@ -887,6 +918,11 @@
         });
       }
 
+      var modal = root.querySelector('dialog.bk-modal');
+      if (modal) {
+        modal.showModal();
+        modal.addEventListener('cancel', function () { state.priceModal = null; render(); });
+      }
       var mCancel = root.querySelector('[data-modal-cancel]');
       if (mCancel) mCancel.addEventListener('click', function () { state.priceModal = null; render(); });
       var mConfirm = root.querySelector('[data-modal-confirm]');
@@ -929,6 +965,14 @@
         if (f.bookerEmail.trim() && !isValidEmail(f.bookerEmail.trim())) { setFerr('bookerEmail', t('Invalid email format.', '邮箱格式不正确。')); ok = false; }
       }
 
+      ['passengerCount', 'luggageCount'].forEach(function (key) {
+        var min = key === 'passengerCount' ? 1 : 0;
+        var count = Number(f[key]);
+        if (f[key] === '' || !Number.isInteger(count) || count < min || count > 60) {
+          setFerr(key, t('Enter a whole number from ' + min + ' to 60.', '请输入 ' + min + ' 到 60 之间的整数。'));
+          ok = false;
+        }
+      });
       var pn = f.passengerName.trim();
       if (pn.length < 2 || pn.length > 50) { setFerr('passengerName', t('Enter 2–50 characters.', '请输入 2–50 字姓名。')); ok = false; }
       var pp = toE164(f.passengerDial, f.passengerPhone);
@@ -967,8 +1011,8 @@
           phone: toE164(f.passengerDial, f.passengerPhone),
           email: f.passengerEmail.trim() || null,
         },
-        passengerCount: Math.max(1, Math.min(60, Number(f.passengerCount) || 1)),
-        luggageCount: Math.max(0, Math.min(60, Number(f.luggageCount) || 0)),
+        passengerCount: Number(f.passengerCount),
+        luggageCount: Number(f.luggageCount),
         flightNo: isAirport() && f.flightNo.trim() ? f.flightNo.trim() : null,
         note: f.note.trim() ? f.note.trim().slice(0, 500) : null,
         lang: isZh() ? 'cn' : 'en',
@@ -982,7 +1026,12 @@
 
     function submitBooking() {
       if (state.submitting || state.loading || state.quoteError) return;
-      if (!validateForm()) return;
+      if (!validateForm()) {
+        var error = root.querySelector('[data-ferr]:not(:empty)');
+        var field = error && root.querySelector('[data-f="' + (error.dataset.ferr === 'consent' ? 'consentTerms' : error.dataset.ferr) + '"]');
+        if (field) field.focus();
+        return;
+      }
       var v = selectedVehicle();
       if (!v) return;
 
@@ -1018,6 +1067,7 @@
           state.confirmed = conf;
           try { sessionStorage.setItem(CONFIRMED_KEY, JSON.stringify(conf)); } catch (_) {}
           global.location.hash = 'confirmed';
+          global.scrollTo({ top: 0, behavior: 'instant' });
           if (global.LyctTracking && typeof global.LyctTracking.reportBookingSubmit === 'function') {
             global.LyctTracking.reportBookingSubmit({ bookingNo: res.bookingNo });
           }
@@ -1051,10 +1101,6 @@
           render();
         });
     }
-
-    global.addEventListener('resize', function () {
-      positionLensThumb(false);
-    });
 
     var mo = new MutationObserver(function () {
       if (state.submitting) return;
