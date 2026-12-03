@@ -1,0 +1,30 @@
+/* ===== Variant D · nav right-side controls: no pill-in-pill, icons ===== */
+/* Group sits directly on the nav glass; a hairline separates it from the menu */
+.ly-nav__actions,
+body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__actions{background:transparent;box-shadow:none;padding:0;gap:2px;position:relative}
+@media (min-width:1024px){
+  .ly-nav__actions{padding-left:12px;margin-left:4px}
+  .ly-nav__actions::before{content:"";position:absolute;left:0;top:50%;width:1px;height:20px;transform:translateY(-50%);background:currentColor;opacity:.22}
+}
+.ly-nav__lang,.ly-nav__login{align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:999px;box-shadow:none;font-size:14px;font-weight:500;letter-spacing:.01em}
+.ly-nav__login{border:0}
+.ly-nav__ico{width:18px;height:18px;flex:none;opacity:.92}
+/* Language: globe + "EN / 中文", the current language at full strength */
+.ly-nav__lang-opt{transition:opacity .2s}
+.ly-nav__lang-sep{opacity:.35;margin:0 -1px}
+html:lang(zh) .ly-nav__lang-opt[data-l="en"],
+html:not(:lang(zh)) .ly-nav__lang-opt[data-l="cn"]{opacity:.5}
+/* Hover/focus: a quiet capsule only on interaction */
+.ly-nav .ly-nav__lang:hover,.ly-nav .ly-nav__login:hover{background:rgba(11,31,58,.06)}
+body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__lang:hover,
+body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__login:hover{background:rgba(255,255,255,.14)}
+.ly-nav__lang:focus-visible,.ly-nav__login:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* 768–1023: login becomes icon-only instead of disappearing */
+@media (min-width:768px) and (max-width:1023px){
+  .ly-nav__login{display:inline-flex;width:40px;padding:0;justify-content:center}
+  .ly-nav__login .ly-nav__login-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* Phones: globe + short code only */
+@media (max-width:767px){
+  .ly-nav__lang{padding:0 10px;gap:6px}
+}
