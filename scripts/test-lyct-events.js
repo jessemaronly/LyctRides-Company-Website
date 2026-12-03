@@ -27,12 +27,13 @@ function makeEnv() {
     },
     _fire: (ev, target) => (listeners[ev] || []).forEach((fn) => fn({ target })),
   };
-  const win = { document: doc, dataLayer: [], gtagCalls: [] };
+  const win = { document: doc, dataLayer: [], gtagCalls: [], LyctAdConsent: { granted: () => true } };
   win.gtag = function () {
     win.gtagCalls.push([...arguments]);
   };
   return { win, doc };
 }
+
 
 const run = (src, win, doc) => new Function('window', 'document', src)(win, doc);
 const link = (href) => ({ closest: () => ({ getAttribute: () => href }) });
@@ -139,6 +140,13 @@ console.log('\n[6] reportBookingSubmit — 空 label 只推 dataLayer；填 labe
   check('send_to 与 transaction_id 正确', payload && payload.send_to === 'AW-18319511179/BOOKING_LBL' && payload.transaction_id === 'WEB202611300002');
 }
 
+{
+  const { win, doc } = makeEnv();
+  win.LyctAdConsent.granted = () => false;
+  run(withLabel('leadForm', 'LABEL'), win, doc);
+  win.LyctTracking.reportLeadForm({ leadNo: 'TEST' });
+  check('未同意时不排队、不上报转化', win.gtagCalls.length === 0 && win.dataLayer.length === 0);
+}
 console.log('\n' + '='.repeat(46));
 console.log(`结果: ${pass} 通过 / ${fail} 失败`);
 process.exit(fail === 0 ? 0 : 1);

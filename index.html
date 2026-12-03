@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18319511179"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'AW-18319511179');
-  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>光年出行 Lyctrides｜始终如约 · 商务用车预约</title>
@@ -19,7 +11,12 @@
   <link rel="alternate" hreflang="en" href="https://www.lyctai.com/" />
   <link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/" />
   <link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/" />
-  <link rel="preload" as="image" type="image/webp" imagesrcset="/assets/img/hero-2026-1200.webp 1200w, /assets/img/hero-2026-1600.webp 1600w, /assets/img/hero-2026-1966.webp 1966w" imagesizes="100vw" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)"
+    imagesrcset="/assets/img/hero-guest-53ce19a5-sr1-portrait-560.avif 560w, /assets/img/hero-guest-53ce19a5-sr1-portrait-896.avif 896w, /assets/img/hero-guest-53ce19a5-sr1-portrait-1170.avif 1170w, /assets/img/hero-guest-53ce19a5-sr1-portrait-1440.avif 1440w"
+    imagesizes="max(100vw, 43svh, 302px)" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)"
+    imagesrcset="/assets/img/hero-guest-53ce19a5-sr1-1280.avif 1280w, /assets/img/hero-guest-53ce19a5-sr1-1920.avif 1920w, /assets/img/hero-guest-53ce19a5-sr1-2880.avif 2880w, /assets/img/hero-guest-53ce19a5-sr1-3840.avif 3840w"
+    imagesizes="(min-width: 960px) max(100vw, clamp(1050px, 150svh, 1380px)), 100vw" fetchpriority="high" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Lyctrides" />
   <meta property="og:title" content="光年出行 Lyctrides｜始终如约 · 商务用车预约" />
@@ -80,8 +77,10 @@
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond-500-italic-latin-2026.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/albert-sans-400-latin-2026.woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/brand.css?v=20261130" />
-  <link rel="stylesheet" href="/assets/booking/booking.css?v=20261130" />
+  <link rel="stylesheet" href="/assets/brand.css?v=20261203nav2" />
+  <link rel="stylesheet" href="/assets/booking/icons.css?v=20261203integrated" />
+  <link rel="stylesheet" href="/assets/booking/booking.css?v=20261203integrated" />
+  <link rel="stylesheet" href="/assets/booking/concierge.css?v=20261203integrated" />
   <link rel="stylesheet" href="/assets/tw.css?v=20261130" />
   <script>
     (function(){
@@ -93,17 +92,20 @@
       } catch(_) {}
     })();
   </script>
+  <!-- AD:head -->
+  <script defer src="/assets/ad-consent.js?v=2" data-version="2026-12"></script>
+  <!-- AD:end-head -->
 </head>
 <body data-page="home" data-nav="over-hero">
   <a href="#main" class="skip-link"><span class="lang-en">Skip to content</span><span class="lang-cn">跳至正文</span></a>
 
   <!-- NAV:start -->
-<header class="ly-nav" data-ly-nav>
+<header class="ly-nav" id="ly-site-nav" data-ly-nav>
   <div class="ly-nav__inner">
-    <a href="/index.html" class="ly-nav__brand" aria-label="Lyctrides 光年出行">
+    <a href="/index.html" class="ly-nav__brand" aria-label="LyctRides 光年出行">
       <span class="lang-en">
-        <img src="/assets/brand/nav-en-color.svg" alt="Lyctrides" class="ly-nav__logo ly-nav__logo--color" />
-        <img src="/assets/brand/nav-en-reverse.svg" alt="Lyctrides" class="ly-nav__logo ly-nav__logo--reverse" />
+        <img src="/assets/brand/nav-en-color.svg" alt="LyctRides" class="ly-nav__logo ly-nav__logo--color" />
+        <img src="/assets/brand/nav-en-reverse.svg" alt="LyctRides" class="ly-nav__logo ly-nav__logo--reverse" />
       </span>
       <span class="lang-cn">
         <img src="/assets/brand/nav-cn-color.svg" alt="光年出行" class="ly-nav__logo ly-nav__logo--color" />
@@ -114,55 +116,69 @@
     <nav aria-label="Primary">
       <ul class="ly-nav__menu">
         <li class="ly-nav__dropdown">
-          <a href="/services.html" class="ly-nav__link" data-nav-key="services" aria-haspopup="true">
+          <a href="/services.html" class="ly-nav__link" data-nav-key="services">
             <span class="lang-en">Services</span><span class="lang-cn">服务</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </a>
-          <div class="ly-nav__dropdown-menu" role="menu">
-            <a href="/services/airport.html" class="ly-nav__dropdown-item" data-nav-sub="services/airport" role="menuitem"><span class="lang-en">Airport Transfers</span><span class="lang-cn">机场接送</span></a>
-            <a href="/services/airport-rail.html" class="ly-nav__dropdown-item" data-nav-sub="services/airport-rail" role="menuitem"><span class="lang-en">Airport &amp; Rail VIP</span><span class="lang-cn">机场高铁贵宾通道</span></a>
-            <a href="/services/cityrides.html" class="ly-nav__dropdown-item" data-nav-sub="services/cityrides" role="menuitem"><span class="lang-en">CityRides</span><span class="lang-cn">市内点对点</span></a>
-            <a href="/services/citytocity.html" class="ly-nav__dropdown-item" data-nav-sub="services/citytocity" role="menuitem"><span class="lang-en">City-to-City &amp; Cross-Border</span><span class="lang-cn">跨城与港澳跨境</span></a>
-            <a href="/services/hourly.html" class="ly-nav__dropdown-item" data-nav-sub="services/hourly" role="menuitem"><span class="lang-en">Hourly &amp; Daily Hire</span><span class="lang-cn">按时 / 按日包车</span></a>
-            <a href="/services/longterm.html" class="ly-nav__dropdown-item" data-nav-sub="services/longterm" role="menuitem"><span class="lang-en">Long-Term Charter</span><span class="lang-cn">长期包车</span></a>
-            <a href="/services/events.html" class="ly-nav__dropdown-item" data-nav-sub="services/events" role="menuitem"><span class="lang-en">Business &amp; Events</span><span class="lang-cn">商务会议与活动</span></a>
-            <a href="/services/privatejet.html" class="ly-nav__dropdown-item" data-nav-sub="services/privatejet" role="menuitem"><span class="lang-en">Private Jet</span><span class="lang-cn">公务机预订</span></a>
+          <button type="button" class="ly-nav__disclosure" data-ly-services-toggle aria-controls="ly-nav-services" aria-expanded="false">
+            <span class="ly-nav__sr"><span class="lang-en">Service links</span><span class="lang-cn">服务列表</span></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="ly-nav__dropdown-menu" id="ly-nav-services">
+            <a href="/services/airport.html" class="ly-nav__dropdown-item" data-nav-sub="services/airport"><span class="lang-en">Airport Transfers</span><span class="lang-cn">机场接送</span></a>
+            <a href="/services/airport-rail.html" class="ly-nav__dropdown-item" data-nav-sub="services/airport-rail"><span class="lang-en">Airport &amp; Rail VIP</span><span class="lang-cn">机场高铁贵宾通道</span></a>
+            <a href="/services/cityrides.html" class="ly-nav__dropdown-item" data-nav-sub="services/cityrides"><span class="lang-en">CityRides</span><span class="lang-cn">市内点对点</span></a>
+            <a href="/services/citytocity.html" class="ly-nav__dropdown-item" data-nav-sub="services/citytocity"><span class="lang-en">City-to-City &amp; Cross-Border</span><span class="lang-cn">跨城与港澳跨境</span></a>
+            <a href="/services/hourly.html" class="ly-nav__dropdown-item" data-nav-sub="services/hourly"><span class="lang-en">Hourly &amp; Daily Hire</span><span class="lang-cn">按时 / 按日包车</span></a>
+            <a href="/services/longterm.html" class="ly-nav__dropdown-item" data-nav-sub="services/longterm"><span class="lang-en">Long-Term Charter</span><span class="lang-cn">长期包车</span></a>
+            <a href="/services/events.html" class="ly-nav__dropdown-item" data-nav-sub="services/events"><span class="lang-en">Business &amp; Events</span><span class="lang-cn">商务会议与活动</span></a>
+            <a href="/services/privatejet.html" class="ly-nav__dropdown-item" data-nav-sub="services/privatejet"><span class="lang-en">Private Jet</span><span class="lang-cn">公务机预订</span></a>
           </div>
         </li>
+        <li><a href="/booking.html?new=1" class="ly-nav__link" data-nav-key="booking"><span class="lang-en">Booking</span><span class="lang-cn">预订用车</span></a></li>
         <li><a href="/enterprise.html" class="ly-nav__link" data-nav-key="enterprise"><span class="lang-en">Enterprise</span><span class="lang-cn">企业用车</span></a></li>
         <li><a href="/vehicles.html" class="ly-nav__link" data-nav-key="vehicles"><span class="lang-en">Fleet &amp; Chauffeurs</span><span class="lang-cn">车型与管家</span></a></li>
-        <li><a href="/lyctai.html" class="ly-nav__link" data-nav-key="lyctai">LyctAI</a></li>
         <li><a href="/contact.html" class="ly-nav__link" data-nav-key="contact"><span class="lang-en">Contact</span><span class="lang-cn">联系我们</span></a></li>
       </ul>
     </nav>
 
     <div class="ly-nav__actions">
-      <button type="button" class="ly-nav__lang" data-ly-lang-toggle aria-label="Switch language">EN | 中文</button>
-      <a href="https://www.lyctrides.com/login" class="ly-btn ly-btn--secondary ly-btn--sm ly-nav__login" rel="noopener">
-        <span class="lang-en">Enterprise Login</span><span class="lang-cn">企业登录</span>
-      </a>
-      <button type="button" class="ly-nav__burger" data-ly-menu-open aria-label="Open menu" aria-expanded="false" aria-controls="ly-mobile-menu">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      <button type="button" class="ly-nav__lang" data-ly-lang-toggle aria-label="Switch to Chinese">
+        <svg class="ly-nav__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <span data-nav-language="en">EN</span><span class="ly-nav__slash">/</span><span data-nav-language="zh" lang="zh-CN">中文</span>
       </button>
+      <a href="https://www.lyctrides.com/login" class="ly-nav__login" rel="noopener">
+        <svg class="ly-nav__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+        <span class="ly-nav__login-text"><span class="lang-en">Enterprise Login</span><span class="lang-cn">企业登录</span></span>
+      </a>
+      <a href="#ly-mobile-menu" class="ly-nav__burger" data-ly-menu-open aria-label="Open menu" aria-controls="ly-mobile-menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </a>
     </div>
   </div>
 </header>
 
-<div id="ly-mobile-menu" class="ly-mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu" aria-hidden="true">
+<div class="ly-mobile-backdrop" data-ly-menu-backdrop hidden></div>
+<div id="ly-mobile-menu" class="ly-mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu">
   <div class="ly-mobile-menu__head">
-    <a href="/index.html" class="ly-nav__brand" aria-label="Lyctrides 光年出行">
-      <span class="lang-en"><img src="/assets/brand/nav-en-color.svg" alt="Lyctrides" class="ly-nav__logo" /></span>
+    <a href="/index.html" class="ly-nav__brand" aria-label="LyctRides 光年出行">
+      <span class="lang-en"><img src="/assets/brand/nav-en-color.svg" alt="LyctRides" class="ly-nav__logo" /></span>
       <span class="lang-cn"><img src="/assets/brand/nav-cn-color.svg" alt="光年出行" class="ly-nav__logo" /></span>
     </a>
-    <button type="button" class="ly-mobile-menu__close" data-ly-menu-close aria-label="Close menu">
+    <a href="#ly-site-nav" class="ly-mobile-menu__close" data-ly-menu-close aria-label="Close menu">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-    </button>
+    </a>
   </div>
 
   <ul class="ly-mobile-menu__list">
     <li>
-      <a href="/services.html" class="ly-mobile-menu__link"><span class="lang-en">Services</span><span class="lang-cn">服务</span></a>
-      <ul class="ly-mobile-menu__sublist">
+      <div class="ly-mobile-menu__services">
+        <a href="/services.html" class="ly-mobile-menu__link"><span class="lang-en">Services</span><span class="lang-cn">服务</span></a>
+        <button type="button" class="ly-nav__disclosure" data-ly-mobile-services aria-controls="ly-mobile-services" aria-expanded="false">
+          <span class="ly-nav__sr"><span class="lang-en">Service links</span><span class="lang-cn">服务列表</span></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+      <ul class="ly-mobile-menu__sublist" id="ly-mobile-services" hidden>
         <li><a href="/services/airport.html" class="ly-mobile-menu__sublink"><span class="lang-en">Airport Transfers</span><span class="lang-cn">机场接送</span></a></li>
         <li><a href="/services/airport-rail.html" class="ly-mobile-menu__sublink"><span class="lang-en">Airport &amp; Rail VIP</span><span class="lang-cn">机场高铁贵宾通道</span></a></li>
         <li><a href="/services/cityrides.html" class="ly-mobile-menu__sublink"><span class="lang-en">CityRides</span><span class="lang-cn">市内点对点</span></a></li>
@@ -173,9 +189,9 @@
         <li><a href="/services/privatejet.html" class="ly-mobile-menu__sublink"><span class="lang-en">Private Jet</span><span class="lang-cn">公务机预订</span></a></li>
       </ul>
     </li>
+    <li><a href="/booking.html?new=1" class="ly-mobile-menu__link"><span class="lang-en">Booking</span><span class="lang-cn">预订用车</span></a></li>
     <li><a href="/enterprise.html" class="ly-mobile-menu__link"><span class="lang-en">Enterprise</span><span class="lang-cn">企业用车</span></a></li>
     <li><a href="/vehicles.html" class="ly-mobile-menu__link"><span class="lang-en">Fleet &amp; Chauffeurs</span><span class="lang-cn">车型与管家</span></a></li>
-    <li><a href="/lyctai.html" class="ly-mobile-menu__link">LyctAI</a></li>
     <li><a href="/coverage.html" class="ly-mobile-menu__link"><span class="lang-en">Coverage</span><span class="lang-cn">覆盖城市</span></a></li>
     <li><a href="/about.html" class="ly-mobile-menu__link"><span class="lang-en">About</span><span class="lang-cn">关于我们</span></a></li>
     <li><a href="/news.html" class="ly-mobile-menu__link"><span class="lang-en">News</span><span class="lang-cn">公司动态</span></a></li>
@@ -190,30 +206,38 @@
 </div>
 <!-- NAV:end -->
 
+  <div class="home-progress" aria-hidden="true"></div>
   <main id="main">
     <!-- ─── 1. HERO + BOOKING WIDGET ─────────────────────────────────────── -->
     <section class="home-hero">
       <div class="home-hero__stage">
-        <picture class="home-hero__picture">
-          <source type="image/webp" srcset="/assets/img/hero-2026-1200.webp 1200w, /assets/img/hero-2026-1600.webp 1600w, /assets/img/hero-2026-1966.webp 1966w" sizes="100vw" />
-          <img
-            class="home-hero__img"
-            src="/assets/img/hero-2026-1600.jpg"
-            srcset="/assets/img/hero-2026-1200.jpg 1200w, /assets/img/hero-2026-1600.jpg 1600w, /assets/img/hero-2026-1966.jpg 1966w"
-            sizes="100vw"
-            alt="Lyctrides chauffeur opening the door of a Maybach S680"
-            width="1966"
-            height="1311"
-            fetchpriority="high"
-            decoding="async"
-          />
+        <picture>
+          <source media="(max-width: 767px)" type="image/avif"
+            srcset="/assets/img/hero-guest-53ce19a5-sr1-portrait-560.avif 560w, /assets/img/hero-guest-53ce19a5-sr1-portrait-896.avif 896w, /assets/img/hero-guest-53ce19a5-sr1-portrait-1170.avif 1170w, /assets/img/hero-guest-53ce19a5-sr1-portrait-1440.avif 1440w"
+            sizes="max(100vw, 43svh, 302px)" />
+          <source media="(max-width: 767px)" type="image/webp"
+            srcset="/assets/img/hero-guest-53ce19a5-sr1-portrait-560.webp 560w, /assets/img/hero-guest-53ce19a5-sr1-portrait-896.webp 896w, /assets/img/hero-guest-53ce19a5-sr1-portrait-1170.webp 1170w, /assets/img/hero-guest-53ce19a5-sr1-portrait-1440.webp 1440w"
+            sizes="max(100vw, 43svh, 302px)" />
+          <source media="(max-width: 767px)" type="image/jpeg"
+            srcset="/assets/img/hero-guest-53ce19a5-sr1-portrait-560.jpg 560w, /assets/img/hero-guest-53ce19a5-sr1-portrait-896.jpg 896w, /assets/img/hero-guest-53ce19a5-sr1-portrait-1170.jpg 1170w, /assets/img/hero-guest-53ce19a5-sr1-portrait-1440.jpg 1440w"
+            sizes="max(100vw, 43svh, 302px)" />
+          <source type="image/avif"
+            srcset="/assets/img/hero-guest-53ce19a5-sr1-1280.avif 1280w, /assets/img/hero-guest-53ce19a5-sr1-1920.avif 1920w, /assets/img/hero-guest-53ce19a5-sr1-2880.avif 2880w, /assets/img/hero-guest-53ce19a5-sr1-3840.avif 3840w"
+            sizes="(min-width: 960px) max(100vw, clamp(1050px, 150svh, 1380px)), 100vw" />
+          <source type="image/webp"
+            srcset="/assets/img/hero-guest-53ce19a5-sr1-1280.webp 1280w, /assets/img/hero-guest-53ce19a5-sr1-1920.webp 1920w, /assets/img/hero-guest-53ce19a5-sr1-2880.webp 2880w, /assets/img/hero-guest-53ce19a5-sr1-3840.webp 3840w"
+            sizes="(min-width: 960px) max(100vw, clamp(1050px, 150svh, 1380px)), 100vw" />
+          <img class="home-hero__img" src="/assets/img/hero-guest-53ce19a5-sr1-1920.jpg"
+            srcset="/assets/img/hero-guest-53ce19a5-sr1-1280.jpg 1280w, /assets/img/hero-guest-53ce19a5-sr1-1920.jpg 1920w, /assets/img/hero-guest-53ce19a5-sr1-2880.jpg 2880w, /assets/img/hero-guest-53ce19a5-sr1-3840.jpg 3840w"
+            sizes="(min-width: 960px) max(100vw, clamp(1050px, 150svh, 1380px)), 100vw" width="3932" height="2622"
+            alt="" fetchpriority="high" decoding="async" />
         </picture>
         <div class="home-hero__scrim" aria-hidden="true"></div>
 
         <div class="home-hero__copy-wrap">
           <div class="home-hero__copy">
             <p class="home-hero__eyebrow">
-              <span class="lang-en">Lyctrides · Since 2018</span>
+              <span class="lang-en">LyctRides, Since 2018</span>
               <span class="lang-cn">光年出行 · 自 2018</span>
             </p>
             <h1 class="home-hero__title ly-display">
@@ -221,7 +245,7 @@
               <span class="lang-cn">始终如约<span class="home-hero__dot">。</span></span>
             </h1>
             <p class="home-hero__lead">
-              <span class="lang-en">LyctAI-driven, premium chauffeur service across Greater China.</span>
+              <span class="lang-en">Where technology elevates every mile. Executive chauffeur service across Greater China.</span>
               <span class="lang-cn">LyctAI 智能护航，礼遇每一程出行。</span>
             </p>
           </div>
@@ -229,11 +253,7 @@
       </div>
 
       <div class="home-hero__dock">
-        <div id="home-booking-widget"></div>
-        <p class="home-hero__subcaption">
-          <span class="lang-en">Reserve ahead · confirmed by our concierge</span>
-          <span class="lang-cn">提前预约 · 客服确认后安排车辆</span>
-        </p>
+        <div id="home-booking-widget" class="home-enter"></div>
       </div>
     </section>
 
@@ -253,7 +273,7 @@
           </a>
         </div>
 
-        <div class="home-grid-4">
+        <div class="home-grid-4 home-service-cards">
           <article class="ly-card ly-card--interactive">
             <h3 class="ly-h3" style="color:var(--lyct-navy);margin:0 0 8px;">
               <span class="lang-en">Airport Transfers</span><span class="lang-cn">接送机</span>
@@ -262,9 +282,12 @@
               <span class="lang-en">Real-time flight tracking, terminal meet-and-greet, and calm arrivals.</span>
               <span class="lang-cn">实时航班追踪、举牌迎候，落地即刻从容启程。</span>
             </p>
-            <a href="/services/airport.html" class="ly-link-more" style="font-size:15px;">
-              <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
-            </a>
+            <div class="home-service-foot">
+              <a href="/services/airport.html" class="ly-link-more">
+                <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
+              </a>
+              <svg class="home-service-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+            </div>
           </article>
 
           <article class="ly-card ly-card--interactive">
@@ -275,9 +298,12 @@
               <span class="lang-en">Point-to-point executive transfers between meetings, hotels, and offices.</span>
               <span class="lang-cn">商务会议、酒店与办公楼之间的准时点对点专车。</span>
             </p>
-            <a href="/services/cityrides.html" class="ly-link-more" style="font-size:15px;">
-              <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
-            </a>
+            <div class="home-service-foot">
+              <a href="/services/cityrides.html" class="ly-link-more">
+                <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
+              </a>
+              <svg class="home-service-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5H3a1 1 0 0 1-1-1v-2.6a2 2 0 0 1 .4-1.2L4 9l1.4-3.7A2 2 0 0 1 7.3 4h9.4a2 2 0 0 1 1.9 1.3L20 9l1.6 2.7a2 2 0 0 1 .4 1.2v2.6a1 1 0 0 1-1 1h-1.5"/><path d="M4 9h16"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></svg>
+            </div>
           </article>
 
           <article class="ly-card ly-card--interactive">
@@ -288,9 +314,12 @@
               <span class="lang-en">Half-day, full-day, and Hong Kong / Macau cross-border standby chauffeurs.</span>
               <span class="lang-cn">半日、全日按需随行，以及深港澳跨境点对点专线。</span>
             </p>
-            <a href="/services/hourly.html" class="ly-link-more" style="font-size:15px;">
-              <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
-            </a>
+            <div class="home-service-foot">
+              <a href="/services/hourly.html" class="ly-link-more">
+                <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
+              </a>
+              <svg class="home-service-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h6"/></svg>
+            </div>
           </article>
 
           <article class="ly-card ly-card--interactive">
@@ -301,9 +330,12 @@
               <span class="lang-en">Dedicated accounts, monthly invoicing, and centralized travel controls.</span>
               <span class="lang-cn">企业专属账户、月结开票与多部门成本中心管理。</span>
             </p>
-            <a href="/enterprise.html" class="ly-link-more" style="font-size:15px;">
-              <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
-            </a>
+            <div class="home-service-foot">
+              <a href="/enterprise.html" class="ly-link-more">
+                <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
+              </a>
+              <svg class="home-service-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="9" r="3"/></svg>
+            </div>
           </article>
         </div>
       </div>
@@ -357,7 +389,7 @@
           </div>
 
           <div class="ly-card">
-            <div class="home-fleet-img"><img src="/assets/booking/vehicle-placeholder.svg" alt="Executive Minibus" loading="lazy" style="object-fit:contain;padding:16px;" /></div>
+            <div class="home-fleet-img"><img src="/images/Coaster.jpg" alt="Toyota Coaster" width="1600" height="714" loading="lazy" /></div>
             <h3 class="ly-h3" style="color:var(--lyct-navy);margin:0 0 4px;">
               <span class="lang-en">Executive Minibus</span><span class="lang-cn">行政巴士</span>
             </h3>
@@ -371,18 +403,20 @@
 
     <!-- ─── 4. BRAND PROMISE (Sole dark brand section) ───────────────────── -->
     <section class="home-sec home-brand-sec" data-surface="dark">
-      <div class="home-sec__inner">
-        <p class="home-sec__label" style="color:var(--lyct-mist);">
-          <span class="lang-en">Our Promise</span><span class="lang-cn">服务准则</span>
-        </p>
-        <h2 class="ly-h1" style="color:var(--lyct-paper);margin:0 0 48px;">
-          <span class="lang-en">Always as Promised<span style="color:var(--lyct-gold);">.</span></span>
-          <span class="lang-cn">始终如约<span style="color:var(--lyct-gold);">。</span></span>
-        </h2>
-
+      <div class="home-promise-cover">
+        <img src="/images/foundation-bg.jpg" width="1672" height="941" alt="" loading="lazy" />
+        <header class="home-sec__inner">
+          <p class="home-sec__label"><span class="lang-en">Our Promise</span><span class="lang-cn">服务准则</span></p>
+          <h2 class="ly-h1">
+            <span class="lang-en">Always as Promised<span class="home-hero__dot">.</span></span>
+            <span class="lang-cn">始终如约<span class="home-hero__dot">。</span></span>
+          </h2>
+        </header>
+      </div>
+      <div class="home-sec__inner home-promise-points">
         <div class="home-grid-4">
           <div class="home-principle">
-            <div class="home-principle__num">01</div>
+            <svg class="home-principle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5"/><path d="M12 13.5l3 2"/><line x1="9.5" y1="2.5" x2="14.5" y2="2.5"/><line x1="12" y1="2.5" x2="12" y2="6"/><line x1="18.5" y1="6.5" x2="20" y2="5"/></svg>
             <h3 class="ly-h3" style="color:var(--lyct-paper);margin:0 0 8px;">
               <span class="lang-en">Punctuality</span><span class="lang-cn">准时</span>
             </h3>
@@ -393,7 +427,7 @@
           </div>
 
           <div class="home-principle">
-            <div class="home-principle__num">02</div>
+            <svg class="home-principle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><line x1="16.5" y1="9.5" x2="21" y2="14.5"/><line x1="21" y1="9.5" x2="16.5" y2="14.5"/></svg>
             <h3 class="ly-h3" style="color:var(--lyct-paper);margin:0 0 8px;">
               <span class="lang-en">Quietness</span><span class="lang-cn">安静</span>
             </h3>
@@ -404,7 +438,7 @@
           </div>
 
           <div class="home-principle">
-            <div class="home-principle__num">03</div>
+            <svg class="home-principle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15" r="1.4"/><line x1="12" y1="16" x2="12" y2="17.8"/></svg>
             <h3 class="ly-h3" style="color:var(--lyct-paper);margin:0 0 8px;">
               <span class="lang-en">Discretion</span><span class="lang-cn">保密</span>
             </h3>
@@ -415,7 +449,7 @@
           </div>
 
           <div class="home-principle">
-            <div class="home-principle__num">04</div>
+            <svg class="home-principle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><line x1="12" y1="7.5" x2="12" y2="21"/><line x1="8" y1="11" x2="16" y2="11"/><path d="M5 14a7 7 0 0 0 14 0"/></svg>
             <h3 class="ly-h3" style="color:var(--lyct-paper);margin:0 0 8px;">
               <span class="lang-en">Commitment</span><span class="lang-cn">承诺</span>
             </h3>
@@ -431,13 +465,15 @@
     <!-- ─── 5. ENTERPRISE CLIENTS ────────────────────────────────────────── -->
     <section class="home-sec">
       <div class="home-sec__inner">
-        <div class="ly-card" style="padding:40px 32px;">
-          <p class="home-sec__label"><span class="lang-en">For Business</span><span class="lang-cn">企业客户</span></p>
-          <h2 class="ly-h1" style="color:var(--lyct-navy);margin:0;">
-            <span class="lang-en">Built for corporate travel teams</span>
-            <span class="lang-cn">企业差旅，统一管理</span>
-          </h2>
-
+        <div class="home-business">
+          <header class="home-business-heading">
+            <p class="home-sec__label"><span class="lang-en">For Business</span><span class="lang-cn">企业客户</span></p>
+            <h2 class="ly-h1" style="color:var(--lyct-navy);margin:0;">
+              <span class="lang-en">Built for corporate travel teams</span>
+              <span class="lang-cn">企业差旅，统一管理</span>
+            </h2>
+          </header>
+          <img class="home-business-photo" src="/images/1-services.jpg" alt="" width="1672" height="941" loading="lazy" />
           <div class="home-ent-grid">
             <div>
               <h3 class="ly-h3" style="color:var(--lyct-navy);margin:0 0 6px;">
@@ -468,7 +504,7 @@
             </div>
           </div>
 
-          <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+          <div class="home-business-actions">
             <a href="/contact.html" class="ly-btn ly-btn--primary">
               <span class="lang-en">Corporate Enquiry</span><span class="lang-cn">企业开户咨询</span>
             </a>
@@ -550,15 +586,19 @@
 </footer>
 <!-- FOOTER:end -->
 
-  <script defer src="/assets/brand-nav.js?v=20261130"></script>
-  <script defer src="/assets/lyct-events.js?v=20261130"></script>
-  <script defer src="/assets/booking/api.js?v=20261130"></script>
-  <script defer src="/assets/booking/widget.js?v=20261201-1"></script>
+  <script defer src="/assets/brand-nav.js?v=20261203nav3"></script>
+  <script defer src="/assets/lyct-events.js?v=20261203consent"></script>
+  <script defer src="/assets/home-motion.js?v=1"></script>
+  <script defer src="/assets/booking/api.js?v=20261203quotetoken"></script>
+  <script defer src="/assets/support-channel.js?v=20261203channels"></script>
+  <script defer src="/assets/booking/concierge.js?v=20261203integrated"></script>
+  <script defer src="/assets/booking/widget.js?v=20261203integrated"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var host = document.getElementById('home-booking-widget');
       if (host && window.LyctBookingWidget) {
         window.LyctBookingWidget.mount(host, { onPhoto: true });
+
       }
     });
   </script>
