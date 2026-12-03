@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   min-height: 48px;
-  border: 1px solid var(--lyct-line);
+  border: 1px solid var(--lyct-line-strong);
   border-radius: var(--r-sm);
   background: var(--lyct-white);
   color: var(--lyct-navy);

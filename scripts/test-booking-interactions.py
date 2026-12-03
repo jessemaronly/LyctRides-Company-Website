@@ -707,8 +707,13 @@ class BookingInteractions(unittest.TestCase):
         p.goto(self.base + "/booking.html?mock=ok")
         field = p.locator('[data-dial-picker="passenger"]')
         toggle = field.locator('[data-dial-toggle]')
+        expect(field).to_have_css("border-color", "rgb(135, 131, 119)")
         toggle.click()
         search = field.get_by_role('combobox')
+        expect(search).to_have_attribute("type", "text")
+        expect(search).to_have_attribute("inputmode", "search")
+        search.fill("Palestine")
+        expect(field.get_by_role('option')).to_have_text("Palestine+970")
         expect(field.get_by_role('option', name=re.compile(r'Other \('))).to_have_count(0)
         for query in ("香港", "Hong Kong"):
             search.fill(query)
@@ -733,25 +738,51 @@ class BookingInteractions(unittest.TestCase):
         toggle.click()
         search.fill("Hong Kong")
         expect(field.locator('[role=option][data-iso=HK]')).to_contain_text("中国香港")
+        search.fill("巴勒斯坦")
+        expect(field.get_by_role('option')).to_have_text("巴勒斯坦+970")
 
     def test_pasted_international_phone_submits_with_detected_code(self):
         p = self.page
-        p.goto(self.base + "/booking.html?mock=ok")
-        p.locator('#bk-pname').fill("Test Passenger")
         p.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=self.base)
-        p.evaluate("navigator.clipboard.writeText('+44 20 7946 0958')")
-        p.locator('#bk-pphone').press("Control+v")
-        expect(p.locator('[data-dial-picker=passenger] [data-dial-toggle]')).to_contain_text("GB")
-        p.locator('#bk-flight').fill("BA123")
-        for key in ("consentTerms", "consentPrivacy"):
-            p.locator(f'[data-f="{key}"]').check()
-        p.evaluate("""() => {
-          const submit = LyctBookingApi.submit.bind(LyctBookingApi);
-          LyctBookingApi.submit = body => { window.sentPhone = body.passenger.phone; return submit(body); };
-        }""")
-        p.locator('#bk-submit-form [type=submit]').click()
-        expect(p.locator('.bk-confirmed')).to_be_visible(timeout=15000)
-        self.assertEqual(p.evaluate("window.sentPhone"), "+442079460958")
+        cases = [
+            ("paste", "+44 (0)20 7946 0958", "GB", "+442079460958"),
+            ("type", "0044 (0)20 7946 0958", "GB", "+442079460958"),
+            ("paste", "+44 020 7946 0958", "GB", "+442079460958"),
+            ("type", "+44 020 7946 0958", "GB", "+442079460958"),
+            ("paste", "+39 (0)6 6981 2345", "IT", "+390669812345"),
+            ("paste", "+47 01234567", "NO", "+4701234567"),
+            ("paste", "+250 0788 123 456", "RW", "+2500788123456"),
+            ("offline list", "+44 (0)20 7946 0958", None, "+442079460958"),
+        ]
+        for action, value, iso, expected in cases:
+            with self.subTest(action=action, value=value):
+                p.goto(self.base + "/booking.html?mock=ok&new=1")
+                p.locator('.bk-stage').wait_for()
+                phone = p.locator('#bk-pphone')
+                field = p.locator('[data-dial-picker=passenger]')
+                if action == "type":
+                    field.locator('[data-dial-toggle]').click()
+                    field.get_by_role('option').first.wait_for()
+                    field.get_by_role('combobox').press("Escape")
+                    phone.press_sequentially(value)
+                else:
+                    if action == "offline list":
+                        p.route("**/data/dial-codes.json*", lambda route: route.abort())
+                    p.evaluate("text => navigator.clipboard.writeText(text)", value)
+                    phone.press("Control+v")
+                if iso:
+                    expect(field.locator('[data-dial-toggle]')).to_contain_text(iso)
+                p.locator('#bk-pname').fill("Test Passenger")
+                p.locator('#bk-flight').fill("BA123")
+                for key in ("consentTerms", "consentPrivacy"):
+                    p.locator(f'[data-f="{key}"]').check()
+                p.evaluate("""() => {
+                  const submit = LyctBookingApi.submit.bind(LyctBookingApi);
+                  LyctBookingApi.submit = body => { window.sentPhone = body.passenger.phone; return submit(body); };
+                }""")
+                p.locator('#bk-submit-form [type=submit]').click()
+                expect(p.locator('.bk-confirmed')).to_be_visible(timeout=15000)
+                self.assertEqual(p.evaluate("window.sentPhone"), expected)
 
     def test_country_search_survives_pending_quote(self):
         p = self.page
@@ -790,6 +821,11 @@ class BookingInteractions(unittest.TestCase):
             dec = p.locator(f'[aria-controls={field_id}][data-count-step="-1"]')
             inc = p.locator(f'[aria-controls={field_id}][data-count-step="1"]')
             field.fill(str(minimum))
+            expect(field).to_be_focused()
+            expect(field).to_have_css("box-shadow", "none")
+            expect(field).to_have_css("outline-style", "none")
+            expect(field).to_have_css("border-color", "rgba(0, 0, 0, 0)")
+            expect(field.locator('..')).to_have_css("border-color", "rgb(11, 31, 58)")
             expect(dec).to_be_disabled()
             inc.click()
             expect(field).to_have_value(str(minimum + 1))

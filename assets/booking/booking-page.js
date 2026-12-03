@@ -83,7 +83,7 @@
   }
 
   function toE164(dial, raw, exact) {
-    var digits = String(raw || '').normalize('NFKC').trim().replace(/[\s().\-\u2010-\u2015]/g, '');
+    var digits = global.LyctPhonePicker.compactNumber(raw, dial, exact);
     // An explicit international prefix has already been separated by the picker.
     if (exact && /^\d+$/.test(digits)) return dial + digits;
     if (digits.indexOf('00') === 0) return '+' + digits.slice(2);
@@ -687,7 +687,7 @@
         '<span class="bk-phone-divider" aria-hidden="true"></span><input id="' + id + '" autocomplete="section-' + person + ' tel" type="tel" value="' +
           esc(displayPhone(dial, value, state.form[person + 'Exact'])) + '" data-f="' + person + 'Phone" placeholder="' + esc(dial === '+86' ? '138 0013 8000' : t('Phone number','电话号码')) + '" aria-required="true" aria-describedby="' + id + '-error">' +
         '<div class="bk-dial-panel" data-dial-panel id="' + id + '-panel" role="dialog" aria-label="' + esc(label) + '" hidden>' +
-          '<input type="search" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="true" aria-autocomplete="list" aria-controls="' + id + '-codes" aria-label="' +
+          '<input type="text" inputmode="search" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="true" aria-autocomplete="list" aria-controls="' + id + '-codes" aria-label="' +
           esc(search) + '" placeholder="' + esc(search) + '"><div role="listbox" id="' + id + '-codes" aria-label="' + esc(label) + '"></div><div role="status"></div>' +
         '</div></div>';
     }

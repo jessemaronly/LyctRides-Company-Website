@@ -5,9 +5,34 @@
   var preferred = { '+1':'US', '+7':'RU', '+44':'GB', '+39':'IT', '+61':'AU',
     '+590':'GP', '+599':'CW', '+262':'RE', '+358':'FI', '+47':'NO', '+212':'MA' };
   var promise, countries, opened;
+  // Calling plans whose national trunk prefix is 0 (libphonenumber 1.12.41 metadata).
+  // Parentheses distinguish a trunk marker from a significant subscriber digit.
+  var zeroTrunk = new Set((
+    '20 27 31 32 33 40 41 43 44 46 49 51 53 54 55 57 58 60 61 62 63 64 66 81 82 84 86 90 91 92 93 94 95 98 ' +
+    '211 212 213 218 231 232 233 234 243 249 250 251 252 254 255 256 260 261 262 263 264 265 291 ' +
+    '353 355 358 359 370 373 374 377 380 381 382 383 385 386 387 389 421 423 508 590 591 593 594 595 596 598 ' +
+    '686 850 855 856 880 886 961 962 963 964 966 967 970 971 972 976 977 994 995 996'
+  ).split(' '));
+
+  function compactNumber(raw, dial, exact) {
+    var text = String(raw || '').normalize('NFKC').replace(/[\s.\-\u2010-\u2015]/g, '');
+    var international = text.startsWith('+') || (!exact && text.startsWith('00'));
+    if (international) {
+      text = text.replace(/^((?:\+|00)(\d{1,3}))\(0\)/, function (marked, prefix, code) {
+        return zeroTrunk.has(code) ? prefix : marked;
+      });
+    } else if (dial && zeroTrunk.has(dial.slice(1))) {
+      text = text.replace(/^\(0\)/, '');
+    }
+    text = text.replace(/[()]/g, '');
+    // UK national numbers always omit their domestic trunk zero after +44.
+    if (international) return text.replace(/^((?:\+|00)44)0(?=[1-9])/, '$1');
+    if (dial === '+44') return text.replace(/^0(?=[1-9])/, '');
+    return text;
+  }
 
   function load() {
-    if (!promise) promise = fetch('/data/dial-codes.json').then(function (response) {
+    if (!promise) promise = fetch('/data/dial-codes.json?v=20261203w25r1').then(function (response) {
       if (!response.ok) throw new Error('Country codes unavailable');
       return response.json();
     }).then(function (data) { countries = data; return data; }).catch(function (error) {
@@ -47,7 +72,7 @@
       if (!/^(?:\+|00)\s*\d/.test(value)) return;
       function apply(rows) {
         if (!host.isConnected || input.value.normalize('NFKC').trim() !== value) return;
-        var digits = value.replace(/^00/, '+').replace(/[\s().\-\u2010-\u2015]/g, '');
+        var digits = compactNumber(value).replace(/^00/, '+');
         if (!/^\+\d+$/.test(digits)) return;
         // Wait for enough keystrokes to distinguish overlapping calling prefixes.
         if (rows.some(function (row) { return row.dial.length > digits.length && row.dial.startsWith(digits); })) return;
@@ -233,5 +258,5 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', function () {
     if (opened && opened.host.isConnected) opened.position();
   });
-  window.LyctPhonePicker = { attach:attach };
+  window.LyctPhonePicker = { attach:attach, compactNumber:compactNumber };
 })();
