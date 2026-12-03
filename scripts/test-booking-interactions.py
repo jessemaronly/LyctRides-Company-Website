@@ -381,13 +381,37 @@ class BookingInteractions(unittest.TestCase):
                             self.assertAlmostEqual(bounds[dimension], baseline[dimension], delta=1)
                     baseline = bounds
 
+    def test_city_directory_scrolls_to_the_last_city_and_resets_after_search(self):
+        p = self.page
+        p.goto(self.base + "/?mock=ok")
+        p.locator('[data-tab=city]').click()
+        for role in ("origin", "dest"):
+            picker = p.locator(f'[data-picker={role}]')
+            picker.locator('button').click()
+            cities = picker.get_by_role("listbox")
+            search = picker.get_by_role("combobox")
+            last = cities.get_by_role("option").last
+            name = last.inner_text()
+            self.assertGreater(cities.evaluate("e => e.scrollHeight"), cities.evaluate("e => e.clientHeight"))
+            cities.hover()
+            p.mouse.wheel(0, cities.evaluate("e => e.scrollHeight"))
+            expect(last).to_be_in_viewport()
+            search.fill("zhou")
+            self.assertGreater(cities.get_by_role("option").count(), 6)
+            self.assertEqual(cities.evaluate("e => e.scrollTop"), 0)
+            search.fill("")
+            search.press("ArrowUp")
+            expect(last).to_have_attribute("aria-selected", "true")
+            search.press("Enter")
+            expect(picker.locator('button')).to_contain_text(name)
+
     def test_english_city_search_to_vehicle_submission(self):
         p = self.page
         p.goto(self.base + "/?mock=ok")
         p.locator('[data-tab=city]').click()
         p.locator('[data-picker=origin] button').click()
         picker = p.locator('[data-picker=origin]')
-        self.assertLessEqual(picker.get_by_role("option").count(), 6)
+        self.assertGreater(picker.get_by_role("option").count(), 6)
         search = picker.get_by_role("combobox")
         search.fill("xianggang")
         expect(picker.get_by_role("option")).to_have_text("Hong Kong")
