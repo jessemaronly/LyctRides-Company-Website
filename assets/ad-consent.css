@@ -1,0 +1,37 @@
+.legal-body [data-ad-controls] {
+  margin-block: 24px 32px;
+  padding: 0;
+  border: 0;
+}
+
+.legal-body [data-ad-controls] legend {
+  color: var(--lyct-navy);
+  font-weight: 700;
+}
+
+.legal-body [data-ad-status] { margin: 4px 0 12px; }
+.legal-body [data-ad-storage-error] { margin: 8px 0 0; }
+
+.legal-body [data-ad-choice] {
+  width: min(9.5rem, 45%);
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--lyct-navy);
+  border-radius: var(--r-pill);
+  color: var(--lyct-navy);
+  background: var(--lyct-white);
+  font: 500 14px/1.4 var(--font-body);
+  cursor: pointer;
+}
+
+.legal-body [data-ad-choice] + [data-ad-choice] { margin-inline-start: 4px; }
+
+.legal-body [data-ad-choice][aria-pressed="true"] {
+  background: var(--lyct-navy);
+  color: var(--lyct-white);
+}
+
+.legal-body [data-ad-choice]:focus-visible {
+  outline: 2px solid var(--lyct-navy);
+  outline-offset: 3px;
+}
