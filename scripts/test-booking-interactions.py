@@ -179,7 +179,8 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(p.url).query), {"mock": ["ok"]})
         p.locator('[data-seat-group="7"]').click()
         p.locator('.bk-tier-picker [data-vehicle-select="LUXURY_MPV_7"]').click()
-        expect(p.locator('.bk-stage-car')).to_have_attribute("src", "/assets/booking/vehicles/alphard.png")
+        expect(p.locator('.bk-stage-car')).to_have_attribute("src", "/assets/fleet/2026-12/alphard-960.png")
+        expect(p.locator('.bk-stage-car')).to_have_attribute("alt", "Toyota Alphard")
         p.locator('#bk-pname').fill("Test Rider")
         p.locator('#bk-pphone').fill("13800000000")
         for field in ("consentTerms", "consentPrivacy"):
@@ -329,6 +330,29 @@ class BookingInteractions(unittest.TestCase):
         self.assertNotIn("Private", summary)
         chat.close()
         expect(p.locator('[data-addr-input=origin]')).to_have_value("Private pickup")
+
+    def test_pinch_upgrades_only_the_selected_car_photo(self):
+        p = self.page
+        device = p.context.new_cdp_session(p)
+        device.send("Emulation.setDeviceMetricsOverride", {
+            "width": 390, "height": 844, "deviceScaleFactor": 3, "mobile": True
+        })
+        device.send("Emulation.setTouchEmulationEnabled", {"enabled": True, "maxTouchPoints": 5})
+        files = []
+        p.on("request", lambda req: files.append(req.url) if "/assets/fleet/" in req.url else None)
+        p.goto(self.base + "/booking.html?mock=ok", wait_until="domcontentloaded")
+        image = p.locator(".bk-stage-car")
+        asset = self.base + "/assets/fleet/2026-12/han-l-"
+        expect(image).to_have_js_property("currentSrc", asset + "960.webp")
+        image.evaluate("img => img.scrollIntoView({block: 'center'})")
+        box = image.bounding_box()
+        device.send("Input.synthesizePinchGesture", {
+            "x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2,
+            "scaleFactor": 2, "relativeSpeed": 300, "gestureSourceType": "touch"
+        })
+        expect(image).to_have_js_property("currentSrc", asset + "1600.webp")
+        expect(p.locator(".bk-stage")).to_have_attribute("data-stage-key", "COMFORT_SEDAN")
+        self.assertEqual(files, [asset + "960.webp", asset + "1600.webp"])
 
     def test_capacity_suggestion_preserves_booking_and_large_party_can_request_help(self):
         p = self.page

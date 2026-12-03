@@ -1041,26 +1041,6 @@ html[lang^="zh"] .home-sec__label {
 }
 
 /* ── Miniprogram-inspired 3D Showroom Stage (.bk-stage-*) ────────────── */
-@keyframes vsPoolBreathe {
-  0%, 100% { opacity: 0.88; transform: translateX(-50%) scale(1); }
-  50%      { opacity: 1;    transform: translateX(-50%) scale(1.06); }
-}
-@keyframes vsArcRotate {
-  to { transform: translateX(-50%) rotate(360deg); }
-}
-@keyframes vsCarFloat {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-7px); }
-}
-@keyframes vsShadowFloat {
-  0%, 100% { opacity: 1;    transform: translateX(-50%) scaleX(1); }
-  50%      { opacity: 0.78; transform: translateX(-50%) scaleX(0.93); }
-}
-@keyframes vsStageIn {
-  from { opacity: 0; transform: translateX(14px) scale(0.985); }
-  to   { opacity: 1; transform: translateX(0) scale(1); }
-}
-
 .bk-showroom {
   position: relative;
   overflow: hidden;
@@ -1140,65 +1120,44 @@ html[lang^="zh"] .home-sec__label {
   font-weight: 600;
 }
 
-/* 3D Floating Vehicle Stage */
+/* The studio art includes the contact shadows and safe margins for wheels and mirrors. */
 .bk-stage {
   position: relative;
-  height: clamp(190px, 28vw, 310px);
-  touch-action: pan-y;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  min-height: 168px;
+  max-height: 380px;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  animation: vsStageIn 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
-
-.bk-light-pool {
-  position: absolute;
-  left: 50%;
-
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--stage-tone) 60%, transparent), transparent 72%);
-  width: 78%; height: 85%; top: 8%;
-  transform: translateX(-50%);
-  animation: vsPoolBreathe 6s ease-in-out infinite;
-}
-
-.bk-stage-arc {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  border: 1px solid rgba(11, 31, 58, 0.14);
-  border-top-color: rgba(200, 164, 74, 0.55);
-  pointer-events: none;
-  opacity: 0.55;
-  transform: translateX(-50%);
-  animation: vsArcRotate 26s linear infinite;
-}
-
-.bk-ground-shadow {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  width: 280px;
-  height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(11, 31, 58, 0.26), transparent 72%);
-  transform: translateX(-50%);
-  animation: vsShadowFloat 4.5s ease-in-out infinite;
-}
-
+.bk-stage[data-magnified] { touch-action: auto; }
 .bk-stage-car-wrap {
-  position: relative; z-index: 2; width: min(76%, 490px); height: 83%;
-  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center;
-  animation: vsCarFloat 4.5s ease-in-out infinite;
+  width: min(calc(100% - 48px), 620px);
+  max-height: 100%;
+  display: grid;
+  place-items: center;
 }
-.bk-stage-car { display: block; width: 100%; height: 100%; object-fit: contain; transform: translateX(var(--drag-x, 0px)); pointer-events: none; }
-.bk-stage-arc { border-color: var(--stage-tone) transparent transparent var(--stage-tone); }
-.bk-ground-shadow { bottom: 14%; width: 49%; }
+.bk-stage-car-wrap picture, .bk-stage-car {
+  display: block;
+  width: 100%;
+}
+.bk-stage-car {
+  height: auto;
+  object-fit: contain;
+  transform: translateX(clamp(-3%, var(--drag-x, 0px), 3%));
+  pointer-events: none;
+}
+.bk-stage-example {
+  position: absolute;
+  inset: auto 4px 3px;
+  text-align: center;
+  color: var(--lyct-muted);
+  font: 400 12px/1.35 var(--font-body);
+  pointer-events: none;
+}
 .bk-color-veil { background: linear-gradient(to bottom, color-mix(in srgb, var(--stage-tone) 25%, transparent), transparent); }
 
 .bk-stage-nav {
@@ -1620,11 +1579,6 @@ html[lang^="zh"] .home-sec__label {
 @media (prefers-reduced-motion: reduce) {
 
   .bw-drawer,
-  .bk-stage,
-  .bk-light-pool,
-  .bk-stage-arc,
-  .bk-ground-shadow,
-  .bk-stage-car-wrap,
   .bk-lens-btn,
   .bk-cta-sweep::after,
   .bw-submit-btn::after {

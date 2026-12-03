@@ -158,14 +158,14 @@
 
   // Seat groups, transparent vehicles and stage lighting from the client mini program.
   var STAGE = {
-    COMFORT_SEDAN: ['han-l', 5, '#AFC0D2'],
-    ELITE_SEDAN_5: ['e-class', 5, '#B8B4AC'],
-    LUXURY_SEDAN_5: ['s-class', 5, '#E0C48A'],
-    BUSINESS_MPV_7: ['gl8', 7, '#D8BE9C'],
-    GREEN_MPV_7: ['zeekr009', 7, '#8FB79C'],
-    PREMIUM_MPV_7: ['v-class', 7, '#C9A47E'],
-    LUXURY_MPV_7: ['alphard', 7, '#E3C68C'],
-    EXECUTIVE_BUS_19: ['coaster', 19, '#8FA8B5']
+    COMFORT_SEDAN: ['han-l', 5, '#AFC0D2', 'BYD Han', '比亚迪汉'],
+    ELITE_SEDAN_5: ['e-class', 5, '#B8B4AC', 'Mercedes-Benz E-Class', '奔驰 E 级'],
+    LUXURY_SEDAN_5: ['s-class', 5, '#E0C48A', 'Mercedes-Benz S-Class', '奔驰 S 级'],
+    BUSINESS_MPV_7: ['gl8', 7, '#D8BE9C', 'Buick GL8', '别克 GL8'],
+    GREEN_MPV_7: ['zeekr009', 7, '#8FB79C', 'ZEEKR 009', '极氪 009'],
+    PREMIUM_MPV_7: ['v-class', 7, '#C9A47E', 'Mercedes-Benz V-Class', '奔驰 V 级'],
+    LUXURY_MPV_7: ['alphard', 7, '#E3C68C', 'Toyota Alphard', '丰田埃尔法'],
+    EXECUTIVE_BUS_19: ['coaster', 19, '#8FA8B5', 'Toyota Coaster', '丰田柯斯达']
   };
   var STAGE_ORDER = Object.values(STAGE);
   STAGE.EXECUTIVE_MPV_7 = STAGE.PREMIUM_MPV_7;
@@ -176,6 +176,20 @@
   }
   function seatGroup(vehicle) {
     return STAGE[vehicle.vehicleType] ? STAGE[vehicle.vehicleType][1] : 0;
+  }
+  var STAGE_SIZES = '(min-width:1200px) 561px, (min-width:1024px) calc(61.67vw - 179.4px), ' +
+    '(min-width:768px) min(620px, 100vw - 162px), (min-width:640px) min(620px, 100vw - 138px), calc(100vw - 130px)';
+  var STAGE_WIDTHS = [480, 960, 1600, 2400];
+  function stageSrcset(slug, image) {
+    var base = '/assets/fleet/2026-12/' + slug + '-';
+    var scale = (global.visualViewport && global.visualViewport.scale) || 1;
+    var pixels = image ? Math.min(2400, image.getBoundingClientRect().width * scale * (global.devicePixelRatio || 1)) : 0;
+    return STAGE_WIDTHS.filter(function (width) { return width >= pixels; })
+      .map(function (width) { return base + width + '.webp ' + width + 'w'; }).join(', ');
+  }
+  function vehiclePicture(slug, model, previousImage) {
+    return '<picture><source type="image/webp" srcset="' + stageSrcset(slug, previousImage) + '" sizes="' + STAGE_SIZES + '">' +
+      '<img class="bk-stage-car" width="960" height="576" draggable="false" src="/assets/fleet/2026-12/' + slug + '-960.png" alt="' + esc(model) + '"></picture>';
   }
 
   function init() {
@@ -548,6 +562,7 @@
           '<span class="bk-stage-price-val">' + esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) + '</span>';
 
       var stage = STAGE[v.vehicleType];
+      var pictured = stage && t(stage[3], stage[4]);
       var groups = Array.from(new Set(state.vehicles.map(seatGroup)));
       var tiers = state.vehicles.filter(function (item) { return seatGroup(item) === seatGroup(v); });
       var lensHtml = groups.length > 1 ? '<div class="bk-lens-track" role="group" aria-label="' + esc(t('Vehicle size', '车型座位数')) + '">' +
@@ -579,13 +594,11 @@
           '<div class="bk-color-veil" aria-hidden="true"></div>' +
           lensHtml +
           '<div class="bk-stage" role="region" tabindex="0" aria-label="' + esc(t('Vehicle gallery', '车型展台')) + '" data-stage-key="' + esc(v.vehicleType) + '">' +
-            '<div class="bk-light-pool" aria-hidden="true"></div>' +
-            '<div class="bk-stage-arc" aria-hidden="true"></div>' +
-            '<div class="bk-ground-shadow" aria-hidden="true"></div>' +
             '<div class="bk-stage-car-wrap">' +
-              (stage ? '<img class="bk-stage-car" draggable="false" src="/assets/booking/vehicles/' + stage[0] + '.png" alt="' + esc(v.model || v.name) + '" />' :
+              (stage ? vehiclePicture(stage[0], pictured, root.querySelector('.bk-stage-car')) :
                 '<span>' + esc(v.model || v.name) + '</span>') +
             '</div>' +
+            (stage ? '<small class="bk-stage-example">' + esc(t('Pictured: ' + pictured, '图示车型：' + pictured)) + '</small>' : '') +
             arrowsHtml +
           '</div>' +
           tierPicker +
@@ -944,6 +957,17 @@
       if (next) selectVehicle(next.vehicleType, focusSelector);
     }
 
+    function syncStageZoom() {
+      var stage = root.querySelector('.bk-stage');
+      if (!stage) return;
+      stage.toggleAttribute('data-magnified', Boolean(global.visualViewport && global.visualViewport.scale > 1));
+      var image = stage.querySelector('.bk-stage-car');
+      if (!image) return;
+      var source = image.parentElement.querySelector('source');
+      var srcset = stageSrcset(STAGE[stage.dataset.stageKey][0], image);
+      if (source.srcset !== srcset) source.srcset = srcset;
+    }
+
     function bindShowroom() {
       root.querySelectorAll('[data-vehicle-select]').forEach(function (button) {
         button.addEventListener('click', function () {
@@ -960,14 +984,20 @@
       });
       var stage = root.querySelector('.bk-stage');
       if (stage) {
+        syncStageZoom();
         var start = null;
+        function cancelDrag() {
+          start = null;
+          stage.style.removeProperty('--drag-x');
+        }
         stage.addEventListener('keydown', function (e) {
           if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
           e.preventDefault();
           stepVehicle(e.key === 'ArrowLeft' ? -1 : 1, '.bk-stage');
         });
         stage.addEventListener('pointerdown', function (e) {
-          if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) return;
+          if (!e.isPrimary) { cancelDrag(); return; }
+          if (e.button !== 0 || stage.hasAttribute('data-magnified') || e.target.closest('button')) return;
           start = { id: e.pointerId, x: e.clientX, y: e.clientY };
           stage.setPointerCapture(e.pointerId);
         });
@@ -979,15 +1009,11 @@
           if (!start || e.pointerId !== start.id) return;
           var dx = e.clientX - start.x;
           var dy = e.clientY - start.y;
-          start = null;
-          stage.style.removeProperty('--drag-x');
+          cancelDrag();
           if (Math.abs(dx) > 32 && Math.abs(dx) > 1.5 * Math.abs(dy)) stepVehicle(dx < 0 ? 1 : -1, '.bk-stage');
         });
         stage.addEventListener('pointercancel', function (e) {
-          if (start && e.pointerId === start.id) {
-            start = null;
-            stage.style.removeProperty('--drag-x');
-          }
+          if (start && e.pointerId === start.id) cancelDrag();
         });
       }
     }
@@ -1298,6 +1324,15 @@
       else loadQuote();
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    // Native pinch zoom changes the visual viewport without changing layout width.
+    // Re-evaluate only the selected photograph once the gesture settles.
+    var zoomTimer;
+    function scheduleStageZoom() {
+      global.clearTimeout(zoomTimer);
+      zoomTimer = global.setTimeout(syncStageZoom, 140);
+    }
+    global.addEventListener('resize', scheduleStageZoom);
+    if (global.visualViewport) global.visualViewport.addEventListener('resize', scheduleStageZoom);
     global.addEventListener('pageshow', function (event) {
       if (event.persisted) global.location.reload();
     });

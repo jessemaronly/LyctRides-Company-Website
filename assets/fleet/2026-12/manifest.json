@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "aspectRatio": [
+    5,
+    3
+  ],
+  "aliases": {
+    "EXECUTIVE_MPV_7": "PREMIUM_MPV_7",
+    "MINIBUS_19": "EXECUTIVE_BUS_19"
+  },
+  "vehicles": {
+    "COMFORT_SEDAN": {
+      "slug": "han-l",
+      "webp": [
+        {
+          "src": "han-l-480.webp",
+          "width": 480,
+          "height": 288
+        },
+        {
+          "src": "han-l-960.webp",
+          "width": 960,
+          "height": 576
+        },
+        {
+          "src": "han-l-1600.webp",
+          "width": 1600,
+          "height": 960
+        },
+        {
+          "src": "han-l-2400.webp",
+          "width": 2400,
+          "height": 1440
+        }
+      ],
+      "png": {
+        "src": "han-l-960.png",
+        "width": 960,
+        "height": 576
+      }
+    },
+    "ELITE_SEDAN_5": {
+      "slug": "e-class",
+      "webp": [
+        {
+          "src": "e-class-480.webp",
+          "width": 480,
+          "height": 288
+        },
+        {
+          "src": "e-class-960.webp",
+          "width": 960,
+          "height": 576
+        },
+        {
+          "src": "e-class-1600.webp",
+          "width": 1600,
+          "height": 960
+        },
+        {
+          "src": "e-class-2400.webp",
+          "width": 2400,
+          "height": 1440
+        }
+      ],
+      "png": {
+        "src": "e-class-960.png",
+        "width": 960,
+        "height": 576
+      }
+    },
+    "LUXURY_SEDAN_5": {
+      "slug": "s-class",
+      "webp": [
+        {
+          "src": "s-class-480.webp",
+          "width": 480,
+          "height": 288
+        },
+        {
+          "src": "s-class-960.webp",
+          "width": 960,
+          "height": 576
+        },
+        {
+          "src": "s-class-1600.webp",
+          "width": 1600,
+          "height": 960
+        },
+        {
+          "src": "s-class-2400.webp",
+          "width": 2400,
+          "height": 1440
+        }
+      ],
+      "png": {
+        "src": "s-class-960.png",
+        "width": 960,
+        "height": 576
+      }
+    },
+    "BUSINESS_MPV_7": {
+      "slug": "gl8",
+      "webp": [
+        {
+          "src": "gl8-480.webp",
+          "width": 480,
+          "height": 288
+        },
+        {
+          "src": "gl8-960.webp",
+          "width": 960,
+          "height": 576
+        },
+        {
+          "src": "gl8-1600.webp",
+          "width": 1600,
+          "height": 960
+        },
+        {
+          "src": "gl8-2400.webp",
+          "width": 2400,
+          "height": 1440
+        }
+      ],
+      "png": {
+        "src": "gl8-960.png",
+        "width": 960,
+        "height": 576
+      }
+    },
+    "GREEN_MPV_7": {
+      "slug": "zeekr009",
+      "webp": [
+        {
+          "src": "zeekr009-480.webp",
+          "width": 480,
+          "height": 288
+        },
+        {
+          "src": "zeekr009-960.webp",
+          "width": 960,
+          "height": 576
+        },
+        {
+          "src": "zeekr009-1600.webp",
+          "width": 1600,
+          "height": 960
+        },
+        {
+          "src": "zeekr009-2400.webp",
+          "width": 2400,
+          "height": 1440
+        }
+      ],
+      "png": {
+        "src": "zeekr009-960.png",
+        "width": 960,
+        "height": 576
+      }
+    },
+    "PREMIUM_MPV_7": {
+      "slug": "v-class",
+      "webp": [
+        {
+          "src": "v-class-480.webp",
+          "width": 480,
+          "height": 288
+        },
+        {
+          "src": "v-class-960.webp",
+          "width": 960,
+          "height": 576
+        },
+        {
+          "src": "v-class-1600.webp",
+          "width": 1600,
+          "height": 960
+        },
+        {
+          "src": "v-class-2400.webp",
+          "width": 2400,
+          "height": 1440
+        }
+      ],
+      "png": {
+        "src": "v-class-960.png",
+        "width": 960,
+        "height": 576
+      }
+    },
+    "LUXURY_MPV_7": {
+      "slug": "alphard",
+      "webp": [
+        {
+          "src": "alphard-480.webp",
+          "width": 480,
+          "height": 288
+        },
+        {
+          "src": "alphard-960.webp",
+          "width": 960,
+          "height": 576
+        },
+        {
+          "src": "alphard-1600.webp",
+          "width": 1600,
+          "height": 960
+        },
+        {
+          "src": "alphard-2400.webp",
+          "width": 2400,
+          "height": 1440
+        }
+      ],
+      "png": {
+        "src": "alphard-960.png",
+        "width": 960,
+        "height": 576
+      }
+    },
+    "EXECUTIVE_BUS_19": {
+      "slug": "coaster",
+      "webp": [
+        {
+          "src": "coaster-480.webp",
+          "width": 480,
+          "height": 288
+        },
+        {
+          "src": "coaster-960.webp",
+          "width": 960,
+          "height": 576
+        },
+        {
+          "src": "coaster-1600.webp",
+          "width": 1600,
+          "height": 960
+        },
+        {
+          "src": "coaster-2400.webp",
+          "width": 2400,
+          "height": 1440
+        }
+      ],
+      "png": {
+        "src": "coaster-960.png",
+        "width": 960,
+        "height": 576
+      }
+    }
+  }
+}
