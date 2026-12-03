@@ -549,6 +549,8 @@
     }
 
     function render() {
+      // Only the first home render enters. Leave controls in place throughout a pointer click.
+      if (onPhoto && container.firstElementChild) container.classList.remove('home-enter');
       if (!ready || destroyed) return;
       var isIntercity = state.tab === 'charter' && state.charterType === 'INTERCITY_TRIP';
       var showDest = state.tab === 'city' || isIntercity;
@@ -1063,28 +1065,18 @@
           sessionStorage.removeItem('lyct-booking-confirmed');
           sessionStorage.removeItem('lyct-booking-progress');
         }
-      } catch (_) {}
+      } catch (_) {
+        if (typeof options.onSubmit !== 'function') return showError(t(
+          'Allow tab storage to continue, or contact the concierge.', '请允许标签页存储后继续，或联系客服。'));
+      }
 
       if (typeof options.onSubmit === 'function') {
         options.onSubmit(draft);
         return;
       }
 
-      var qs = new URLSearchParams();
-      qs.set('t', draft.orderType);
-      qs.set('at', draft.useTime);
-      if (draft.airportId) qs.set('airport', draft.airportId);
-      qs.set('o', draft.origin.address);
-      qs.set('oc', draft.origin.city);
-      if (draft.dest) {
-        qs.set('d', draft.dest.address);
-        qs.set('dc', draft.dest.city);
-      }
-      if (draft.direction && draft.direction !== 'ONE_WAY') qs.set('dir', draft.direction);
-      if (draft.returnTime) qs.set('rt', draft.returnTime);
       var mock = global.LyctBookingApi && global.LyctBookingApi.getMockMode();
-      if (mock) qs.set('mock', mock);
-      global.location.href = '/booking.html?' + qs.toString();
+      global.location.assign('/booking.html' + (mock ? '?mock=' + encodeURIComponent(mock) : ''));
     }
 
     function dismissDrawer(e) {

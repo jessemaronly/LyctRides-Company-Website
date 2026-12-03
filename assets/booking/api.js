@@ -299,6 +299,7 @@
           total: body.displayedTotal,
           currency: 'CNY',
         };
+        res.viewToken = ('Preview_' + res.bookingNo).padEnd(64, '_');
         if (reqKey) mockState.byReqId[reqKey] = res;
         return res;
       }

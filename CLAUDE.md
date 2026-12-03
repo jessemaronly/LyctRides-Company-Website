@@ -71,7 +71,7 @@ nginx 对静态资源分两档缓存（2026-07-21 起）：
 
 ### Forms Backend
 
-相对路径同源（生产走 Cloudflare Tunnel）：
+官网经公司 ECS 提供服务，表单调用同源相对路径。公网核验与主机核验状态见 [INFRA.md](INFRA.md)。
 
 - `POST /api/public/leads` — contact form
 - `POST /api/public/careers/apply` — careers form

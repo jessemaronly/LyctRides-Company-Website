@@ -4,7 +4,22 @@
   var PREFIX = 'lyct-guest-trip-v1:';
   var proofInMemory;
   function valid(token) { return typeof token === 'string' && /^[A-Za-z0-9_-]{64}$/.test(token); }
-  function url(token) { return valid(token) ? '/trip.html#' + token : '/trip.html'; }
+  // Demo links are recognised only on the same loopback hosts as the booking simulator.
+  function demoRef(token) {
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || !valid(token)) return null;
+    var match = /^Preview_(WEB\d{12})_+$/.exec(token);
+    return match && match[1];
+  }
+  function url(token) {
+    if (!valid(token)) return '/trip.html';
+    return '/trip.html' + (demoRef(token) ? '?mock=ok' : '') + '#' + token;
+  }
+  function mockTrip(token) {
+    var ref = demoRef(token);
+    if (!ref || new URLSearchParams(location.search).get('mock') !== 'ok') return null;
+    return { bookingNo: ref, state: 'RECEIVED', orderType: 'CITY_TRIP', originCity: '广州',
+      vehicleType: 'COMFORT_SEDAN', estimate: { total: 680, currency: 'CNY' } };
+  }
 
   function proofFor(requestId) {
     if (proofInMemory && proofInMemory.id === requestId) return proofInMemory.proof;
@@ -90,5 +105,5 @@
     };
     wrap.append(btn, status); return wrap;
   }
-  global.LyctTripLinks = { valid: valid, url: url, proofFor: proofFor, recent: recent, remember: remember, forget: forget, shareButton: shareButton, iconControl: iconControl };
+  global.LyctTripLinks = { valid: valid, url: url, mockTrip: mockTrip, proofFor: proofFor, recent: recent, remember: remember, forget: forget, shareButton: shareButton, iconControl: iconControl };
 })(window);

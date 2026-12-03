@@ -1,12 +1,15 @@
 """Run with python3 scripts/test-booking-interactions.py (requires playwright and Chromium)."""
 import functools
+import json
+import os
+import re
 import shutil
 import socket
 import threading
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote_plus, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -56,11 +59,13 @@ class BookingInteractions(unittest.TestCase):
         p.locator('header a[data-nav-key="booking"]').click()
         expect(p.get_by_role("heading", name="Book a ride")).to_be_visible()
         self.assertEqual(urlsplit(p.url).path, "/booking.html")
+        expect(p.locator('#ly-mobile-menu a[href*="booking.html"]')).to_have_attribute("aria-current", "page")
         p.locator('[data-tab="charter"]').click()
         p.locator('[data-addr-input="origin"]').fill("Station pickup")
         p.locator('.bw-submit-btn').click()
-        p.wait_for_url("**/booking.html?t=**")
-        self.assertEqual(parse_qs(urlsplit(p.url).query)["o"], ["Station pickup"])
+        expect(p.locator('[data-bk-modify]').first).to_be_visible()
+        self.assertEqual(urlsplit(p.url).query, "")
+        self.assertEqual(p.evaluate("JSON.parse(sessionStorage.getItem('lyct-booking-draft')).origin.address"), "Station pickup")
         p.locator('header a[data-nav-key="booking"]').click()
         expect(p.get_by_role("heading", name="Book a ride")).to_be_visible()
         expect(p.locator('#bk-submit-form')).to_have_count(0)
@@ -151,7 +156,8 @@ class BookingInteractions(unittest.TestCase):
         p.locator('[data-addr-input=dest]').fill("Test office")
         p.locator('.bw-submit-btn').click()
         p.wait_for_url("**/booking.html?**")
-        self.assertEqual(p.evaluate("new URL(location.href).searchParams.get('oc')"), "香港")
+        self.assertEqual(p.evaluate("JSON.parse(sessionStorage.getItem('lyct-booking-draft')).origin.city"), "香港")
+        self.assertEqual(parse_qs(urlsplit(p.url).query), {"mock": ["ok"]})
         p.locator('[data-seat-group="7"]').click()
         p.locator('.bk-tier-picker [data-vehicle-select="LUXURY_MPV_7"]').click()
         expect(p.locator('.bk-stage-car')).to_have_attribute("src", "/assets/booking/vehicles/alphard.png")
@@ -164,6 +170,88 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(p.url).query), {"mock": ["ok"]})
         p.reload()
         expect(p.locator('.bk-confirmed')).to_contain_text("Luxury MPV")
+
+    def test_private_booking_transport_and_shared_mock_link(self):
+        p = self.page
+        records, navigations, frames = [], [], []
+        google = re.compile(r"^https?://(?:[^/]+\.)?(?:googletagmanager\.com|google-analytics\.com|doubleclick\.net|google\.com|googleadservices\.com)/")
+        # Offline CI exercises the actual page config with a deterministic tag transport.
+        # Set LYCT_TEST_GOOGLE_TAG to a downloaded gtag.js to exercise the vendor build.
+        vendor = os.getenv("LYCT_TEST_GOOGLE_TAG")
+        probe = """const config = Array.from(window.dataLayer || []).find(c => c[0] === 'config');
+          fetch('https://www.google-analytics.com/g/collect', {method:'POST',
+            mode:'no-cors',body:JSON.stringify({url:location.href, options:config && config[2]})});"""
+        def capture(route):
+            req = route.request
+            records.append((req.url, req.post_data or "", req.all_headers()))
+            frames.append(req.frame.url)
+            if urlsplit(req.url).hostname == "www.googletagmanager.com" and "/gtag/js?" in req.url:
+                route.fulfill(content_type="application/javascript", body=Path(vendor).read_bytes() if vendor else probe)
+            else:
+                route.fulfill(status=204, headers={"Access-Control-Allow-Origin":"*"})
+
+        p.route(google, capture)
+        p.on("framenavigated", lambda frame: navigations.append(frame.url) if frame == p.main_frame else None)
+        p.goto(self.base + "/?mock=ok")
+        p.locator('[data-tab=city]').click()
+        p.locator('[data-addr-input=origin]').fill("Private Station 711")
+        p.locator('[data-addr-input=dest]').fill("Private Office 592")
+        p.locator('.bw-submit-btn').click()
+        p.locator('.bk-stage').wait_for()
+        p.locator('[data-bk-modify]').first.click()
+        p.locator('[data-addr-input=origin]').fill('Revised Station 317')
+        p.locator('.bw-submit-btn').click()
+        p.locator('.bk-stage').wait_for()
+        p.reload()
+        expect(p.locator('#booking-app')).to_contain_text('Revised Station 317')
+        draft = p.evaluate("JSON.parse(sessionStorage.getItem('lyct-booking-draft'))")
+        config = p.evaluate("Array.from(dataLayer).find(c=>c[0]==='config')[2]")
+        self.assertEqual(config["page_location"], self.base + "/booking.html")
+        self.assertEqual(config["page_referrer"], "")
+        p.locator('#bk-pname').fill("Private Rider 319")
+        p.locator('#bk-pphone').fill("13823456789")
+        for field in ("consentTerms", "consentPrivacy"):
+            p.locator(f'[data-f={field}]').check()
+        expect(p.locator('#bk-pphone')).to_have_value("138 2345 6789")
+        p.locator('#bk-submit-form [type=submit]').click()
+        expect(p.locator('.bk-confirmed')).to_be_visible(timeout=10000)
+        event = p.evaluate("dataLayer.find(row=>row.event==='lyct_bookingSubmit')")
+        self.assertEqual(set(event) - {"gtm.uniqueEventId"}, {"event","transaction_id"})
+        self.assertTrue(event["transaction_id"].startswith("WEB"))
+        p.evaluate("""() => { navigator.clipboard.writeText = async text => { window.copiedTrip = text; }; }""")
+        p.get_by_role("button",name="Copy trip link").click()
+        shared = p.evaluate("window.copiedTrip")
+        self.assertEqual(len(urlsplit(shared).fragment), 64)
+        self.assertTrue(any("/gtag/js?" in url for url, _, _ in records))
+        self.assertTrue(any("/gtag/js?" not in url for url, _, _ in records))
+        other = self.browser.new_page()
+        self.addCleanup(other.close)
+        other.route(google, capture)
+        other.goto(shared)
+        expect(other.get_by_role("heading", name="Request received")).to_be_visible()
+        expect(other.locator('.trip-ref')).to_have_text(event["transaction_id"])
+        self.assertFalse(any("/trip.html" in url for url in frames))
+        markers = ["Private Station 711", "Revised Station 317", "Private Office 592", "Private Rider 319",
+                   "13823456789", "138 2345 6789", draft["origin"]["city"], draft["useTime"][:16], urlsplit(shared).fragment]
+        observed = json.dumps([records, navigations], ensure_ascii=False)
+        for _ in range(3):
+            observed = unquote_plus(observed)
+        for private in markers:
+            self.assertNotIn(private, observed)
+        print(f"Privacy capture: {len(records)} Google requests inspected; no private markers.")
+
+    def test_legacy_link_is_clean_before_measurement(self):
+        p = self.page
+        seen = []
+        def inspect_tag(route):
+            seen.append((route.request.frame.url, route.request.headers.get('referer')))
+            route.fulfill(content_type="application/javascript", body="")
+        p.route("**/gtag/js?**", inspect_tag)
+        p.goto(self.base + "/booking.html?t=CITY_TRIP&at=2027-01-02T10:00:00%2B08:00&o=Legacy+Station&d=Legacy+Office&mock=ok")
+        expect(p.locator('#booking-app')).to_contain_text('Legacy Station')
+        self.assertEqual(seen, [(self.base + "/booking.html?mock=ok", None)])
+        p.reload()
+        expect(p.locator('#booking-app')).to_contain_text('Legacy Office')
 
     def test_english_railway_station_requires_matching_map_name_and_city(self):
         p = self.page
@@ -303,6 +391,43 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(sent["passenger"]["phone"], "+491512345678")
         self.assertEqual(sent["booker"]["phone"], "+85251234567")
 
+    def test_mainland_phone_and_advisory_flight_validation(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?mock=ok")
+        p.locator('.bk-stage').wait_for()
+        p.locator('#bk-pname').fill('Demo Guest')
+        phone = p.locator('#bk-pphone')
+        phone.fill('1380013800')
+        flight = p.locator('#bk-flight')
+        flight.fill('charter flight')
+        submit = p.locator('#bk-submit-form [type=submit]')
+        submit.click()
+        expect(phone).to_be_focused()
+        expect(p.locator('[data-ferr=passengerPhone]')).to_contain_text('11')
+        phone.fill('013800138000')
+        submit.click()
+        expect(phone).to_be_focused()
+        phone.fill('010-88888888')
+        submit.click()
+        expect(p.locator('[data-f=consentTerms]')).to_be_focused()
+        expect(p.locator('#bk-flight-hint')).to_contain_text('can still submit')
+        for key in ('consentTerms', 'consentPrivacy'):
+            p.locator(f'[data-f={key}]').check()
+        p.evaluate("""() => {
+            LyctBookingApi.submit = async body => {
+                window.testPayload = body;
+                throw new LyctBookingApi.ApiError(400, {code:'CAPACITY_EXCEEDED'});
+            };
+        }""")
+        submit.click()
+        alert = p.locator('.bk-submit-error')
+        expect(alert).to_contain_text('larger vehicle', timeout=8000)
+        expect(alert.locator('a[href="tel:+8615822918415"]')).to_be_visible()
+        body = p.evaluate('window.testPayload')
+        self.assertEqual(body['passenger']['phone'], '+861088888888')
+        self.assertEqual(body['flightNo'], 'CHARTERFLIGHT')
+        self.assertEqual(body['consent']['version'], '2026-12')
+
     def test_round_trip_dates_follow_outbound_until_return_is_selected(self):
         p = self.page
         p.goto(self.base + "/?mock=ok")
@@ -419,7 +544,7 @@ class BookingInteractions(unittest.TestCase):
         heading = p.get_by_role('heading', name='We may already have your request')
         expect(heading).to_be_focused(timeout=8000)
         expect(p.locator('#bk-submit-form')).to_have_count(0)
-        expect(p.get_by_role('link', name='Start a different booking')).to_have_attribute('href', '/booking.html')
+        expect(p.get_by_role('link', name='Start a different booking')).to_have_attribute('href', '/booking.html?new=1')
         p.reload()
         expect(heading).to_be_visible()
         expect(p.locator('#bk-submit-form')).to_have_count(0)

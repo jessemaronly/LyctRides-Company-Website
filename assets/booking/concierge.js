@@ -3,7 +3,9 @@
   'use strict';
 
   // The business link encoded in whatsapp-qr.png resolves to this public number.
-  var whatsapp = 'https://wa.me/8615822918415';
+  var phone = '+86 158 2291 8415';
+  var tel = 'tel:' + phone.replace(/ /g, '');
+  var whatsapp = 'https://wa.me/' + phone.replace(/[^0-9]/g, '');
 
   function t(en, zh) {
     return /^(zh|cn)/i.test(document.documentElement.lang) ? zh : en;
@@ -53,7 +55,7 @@
       '<button type="button" class="bk-icon-button" data-copy-trip title="' + t('Copy trip summary', '复制行程摘要') + '" aria-label="' + t('Copy trip summary', '复制行程摘要') + '">' + icon('copy') + '</button></div>' +
       '<textarea id="bk-concierge-summary" rows="4" readonly></textarea>' +
       '<div class="bk-concierge-channels">' +
-      '<a title="' + t('Call the concierge', '致电客服') + '" aria-label="' + t('Call the concierge', '致电客服') + ' +86 158 2291 8415" href="tel:+8615822918415">' + icon('phone') + '<span>+86 158 2291 8415</span></a>' +
+      '<a title="' + t('Call the concierge', '致电客服') + '" aria-label="' + t('Call the concierge', '致电客服') + ' ' + phone + '" href="' + tel + '">' + icon('phone') + '<span>' + phone + '</span></a>' +
       '<a data-chat-email title="' + t('Email the concierge', '发送咨询邮件') + '" aria-label="' + t('Email the concierge', '发送咨询邮件') + ' bd@lyctai.com">' + icon('email') + '<span>bd@lyctai.com</span></a></div>';
 
     var summary = dialog.querySelector('textarea');
@@ -92,5 +94,5 @@
     summary.style.height = Math.min(summary.scrollHeight + 2, 176) + 'px';
   }
 
-  global.LyctBookingConcierge = { open: open, whatsAppUrl: whatsAppUrl, icon: icon };
+  global.LyctBookingConcierge = { phone: phone, tel: tel, open: open, whatsAppUrl: whatsAppUrl, icon: icon };
 })(window);

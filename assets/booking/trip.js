@@ -71,7 +71,7 @@
       chat.setAttribute('aria-label', t('Reply to the quote on WhatsApp', '在 WhatsApp 回复报价'));
       chat.title = chat.getAttribute('aria-label');
     }
-    bar.append(chat, links.iconControl(link('', 'tel:+8615822918415'), 'phone', t('Call the concierge', '致电客服')),
+    bar.append(chat, links.iconControl(link('', window.LyctBookingConcierge.tel), 'phone', t('Call the concierge', '致电客服')),
       links.iconControl(link('', 'mailto:bd@lyctai.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message)), 'email', t('Email the concierge', '邮件联系客服')));
     group.append(bar);
     return group;
@@ -190,7 +190,8 @@
     refreshingToken = token;
     lastRequestAt = Date.now();
     try {
-      var res = await fetch('/api/public/website-bookings/trip', {method:'POST', credentials:'omit', cache:'no-store',
+      var fixture = links.mockTrip(token);
+      var res = fixture ? new Response(JSON.stringify(fixture)) : await fetch('/api/public/website-bookings/trip', {method:'POST', credentials:'omit', cache:'no-store',
         headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewToken:token})});
       if (current !== sequence) return;
       if (res.status === 404 || res.status === 410) {

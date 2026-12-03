@@ -24,7 +24,6 @@
   ];
   var CONFIRMED_KEY = 'lyct-booking-confirmed';
   var USED_REQUEST_KEY = 'lyct-booking-used-request';
-  var CONSENT_VERSION = '2026-12';
 
   var DIAL_CODES = [
     ['+86', '+86 CN'],
@@ -96,10 +95,18 @@
     if (digits.indexOf('00') === 0) return '+' + digits.slice(2);
     if (digits.charAt(0) === '+') return digits;
     if (!DIAL_CODES.some(function (c) { return c[0] === dial; })) return '';
+    if (dial === '+86') return dial + digits.replace(/^0(?=10|[2-9])/, '');
     return dial + digits.replace(/^0/, '');
   }
 
+  function displayPhone(dial, raw) {
+    var number = toE164(dial, raw);
+    if (!/^\+861[3-9]\d{9}$/.test(number)) return raw;
+    return (dial === '+86' ? '' : '+86 ') + number.slice(3).replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3');
+  }
+
   function isValidE164(val) {
+    if (val.startsWith('+86')) return /^\+86(?:1[3-9]\d{9}|10\d{7,8}|[2-9]\d{8,10})$/.test(val);
     return /^\+[1-9]\d{6,14}$/.test(val);
   }
 
@@ -107,43 +114,20 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
   }
 
-  function phoneError(dial) {
+  function phoneError(dial, number) {
+    if (number.startsWith('+86') || (!number.startsWith('+') && dial === '+86')) return t('Enter an 11-digit mobile number or a landline with area code.', '请输入 11 位手机号，或含区号的固话。');
     return dial === 'international'
       ? t('Start with + and your country code, then enter your number.', '请先输入 + 和国际区号，再输入号码。')
       : t('Enter a valid phone number.', '请输入有效的手机号。');
   }
 
-  function loadDraftFromUrlAndSession() {
+  function loadDraft() {
     var stored = null;
     try { stored = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) {}
-    var qs = new URLSearchParams(global.location.search);
-    var tParam = qs.get('t');
-    var atParam = qs.get('at');
-    var oParam = qs.get('o');
-    if (tParam && atParam && oParam) {
-      function restorePoint(address, city, saved, fallbackCity) {
-        var matches = saved && saved.address === address && (!city || saved.city === city);
-        return { address: address, city: city || (matches && saved.city) || fallbackCity,
-          lat: matches ? saved.lat : null, lng: matches ? saved.lng : null };
-      }
-      var origin = restorePoint(oParam, qs.get('oc'), stored && stored.origin, '广州');
-      var dParam = qs.get('d');
-      var dest = dParam ? restorePoint(dParam, qs.get('dc'), stored && stored.dest, origin.city) : null;
-      return {
-        orderType: tParam,
-        airportId: qs.get('airport') || (stored && stored.orderType === tParam &&
-          stored.origin && stored.origin.address === oParam && (stored.dest ? stored.dest.address : null) === dParam ? stored.airportId : null),
-        useTime: atParam,
-        origin: origin,
-        dest: dest,
-        direction: qs.get('dir') || 'ONE_WAY',
-        returnTime: qs.get('rt') || null,
-      };
-    }
     if (stored && stored.orderType && stored.useTime && stored.origin) {
       return stored;
     }
-    if (!global.LyctBookingApi.getMockMode()) return null;
+    if (!new URLSearchParams(location.search).has('mock') || !global.LyctBookingApi.getMockMode()) return null;
     // Sample route for direct visits in the simulator.
     try {
       var savedSample = JSON.parse(sessionStorage.getItem('lyct-booking-preview-sample') || 'null');
@@ -198,10 +182,7 @@
     var root = document.getElementById('booking-app');
     if (!root) return;
 
-    var query = new URLSearchParams(global.location.search);
-    var directSimulator = query.has('mock') && global.LyctBookingApi.getMockMode();
-    var startNew = !query.has('t') && global.location.hash !== '#confirmed' && !directSimulator;
-    var draft = startNew ? null : loadDraftFromUrlAndSession();
+    var draft = loadDraft();
     if (!draft) {
       if (global.location.hash === '#confirmed') {
         global.location.replace('/trip.html');
@@ -279,21 +260,22 @@
       }
     } catch (_) {}
 
-    // Restore confirmed view on refresh when #confirmed is active
-    if (global.location.hash === '#confirmed') {
-      try {
-        var savedConf = JSON.parse(sessionStorage.getItem(CONFIRMED_KEY) || 'null');
-        if (savedConf && savedConf.bookingNo && (savedConf.requestId ? savedConf.requestId === state.clientRequestId :
-          savedConf.useTime === draft.useTime && savedConf.originAddress === draft.origin.address &&
-          (savedConf.destAddress || '') === (draft.dest ? draft.dest.address : ''))) {
-          state.confirmed = savedConf;
-          state.loading = false;
-        }
-      } catch (_) {}
-      if (!state.confirmed) {
-        global.location.replace('/trip.html');
-        return;
+    // A direct revisit should also recover the receipt for the active request.
+    try {
+      var savedConf = JSON.parse(sessionStorage.getItem(CONFIRMED_KEY) || 'null');
+      if (savedConf && savedConf.bookingNo && (savedConf.requestId ? savedConf.requestId === state.clientRequestId :
+        savedConf.useTime === draft.useTime && savedConf.originAddress === draft.origin.address &&
+        (savedConf.destAddress || '') === (draft.dest ? draft.dest.address : ''))) {
+        state.confirmed = savedConf;
+        state.loading = false;
       }
+    } catch (_) {}
+    if (state.confirmed && global.location.hash !== '#confirmed') {
+      global.history.replaceState(null, '', global.location.pathname + global.location.search + '#confirmed');
+    }
+    if (!state.confirmed && global.location.hash === '#confirmed') {
+      global.location.replace('/trip.html');
+      return;
     }
 
     // Fetch form token immediately on page entry and track readiness (Codex P1-2)
@@ -335,26 +317,6 @@
           setTimeout(function () { resolve(state.formToken); }, waitMs);
         });
       });
-    }
-
-    function syncDraftToUrl(draft) {
-      try {
-        var qs = new URLSearchParams();
-        qs.set('t', draft.orderType);
-        qs.set('at', draft.useTime);
-        if (draft.airportId) qs.set('airport', draft.airportId);
-        qs.set('o', draft.origin.address);
-        qs.set('oc', draft.origin.city);
-        if (draft.dest) {
-          qs.set('d', draft.dest.address);
-          qs.set('dc', draft.dest.city);
-        }
-        if (draft.direction && draft.direction !== 'ONE_WAY') qs.set('dir', draft.direction);
-        if (draft.returnTime) qs.set('rt', draft.returnTime);
-        var mock = global.LyctBookingApi && global.LyctBookingApi.getMockMode();
-        if (mock) qs.set('mock', mock);
-        global.history.replaceState(null, '', global.location.pathname + '?' + qs.toString());
-      } catch (_) {}
     }
 
     function effectiveOrderType() {
@@ -422,12 +384,16 @@
         global.LyctBookingConcierge.icon('whatsapp') + esc(t('Ask for a quote', '人工询价')) + '</a>';
     }
 
-    function conciergeActions() {
+    function callLink() {
+      var channels = global.LyctBookingConcierge;
+      return '<a href="' + channels.tel + '">' + global.LyctBookingConcierge.icon('phone') + esc(channels.phone) + '</a>';
+    }
+    function conciergeActions(showPhone) {
       var chatLabel = esc(t('Message on WhatsApp', 'WhatsApp 咨询'));
       var otherLabel = esc(t('Phone, email or copy trip summary', '电话、邮件或复制行程摘要'));
       return '<div class="bk-concierge-actions"><a data-bk-whatsapp target="_blank" rel="noopener noreferrer" title="' + chatLabel + '" href="' +
         esc(global.LyctBookingConcierge.whatsAppUrl(conciergeContext())) + '">' + global.LyctBookingConcierge.icon('whatsapp') + chatLabel +
-        '</a><button type="button" class="bk-icon-button" data-bk-concierge aria-label="' + otherLabel + '" title="' + otherLabel + '" aria-haspopup="dialog">' + global.LyctBookingConcierge.icon('more') + '</button></div>';
+        '</a>' + (showPhone ? callLink() : '') + '<button type="button" class="bk-icon-button" data-bk-concierge aria-label="' + otherLabel + '" title="' + otherLabel + '" aria-haspopup="dialog">' + global.LyctBookingConcierge.icon('more') + '</button></div>';
     }
 
     root.addEventListener('click', function (event) {
@@ -501,6 +467,8 @@
 
     function renderConfirmed() {
       var c = state.confirmed;
+      var untilPickup = Date.parse(c.useTime) - Date.now();
+      var urgent = untilPickup > 0 && untilPickup <= 4 * 3600000;
       var priceText = c.total != null
         ? global.LyctBookingFees.formatCurrency(c.total, c.currency || 'CNY')
         : t('Awaiting a quote', '待客服报价');
@@ -514,6 +482,9 @@
           '<p class="bk-kicker">' + esc(t('REQUEST RECEIVED', '预约已提交')) + '</p>' +
           '<h1 class="ly-h1" style="color:var(--lyct-navy);margin:0 0 12px;">' + esc(t('Thank you. Your request is with our concierge.', '感谢您的预约，客服将尽快与您确认。')) + '</h1>' +
           '<p class="bk-confirmed__lead">' + esc(t('Our concierge will contact you by phone shortly to confirm your itinerary and payment arrangements. No online payment has been charged.', '客服将尽快通过电话联系您，确认行程与付款方式。本次预约无需在线付款。')) + '</p>' +
+          (urgent ? '<p class="bk-confirmed__lead">' + esc(t('If you haven’t heard from us within 15 minutes, call ', '如 15 分钟内未接到客服电话，请致电 ')) +
+            callLink() + esc(t(' or contact us on ', ' 或通过 ')) + '<a target="_blank" rel="noopener noreferrer" href="' +
+            esc(global.LyctBookingConcierge.whatsAppUrl(conciergeContext())) + '">WhatsApp</a>' + t('.', ' 联系我们。') + '</p>' : '') +
           '<dl class="bk-confirmed__summary">' +
             '<div><dt>' + esc(t('Booking Ref', '预约编号')) + '</dt><dd class="bk-mono">' + esc(c.bookingNo) + '</dd></div>' +
             '<div><dt>' + esc(t('Service Type', '用车类型')) + '</dt><dd>' + esc(t(typeLbl[0], typeLbl[1])) + '</dd></div>' +
@@ -558,7 +529,7 @@
           '<div class="bk-glass-panel" role="alert">' +
             '<p style="color:var(--lyct-error);font-weight:500;margin:0 0 12px;">' + esc(state.quoteError.msg) + '</p>' +
             '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">' +
-              conciergeActions() +
+              conciergeActions(true) +
               '<button type="button" class="ly-btn ly-btn--secondary ly-btn--sm" data-bk-retry>' + esc(t('Retry', '重试')) + '</button>' +
             '</div>' +
           '</div>'
@@ -717,7 +688,7 @@
           '<p class="bk-confirmed__lead">' + esc(t('Check My trips for your reference. If you can’t find it, our concierge can help.', '请到「我的行程」查看预约编号。若未找到，客服可以帮您核实。')) + '</p>' +
           '<div class="bk-confirmed__actions"><a class="ly-btn ly-btn--primary" href="/trip.html">' + esc(t('View my trips', '查看我的行程')) + '</a>' +
           '<a class="ly-btn ly-btn--secondary" href="' + esc(help) + '" target="_blank" rel="noopener noreferrer">' + global.LyctBookingConcierge.icon('whatsapp') + esc(t('Find my booking', '联系客服找回')) + '</a></div>' +
-          '<a class="ly-link-more" href="/booking.html">' + esc(t('Start a different booking', '预订其他行程')) + '</a></section>';
+          '<a class="ly-link-more" href="/booking.html?new=1">' + esc(t('Start a different booking', '预订其他行程')) + '</a></section>';
         return;
       }
 
@@ -821,7 +792,7 @@
                       '<label class="ly-field__label" for="bk-bphone">' + esc(t('Booker Phone', '预订人手机号')) + '<span class="ly-field__req">*</span></label>' +
                       '<div class="bk-phone-row">' +
                         '<select class="ly-field__select bk-dial" data-f="bookerDial" aria-label="' + esc(t('Country code', '国际区号')) + '">' + dialOptions(state.form.bookerDial) + '</select>' +
-                        '<input id="bk-bphone" autocomplete="section-booker tel" class="ly-field__input" type="tel" value="' + esc(state.form.bookerPhone) + '" data-f="bookerPhone" placeholder="' + esc(t('Number or +country code…', '本地号码或 +区号…')) + '" aria-required="true" />' +
+                        '<input id="bk-bphone" autocomplete="section-booker tel" class="ly-field__input" type="tel" value="' + esc(displayPhone(state.form.bookerDial, state.form.bookerPhone)) + '" data-f="bookerPhone" placeholder="' + esc(t('Number or +country code…', '本地号码或 +区号…')) + '" aria-required="true" />' +
                       '</div>' +
                       '<span class="ly-field__error" data-ferr="bookerPhone" aria-live="polite"></span>' +
                     '</div>' +
@@ -843,7 +814,7 @@
                   '<label class="ly-field__label" for="bk-pphone">' + esc(t('Phone Number', '手机号')) + '<span class="ly-field__req">*</span></label>' +
                   '<div class="bk-phone-row">' +
                     '<select class="ly-field__select bk-dial" data-f="passengerDial" aria-label="' + esc(t('Country code', '国际区号')) + '">' + dialOptions(state.form.passengerDial) + '</select>' +
-                    '<input id="bk-pphone" autocomplete="section-passenger tel" class="ly-field__input" type="tel" value="' + esc(state.form.passengerPhone) + '" data-f="passengerPhone" placeholder="' + esc(t('Number or +country code…', '本地号码或 +区号…')) + '" aria-required="true" />' +
+                    '<input id="bk-pphone" autocomplete="section-passenger tel" class="ly-field__input" type="tel" value="' + esc(displayPhone(state.form.passengerDial, state.form.passengerPhone)) + '" data-f="passengerPhone" placeholder="' + esc(t('Number or +country code…', '本地号码或 +区号…')) + '" aria-required="true" />' +
                   '</div>' +
                   '<span class="ly-field__error" data-ferr="passengerPhone" aria-live="polite"></span>' +
                 '</div>' +
@@ -871,8 +842,9 @@
                 (isAirport() ? (
                   '<div class="ly-field" style="margin-bottom:12px;">' +
                     '<label class="ly-field__label" for="bk-flight">' + esc(t('Flight Number', '航班号')) + (isPickup() ? '<span class="ly-field__req">*</span>' : esc(t(' (optional)', '（选填）'))) + '</label>' +
-                    '<input id="bk-flight" class="ly-field__input" type="text" value="' + esc(state.form.flightNo) + '" data-f="flightNo" autocapitalize="characters" spellcheck="false" placeholder="CX123 / CZ3101"' + (isPickup() ? ' aria-required="true"' : '') + ' />' +
-                    '<span class="ly-field__error" data-ferr="flightNo" aria-live="polite"></span>' +
+                    '<input id="bk-flight" class="ly-field__input" type="text" value="' + esc(state.form.flightNo) + '" data-f="flightNo" aria-describedby="bk-flight-hint bk-flight-error" autocapitalize="characters" spellcheck="false" placeholder="CX123 / CZ3101"' + (isPickup() ? ' aria-required="true"' : '') + ' />' +
+                    '<span class="bk-flight-hint" id="bk-flight-hint" aria-live="polite">' + esc(flightHint(state.form.flightNo)) + '</span>' +
+                    '<span class="ly-field__error" id="bk-flight-error" data-ferr="flightNo" aria-live="polite"></span>' +
                   '</div>'
                 ) : '') +
 
@@ -893,7 +865,7 @@
                   '<span class="ly-field__error" data-ferr="consent" aria-live="polite"></span>' +
                 '</div>' +
 
-                (state.submitError ? '<div class="bk-submit-error" role="alert">' + state.submitError + conciergeActions() + '</div>' : '') +
+                (state.submitError ? '<div class="bk-submit-error" role="alert">' + state.submitError + conciergeActions(true) + '</div>' : '') +
 
                 '<button type="submit" class="ly-btn ly-btn--primary ly-btn--lg bk-cta-sweep" style="width:100%;margin-top:12px;"' +
                   (state.submitting || state.loading || Boolean(state.quoteError) || !v ? ' disabled' : '') +
@@ -938,7 +910,6 @@
             state.modifyOpen = false;
             state.clientRequestId = requestIdFor(newDraft, true);
             saveProgress();
-            syncDraftToUrl(newDraft);
             loadQuote();
           }
         });
@@ -1054,10 +1025,23 @@
       root.querySelectorAll('[data-f]').forEach(function (el) {
         var key = el.getAttribute('data-f');
         var evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
+        if (key === 'bookerPhone' || key === 'passengerPhone' || key === 'flightNo') {
+          el.addEventListener('blur', function () {
+            if (key === 'flightNo') {
+              el.value = el.value.replace(/\s+/g, '').toUpperCase();
+            } else {
+              var dial = state.form[key === 'bookerPhone' ? 'bookerDial' : 'passengerDial'];
+              el.value = displayPhone(dial, el.value);
+            }
+            state.form[key] = el.value;
+            saveProgress();
+          });
+        }
         el.addEventListener(evt, function () {
           if (el.type === 'checkbox') state.form[key] = el.checked;
           else if (el.type === 'number') state.form[key] = el.value;
           else state.form[key] = el.value;
+          if (key === 'flightNo') root.querySelector('#bk-flight-hint').textContent = flightHint(el.value);
           if (RESUMABLE_FIELDS.includes(key)) saveProgress();
           if (key === 'passengerCount' || key === 'luggageCount') {
             root.querySelector('[data-capacity-hint]').innerHTML = capacityHint(selectedVehicle());
@@ -1118,6 +1102,11 @@
       if (el) el.textContent = msg;
     }
 
+    function flightHint(value) {
+      value = value.replace(/\s+/g, '').toUpperCase();
+      return value && !/^(?:[A-Z][A-Z0-9]|[0-9][A-Z])\d{1,4}[A-Z]?$/.test(value)
+        ? t('Check the flight number. You can still submit a charter or other special flight.', '请核对航班号。包机等特殊航班可继续提交。') : '';
+    }
     function validateForm() {
       root.querySelectorAll('[data-ferr]').forEach(function (el) { el.textContent = ''; });
       var ok = true;
@@ -1127,7 +1116,7 @@
         var bn = f.bookerName.trim();
         if (bn.length < 2 || bn.length > 50) { setFerr('bookerName', t('Enter 2–50 characters.', '请输入 2–50 字姓名。')); ok = false; }
         var bp = toE164(f.bookerDial, f.bookerPhone);
-        if (!isValidE164(bp)) { setFerr('bookerPhone', phoneError(f.bookerDial)); ok = false; }
+        if (!isValidE164(bp)) { setFerr('bookerPhone', phoneError(f.bookerDial, bp)); ok = false; }
         if (f.bookerEmail.trim() && !isValidEmail(f.bookerEmail.trim())) { setFerr('bookerEmail', t('Invalid email format.', '邮箱格式不正确。')); ok = false; }
       }
 
@@ -1142,8 +1131,11 @@
       var pn = f.passengerName.trim();
       if (pn.length < 2 || pn.length > 50) { setFerr('passengerName', t('Enter 2–50 characters.', '请输入 2–50 字姓名。')); ok = false; }
       var pp = toE164(f.passengerDial, f.passengerPhone);
-      if (!isValidE164(pp)) { setFerr('passengerPhone', phoneError(f.passengerDial)); ok = false; }
+      if (!isValidE164(pp)) { setFerr('passengerPhone', phoneError(f.passengerDial, pp)); ok = false; }
       if (f.passengerEmail.trim() && !isValidEmail(f.passengerEmail.trim())) { setFerr('passengerEmail', t('Invalid email format.', '邮箱格式不正确。')); ok = false; }
+      if (isAirport()) {
+        f.flightNo = f.flightNo.replace(/\s+/g, '').toUpperCase();
+      }
       if (isPickup() && !f.flightNo.trim()) { setFerr('flightNo', t('Flight number is required for airport pickup.', '接机必须填写航班号。')); ok = false; }
       if (!f.consentTerms || !f.consentPrivacy) { setFerr('consent', t('Please agree to both Terms of Service and Privacy Policy.', '请先勾选同意《用户协议》与《隐私政策》。')); ok = false; }
 
@@ -1185,7 +1177,7 @@
         consent: {
           terms: Boolean(f.consentTerms),
           privacy: Boolean(f.consentPrivacy),
-          version: CONSENT_VERSION,
+          version: document.querySelector('meta[name="booking-consent-version"]').content,
         },
       };
     }
@@ -1194,7 +1186,9 @@
       if (state.submitting || state.loading || state.quoteError || state.requestAlreadyUsed) return;
       if (!validateForm()) {
         var error = root.querySelector('[data-ferr]:not(:empty)');
-        var field = error && root.querySelector('[data-f="' + (error.dataset.ferr === 'consent' ? 'consentTerms' : error.dataset.ferr) + '"]');
+        var field = error && (error.dataset.ferr === 'consent'
+          ? root.querySelector('.bk-consent input:not(:checked)')
+          : root.querySelector('[data-f="' + error.dataset.ferr + '"]'));
         if (field) field.focus();
         return;
       }
@@ -1283,10 +1277,16 @@
             state.submitError = esc(t('Pickup time must be at least ' + hrs + ' hours from now.', '用车时间至少需提前 ' + hrs + ' 小时。'));
           } else if (err && err.status === 400 && err.code === 'TOO_MANY_PENDING') {
             state.submitError = esc(t('This phone number already has pending requests. Our concierge will contact you shortly.', '该手机号已有待确认的预约，客服会尽快联系您。'));
-          } else if (err && err.status === 429) {
-            state.submitError = esc(t('Too many requests. Please wait a moment and try again.', '提交太频繁，请稍后再试。'));
+          } else if (err && err.status === 400 && err.code === 'CAPACITY_EXCEEDED') {
+            state.submitError = esc(t('Choose a larger vehicle for your passengers and luggage.', '当前车型容纳不下乘客或行李，请改选更大的车型。'));
+          } else if (err && err.status === 400) {
+            var detail = err.payload && err.payload.message;
+            if (Array.isArray(detail)) detail = detail.join('、');
+            state.submitError = esc(t('Check your booking details and submit again.', '提交的信息有误。' + (typeof detail === 'string' ? detail : '请检查后再试。')));
+          } else if (err && err.status === 0) {
+            state.submitError = esc(t('Network unavailable. Your details are saved. Please try again.', '网络异常，已保留填写内容，请重试。'));
           } else {
-            state.submitError = esc(t('Submission failed due to a network error. Your form details are preserved—please try again.', '网络异常，提交失败。已保留您的填写内容，请重试。'));
+            state.submitError = esc(t('We can’t submit your request right now. Please contact our concierge.', '暂时无法提交，请联系客服。'));
           }
           render();
         });

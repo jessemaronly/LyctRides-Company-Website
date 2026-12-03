@@ -8,6 +8,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
+// Canonical version used in rendered policy text and the submitted consent record.
+const LEGAL_VERSION = '2026-12';
 const NAV_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'nav.html'), 'utf8').trim();
 const FOOTER_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'footer.html'), 'utf8').trim();
 
@@ -82,9 +84,15 @@ for (const [relPath, pageKey, overHero] of PAGES) {
 
   // 4. Ensure brand-nav.js is loaded once before </body>
   if (!html.includes('/assets/brand-nav.js')) {
-    html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261203nav2"></script>\n</body>`);
+    html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261203nav3"></script>\n</body>`);
   }
 
+  if (relPath === 'terms.html' || relPath === 'privacy.html') {
+    html = html.replace(/<time data-legal-version>[^<]*<\/time>/, `<time data-legal-version>${LEGAL_VERSION}</time>`);
+  }
+  if (relPath === 'booking.html') {
+    html = html.replace(/<meta name="booking-consent-version" content="[^"]*"/, `<meta name="booking-consent-version" content="${LEGAL_VERSION}"`);
+  }
   if (html !== orig) {
     fs.writeFileSync(filePath, html, 'utf8');
     changed++;
