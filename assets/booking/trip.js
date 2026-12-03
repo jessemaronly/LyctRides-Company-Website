@@ -74,7 +74,7 @@
     chat.innerHTML = window.LyctBookingConcierge.chatIcon(channel);
     if (replyToQuote) chat.append(node('span', t('Reply to quote', '回复报价')));
     bar.append(chat, links.iconControl(link('', window.LyctBookingConcierge.tel), 'phone', t('Call the concierge', '致电客服')),
-      links.iconControl(link('', 'mailto:bd@lyctai.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message)), 'email', t('Email the concierge', '邮件联系客服')));
+      links.iconControl(link('', 'mailto:' + window.LyctBookingConcierge.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message)), 'email', t('Email the concierge', '邮件联系客服')));
     group.append(bar);
     return group;
   }

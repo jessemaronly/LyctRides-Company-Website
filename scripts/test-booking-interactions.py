@@ -7,6 +7,7 @@ import shutil
 import socket
 import threading
 import unittest
+from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote_plus, urlsplit
@@ -15,6 +16,11 @@ from playwright.sync_api import expect, sync_playwright
 
 
 WECHAT_SUPPORT = "https://work.weixin.qq.com/kfid/kfcbf7e794194544e2e"
+
+GOOGLE_REQUEST = re.compile(
+    r"^https?://(?:[^/]+\.)?(?:googletagmanager\.com|google-analytics\.com|"
+    r"doubleclick\.net|google\.com|googleadservices\.com)/"
+)
 
 
 class BookingInteractions(unittest.TestCase):
@@ -36,8 +42,227 @@ class BookingInteractions(unittest.TestCase):
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
-        self.page = self.browser.new_page()
-        self.addCleanup(self.page.close)
+        context = self.browser.new_context()
+        self.addCleanup(context.close)
+        self.page = context.new_page()
+
+    def watch_google(self):
+        requests = []
+        def intercept(route):
+            requests.append(route.request.url)
+            route.fulfill(content_type="application/javascript", body="")
+        self.page.context.route(GOOGLE_REQUEST, intercept)
+        return requests
+
+    def submit_city_ride(self):
+        p = self.page
+        p.locator('[data-tab=city]').click()
+        p.locator('[data-addr-input=origin]').fill("Demo station")
+        p.locator('[data-addr-input=dest]').fill("Demo hotel")
+        p.locator('.bw-submit-btn').click()
+        p.locator('.bk-stage').wait_for()
+        p.locator('#bk-pname').fill("Demo Passenger")
+        p.locator('#bk-pphone').fill("13800138000")
+        for field in ("consentTerms", "consentPrivacy"):
+            p.locator(f'[data-f={field}]').check()
+        p.locator('#bk-submit-form [type=submit]').click()
+        expect(p.locator('.bk-confirmed')).to_be_visible(timeout=10000)
+
+    def test_default_booking_skips_ad_measurement_without_visiting_policy(self):
+        requests = self.watch_google()
+        p = self.page
+        p.goto(self.base + '/?mock=ok')
+        self.submit_city_ride()
+        self.assertIsNone(p.evaluate("localStorage.getItem('lyct-ad-consent')"))
+        self.assertTrue(p.evaluate("!window.gtag && !window.dataLayer"))
+        self.assertEqual(requests, [])
+
+    def test_ad_decline_blocks_requests_across_pages_and_booking(self):
+        p = self.page
+        requests = self.watch_google()
+        for path in ('/', '/services/airport.html', '/booking.html', '/trip.html'):
+            p.goto(self.base + path)
+            expect(p.locator('[data-ad-banner], [data-ad-settings], [data-ad-choice]')).to_have_count(0)
+            self.assertEqual(requests, [])
+        p.goto(self.base + '/booking.html')
+        p.locator('footer a[href="/privacy.html"]').click()
+        expect(p.locator('#advertising')).to_be_visible()
+        choices = p.locator('main [data-ad-choice]')
+        expect(choices).to_have_count(2)
+        expect(p.locator('[data-ad-off]')).to_be_visible()
+        choices.first.focus()
+        p.keyboard.press('Tab')
+        expect(choices.last).to_be_focused()
+        p.locator('[data-ad-choice=denied]').press('Enter')
+        expect(p.locator('[data-ad-choice=denied]')).to_have_attribute('aria-pressed', 'true')
+        record = p.evaluate("JSON.parse(localStorage.getItem('lyct-ad-consent'))")
+        self.assertEqual(record['choice'], 'denied')
+        self.assertEqual(record['v'], p.locator('script[src*="ad-consent.js"]').get_attribute('data-version'))
+        self.assertIsNotNone(datetime.fromisoformat(record['at']).tzinfo)
+        p.reload()
+        expect(p.locator('[data-ad-choice=denied]')).to_have_attribute('aria-pressed', 'true')
+        p.goto(self.base + '/?mock=ok')
+        self.submit_city_ride()
+        self.assertFalse(p.evaluate("Boolean(window.gtag || window.dataLayer?.find(x => x.event === 'lyct_bookingSubmit'))"))
+        self.assertEqual(requests, [])
+
+    def test_ad_withdrawal_and_outdated_version(self):
+        p = self.page
+        requests = self.watch_google()
+        p.goto(self.base + '/privacy.html#advertising')
+        with p.expect_request(GOOGLE_REQUEST):
+            p.locator('[data-ad-choice=granted]').click()
+        expect(p.locator('[data-ad-choice=granted]')).to_have_attribute('aria-pressed', 'true')
+        expect(p.locator('[data-ad-on]')).to_be_visible()
+        p.locator('[data-ad-choice=denied]').click()
+        expect(p.locator('[data-ad-choice=denied]')).to_have_attribute('aria-pressed', 'true')
+        expect(p.locator('[data-ad-off]')).to_be_visible()
+        count = len(requests)
+        p.goto(self.base + '/booking.html')
+        expect(p.locator('[data-ad-choice]')).to_have_count(0)
+        self.assertEqual(len(requests), count)
+        p.evaluate("""() => {
+          let record=JSON.parse(localStorage.getItem('lyct-ad-consent'));
+          record.v='old'; record.choice='granted';
+          localStorage.setItem('lyct-ad-consent', JSON.stringify(record));
+        }""")
+        p.reload()
+        expect(p.locator('[data-ad-choice], [data-ad-banner]')).to_have_count(0)
+        p.goto(self.base + '/privacy.html#advertising')
+        expect(p.locator('[data-ad-choice=granted]')).to_have_attribute('aria-pressed', 'false')
+        self.assertEqual(len(requests), count)
+        p.locator('[data-ad-choice=denied]').click()
+        p.evaluate("""() => {
+          localStorage.removeItem('lyct-ad-consent');
+          window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
+        }""")
+        self.assertFalse(p.evaluate('LyctAdConsent.granted()'))
+        self.assertEqual(len(requests), count)
+
+    def test_withdraw_previous_grant_when_saved_choice_is_read_only(self):
+        p = self.page
+        requests = self.watch_google()
+        p.goto(self.base + '/privacy.html')
+        with p.expect_request(GOOGLE_REQUEST):
+            p.locator('[data-ad-choice=granted]').click()
+        count = len(requests)
+        # The browser can still read its saved grant after storage becomes read-only.
+        block_writes = """() => {
+          for (const method of ['setItem', 'removeItem']) {
+            const original = Storage.prototype[method];
+            Storage.prototype[method] = function (...args) {
+              if (this === localStorage) throw new DOMException('Read-only storage', 'QuotaExceededError');
+              return original.apply(this, args);
+            };
+          }
+        }"""
+        p.evaluate(block_writes)
+        p.add_init_script('(' + block_writes + ')()')
+        p.locator('[data-ad-choice=denied]').click()
+        self.assertFalse(p.evaluate("LyctAdConsent.granted()"))
+        self.assertEqual(p.evaluate("JSON.parse(localStorage.getItem('lyct-ad-consent')).choice"), "granted")
+        p.goto(self.base + "/booking.html")
+        expect(p.locator('[data-ad-choice], [data-ad-banner]')).to_have_count(0)
+        self.assertFalse(p.evaluate("LyctAdConsent.granted()"))
+        self.assertEqual(len(requests), count)
+
+    def test_withdrawal_in_another_tab_preserves_booking_input_and_focus(self):
+        p = self.page
+        requests = self.watch_google()
+        p.goto(self.base + '/privacy.html#advertising')
+        with p.expect_request(GOOGLE_REQUEST):
+            p.locator('[data-ad-choice=granted]').click()
+        p.goto(self.base + '/booking.html?mock=ok')
+        vendor_frame_present = """Array.from(document.querySelectorAll('iframe')).some(frame =>
+          frame.contentDocument?.querySelector('script[src*="googletagmanager.com"]'))"""
+        p.wait_for_function(vendor_frame_present)
+        p.locator('.bk-stage').wait_for()
+        p.locator('[data-f=consentTerms]').check()
+        name = p.locator('#bk-pname')
+        name.fill("Unsaved Passenger")
+        name.evaluate("e => e.setSelectionRange(1, 5)")
+        p.evaluate("window.originalBookingDocument = true")
+        settings = p.context.new_page()
+        settings.goto(self.base + "/privacy.html")
+        settings.locator('[data-ad-choice=denied]').click()
+        p.wait_for_function("!LyctAdConsent.granted()")
+        p.wait_for_function("!(" + vendor_frame_present + ")")
+        self.assertTrue(p.evaluate("window.originalBookingDocument"))
+        expect(name).to_have_value("Unsaved Passenger")
+        expect(name).to_be_focused()
+        self.assertEqual(name.evaluate("e => [e.selectionStart,e.selectionEnd]"), [1, 5])
+        expect(p.locator('[data-f=consentTerms]')).to_be_checked()
+        count = len(requests)
+        p.goto(self.base + "/services.html")
+        expect(p.locator('[data-ad-banner]')).to_be_hidden()
+        self.assertEqual(len(requests), count)
+
+    def test_ad_settings_are_inline_in_both_policy_languages(self):
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        for width, height in ((1440, 900), (390, 844)):
+            for lang in ("en", "zh-CN"):
+                with self.subTest(width=width, height=height, lang=lang):
+                    p.set_viewport_size({"width": width, "height": height})
+                    p.goto(self.base + "/privacy.html#advertising")
+                    if p.locator("html").get_attribute("lang") != lang:
+                        p.locator("[data-ly-lang-toggle]").click()
+                    p.evaluate("document.fonts.ready")
+                    expect(p.locator('[data-ad-banner], footer [data-ad-choice]')).to_have_count(0)
+                    buttons = p.locator('.legal-body [data-ad-choice]')
+                    expect(buttons).to_have_count(2)
+                    self.assertFalse(buttons.first.evaluate("""el => {
+                      for (; el; el=el.parentElement) {
+                        if (['fixed','sticky'].includes(getComputedStyle(el).position)) return true;
+                      }
+                      return false;
+                    }"""))
+                    first, second = (buttons.nth(i).bounding_box() for i in (0, 1))
+                    self.assertEqual((first['y'], first['width'], first['height']),
+                                     (second['y'], second['width'], second['height']))
+                    self.assertGreaterEqual(first['height'], 44)
+
+    def test_booking_without_browser_storage(self):
+        p = self.page
+        requests = self.watch_google()
+        errors = []
+        p.on("pageerror", lambda error: errors.append(str(error)))
+        p.add_init_script("""for (const name of ['localStorage','sessionStorage']) {
+          Object.defineProperty(window, name, {get() { throw new DOMException('Storage is disabled','SecurityError'); }});
+        }""")
+        p.goto(self.base + '/privacy.html#advertising')
+        p.locator('[data-ad-choice=granted]').click()
+        self.assertFalse(p.evaluate('LyctAdConsent.granted()'))
+        p.goto(self.base + '/?mock=ok')
+        self.submit_city_ride()
+        expect(p.locator('.bk-confirmed')).to_contain_text('Demo station')
+        self.assertIsNone(p.evaluate("history.state"))
+        self.assertEqual(requests, [])
+        self.assertEqual(errors, [])
+
+    def test_booking_mail_and_liability_link(self):
+        p = self.page
+        p.goto(self.base + '/booking.html?mock=pending')
+        p.locator('[data-vehicle-select="LUXURY_SEDAN_5"]').click()
+        p.locator('[data-bk-concierge]').first.click()
+        expect(p.locator('dialog[open] [data-chat-email]')).to_have_attribute('href', re.compile(r'^mailto:booking@lyctai\.com\?'))
+        p.keyboard.press("Escape")
+        with p.expect_popup() as opened:
+            p.locator('#bk-liability-notice a').click()
+        terms = opened.value
+        expect(terms.locator('#liability')).to_be_in_viewport()
+        terms.close()
+        p.locator('#bk-pname').fill("Sample Passenger")
+        p.locator('#bk-pphone').fill("13800138000")
+        p.locator('#bk-flight').fill("CZ3101")
+        for field in ("consentTerms", "consentPrivacy"):
+            p.locator(f'[data-f={field}]').check()
+        p.locator('#bk-submit-form [type=submit]').click()
+        p.locator('.bk-confirmed [data-bk-concierge]').click()
+        expect(p.locator('dialog[open] [data-chat-email]')).to_have_attribute('href', re.compile(r'^mailto:booking@lyctai\.com\?'))
+        p.keyboard.press("Escape")
+        p.get_by_role('link', name='View my trip').click()
+        expect(p.get_by_role('link', name='Email the concierge')).to_have_attribute('href', re.compile(r'^mailto:booking@lyctai\.com\?'))
 
     def test_address_reply_after_focus_changed(self):
         p = self.page
@@ -158,13 +383,37 @@ class BookingInteractions(unittest.TestCase):
                             self.assertAlmostEqual(bounds[dimension], baseline[dimension], delta=1)
                     baseline = bounds
 
+    def test_city_directory_scrolls_to_the_last_city_and_resets_after_search(self):
+        p = self.page
+        p.goto(self.base + "/?mock=ok")
+        p.locator('[data-tab=city]').click()
+        for role in ("origin", "dest"):
+            picker = p.locator(f'[data-picker={role}]')
+            picker.locator('button').click()
+            cities = picker.get_by_role("listbox")
+            search = picker.get_by_role("combobox")
+            last = cities.get_by_role("option").last
+            name = last.inner_text()
+            self.assertGreater(cities.evaluate("e => e.scrollHeight"), cities.evaluate("e => e.clientHeight"))
+            cities.hover()
+            p.mouse.wheel(0, cities.evaluate("e => e.scrollHeight"))
+            expect(last).to_be_in_viewport()
+            search.fill("zhou")
+            self.assertGreater(cities.get_by_role("option").count(), 6)
+            self.assertEqual(cities.evaluate("e => e.scrollTop"), 0)
+            search.fill("")
+            search.press("ArrowUp")
+            expect(last).to_have_attribute("aria-selected", "true")
+            search.press("Enter")
+            expect(picker.locator('button')).to_contain_text(name)
+
     def test_english_city_search_to_vehicle_submission(self):
         p = self.page
         p.goto(self.base + "/?mock=ok")
         p.locator('[data-tab=city]').click()
         p.locator('[data-picker=origin] button').click()
         picker = p.locator('[data-picker=origin]')
-        self.assertLessEqual(picker.get_by_role("option").count(), 6)
+        self.assertGreater(picker.get_by_role("option").count(), 6)
         search = picker.get_by_role("combobox")
         search.fill("xianggang")
         expect(picker.get_by_role("option")).to_have_text("Hong Kong")
@@ -201,10 +450,36 @@ class BookingInteractions(unittest.TestCase):
         expect(receipt.locator('.bk-concierge-actions [data-bk-chat]')).to_have_attribute('href', WECHAT_SUPPORT)
         expect(receipt.locator('a[href*="wa.me"]')).to_have_count(0)
 
+    def test_receipt_contact_notice_at_four_hour_boundary(self):
+        p = self.page
+        now = datetime(2027, 1, 2, tzinfo=timezone.utc)
+        p.clock.set_fixed_time(now)
+        p.goto(self.base + "/booking.html?mock=ok")
+        for minutes in (240, 241):
+            with self.subTest(minutes=minutes):
+                pickup = (now + timedelta(minutes=minutes)).isoformat()
+                p.evaluate("""useTime => {
+                  const draft = {orderType:'CITY_TRIP', useTime,
+                    origin:{address:'Station',city:'广州'}, dest:{address:'Hotel',city:'广州'}};
+                  sessionStorage.setItem('lyct-booking-draft', JSON.stringify(draft));
+                  sessionStorage.setItem('lyct-booking-confirmed', JSON.stringify({
+                    bookingNo:'WEB-BOUNDARY', orderType:draft.orderType, useTime,
+                    originAddress:'Station', destAddress:'Hotel'
+                  }));
+                }""", pickup)
+                p.reload()
+                receipt = p.locator('.bk-confirmed')
+                expect(receipt).to_contain_text("Our concierge will contact you by phone")
+                urgent = receipt.locator('.bk-confirmed__lead').filter(has_text="within 15 minutes")
+                if minutes == 240:
+                    expect(urgent.get_by_role("link", name="+86 158 2291 8415")).to_have_attribute("href", "tel:+8615822918415")
+                    expect(urgent.get_by_role("link", name="WhatsApp")).to_be_visible()
+                else:
+                    expect(urgent).to_have_count(0)
+
     def test_private_booking_transport_and_shared_mock_link(self):
         p = self.page
         records, navigations, frames = [], [], []
-        google = re.compile(r"^https?://(?:[^/]+\.)?(?:googletagmanager\.com|google-analytics\.com|doubleclick\.net|google\.com|googleadservices\.com)/")
         # Offline CI exercises the actual page config with a deterministic tag transport.
         # Set LYCT_TEST_GOOGLE_TAG to a downloaded gtag.js to exercise the vendor build.
         vendor = os.getenv("LYCT_TEST_GOOGLE_TAG")
@@ -214,14 +489,17 @@ class BookingInteractions(unittest.TestCase):
         def capture(route):
             req = route.request
             records.append((req.url, req.post_data or "", req.all_headers()))
-            frames.append(req.frame.url)
+            frames.append(req.frame.page.url)
             if urlsplit(req.url).hostname == "www.googletagmanager.com" and "/gtag/js?" in req.url:
                 route.fulfill(content_type="application/javascript", body=Path(vendor).read_bytes() if vendor else probe)
             else:
                 route.fulfill(status=204, headers={"Access-Control-Allow-Origin":"*"})
 
-        p.route(google, capture)
+        p.route(GOOGLE_REQUEST, capture)
         p.on("framenavigated", lambda frame: navigations.append(frame.url) if frame == p.main_frame else None)
+        p.goto(self.base + "/privacy.html#advertising")
+        self.assertEqual(records, [])
+        p.locator('[data-ad-choice=granted]').click()
         p.goto(self.base + "/?mock=ok")
         p.locator('[data-tab=city]').click()
         p.locator('[data-addr-input=origin]').fill("Private Station 711")
@@ -238,6 +516,7 @@ class BookingInteractions(unittest.TestCase):
         config = p.evaluate("Array.from(dataLayer).find(c=>c[0]==='config')[2]")
         self.assertEqual(config["page_location"], self.base + "/booking.html")
         self.assertEqual(config["page_referrer"], "")
+        p.locator('.bk-stage').wait_for()
         p.locator('#bk-pname').fill("Private Rider 319")
         p.locator('#bk-pphone').fill("13823456789")
         for field in ("consentTerms", "consentPrivacy"):
@@ -254,9 +533,13 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(len(urlsplit(shared).fragment), 64)
         self.assertTrue(any("/gtag/js?" in url for url, _, _ in records))
         self.assertTrue(any("/gtag/js?" not in url for url, _, _ in records))
-        other = self.browser.new_page()
+        # Share to a separate browser profile that already permits advertising.
+        consent = p.evaluate("localStorage.getItem('lyct-ad-consent')")
+        other = self.browser.new_page(storage_state={"cookies": [], "origins": [
+            {"origin": self.base, "localStorage": [{"name": "lyct-ad-consent", "value": consent}]}
+        ]})
         self.addCleanup(other.close)
-        other.route(google, capture)
+        other.route(GOOGLE_REQUEST, capture)
         other.goto(shared)
         expect(other.get_by_role("heading", name="Request received")).to_be_visible()
         expect(other.locator('.trip-ref')).to_have_text(event["transaction_id"])
@@ -274,9 +557,13 @@ class BookingInteractions(unittest.TestCase):
         p = self.page
         seen = []
         def inspect_tag(route):
-            seen.append((route.request.frame.url, route.request.headers.get('referer')))
+            seen.append((route.request.frame.page.url, route.request.headers.get('referer')))
             route.fulfill(content_type="application/javascript", body="")
         p.route("**/gtag/js?**", inspect_tag)
+        p.goto(self.base + "/privacy.html#advertising")
+        with p.expect_request("**/gtag/js?**"):
+            p.locator('[data-ad-choice=granted]').click()
+        seen.clear()
         p.goto(self.base + "/booking.html?t=CITY_TRIP&at=2027-01-02T10:00:00%2B08:00&o=Legacy+Station&d=Legacy+Office&mock=ok")
         expect(p.locator('#booking-app')).to_contain_text('Legacy Station')
         self.assertEqual(seen, [(self.base + "/booking.html?mock=ok", None)])
@@ -409,12 +696,17 @@ class BookingInteractions(unittest.TestCase):
         image = p.locator(".bk-stage-car")
         asset = self.base + "/assets/fleet/2026-12/han-l-"
         expect(image).to_have_js_property("currentSrc", asset + "960.webp")
-        image.evaluate("img => img.scrollIntoView({block: 'center'})")
+        image.evaluate("img => img.scrollIntoView({block: 'center', behavior: 'instant'})")
         box = image.bounding_box()
-        device.send("Input.synthesizePinchGesture", {
-            "x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2,
-            "scaleFactor": 2, "relativeSpeed": 300, "gestureSourceType": "touch"
-        })
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        for i, spread in enumerate(range(40, 77, 6)):
+            device.send("Input.dispatchTouchEvent", {
+                "type": "touchMove" if i else "touchStart",
+                "touchPoints": [{"id": 1, "x": x-spread, "y": y}, {"id": 2, "x": x+spread, "y": y}],
+            })
+            p.evaluate("() => new Promise(requestAnimationFrame)")
+        device.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        self.assertGreater(p.evaluate("visualViewport.scale"), 1.25)
         expect(image).to_have_js_property("currentSrc", asset + "1600.webp")
         expect(p.locator(".bk-stage")).to_have_attribute("data-stage-key", "COMFORT_SEDAN")
         self.assertEqual(files, [asset + "960.webp", asset + "1600.webp"])
@@ -479,13 +771,12 @@ class BookingInteractions(unittest.TestCase):
         p.locator('#bk-bname').fill("Test Assistant")
         p.locator('#bk-bphone').fill("００８５２ ５１２３ ４５６７")
         p.locator('#bk-pname').fill("Test Passenger")
-        p.locator('[data-f="passengerDial"]').select_option("international")
         p.locator('#bk-pphone').fill("1512345678")
         p.locator('#bk-flight').fill("LH731")
         for key in ("consentTerms", "consentPrivacy"):
             p.locator(f'[data-f="{key}"]').check()
         p.locator('#bk-submit-form [type=submit]').click()
-        expect(p.locator('[data-ferr="passengerPhone"]')).to_contain_text("country code")
+        expect(p.locator('[data-ferr="passengerPhone"]')).to_contain_text("11-digit")
         p.locator('#bk-pphone').fill("0049 151 234 5678")
         p.evaluate("""() => {
           const submit = LyctBookingApi.submit.bind(LyctBookingApi);
@@ -498,6 +789,151 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(sent["orderType"], "AIRPORT_PICKUP_INTL")
         self.assertEqual(sent["passenger"]["phone"], "+491512345678")
         self.assertEqual(sent["booker"]["phone"], "+85251234567")
+
+    def test_country_picker_search_keyboard_and_shared_dial_draft(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?mock=ok")
+        field = p.locator('[data-dial-picker="passenger"]')
+        toggle = field.locator('[data-dial-toggle]')
+        expect(field).to_have_css("border-color", "rgb(135, 131, 119)")
+        toggle.click()
+        search = field.get_by_role('combobox')
+        expect(search).to_have_attribute("type", "text")
+        expect(search).to_have_attribute("inputmode", "search")
+        search.fill("Palestine")
+        expect(field.get_by_role('option')).to_have_text("Palestine+970")
+        expect(field.get_by_role('option', name=re.compile(r'Other \('))).to_have_count(0)
+        for query in ("香港", "Hong Kong"):
+            search.fill(query)
+            expect(field.locator('[role=option][data-iso=HK]')).to_contain_text("Hong Kong, China")
+        search.press("ArrowDown")
+        search.press("Enter")
+        expect(toggle).to_contain_text("+852")
+        toggle.click()
+        search.fill("ca")
+        field.locator('[role=option][data-iso=CA]').click()
+        phone = p.locator('#bk-pphone')
+        phone.fill("+1 416 555 0100")
+        phone.blur()
+        expect(toggle).to_contain_text("CA")
+        p.reload()
+        expect(toggle).to_contain_text("CA")
+        toggle.click()
+        search.press("Escape")
+        expect(toggle).to_be_focused()
+        p.evaluate("localStorage.setItem('lyct-lang','zh-CN')")
+        p.reload()
+        toggle.click()
+        search.fill("Hong Kong")
+        expect(field.locator('[role=option][data-iso=HK]')).to_contain_text("中国香港")
+        search.fill("巴勒斯坦")
+        expect(field.get_by_role('option')).to_have_text("巴勒斯坦+970")
+
+    def test_pasted_international_phone_submits_with_detected_code(self):
+        p = self.page
+        p.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=self.base)
+        cases = [
+            ("paste", "+44 (0)20 7946 0958", "GB", "+442079460958"),
+            ("type", "0044 (0)20 7946 0958", "GB", "+442079460958"),
+            ("paste", "+44 020 7946 0958", "GB", "+442079460958"),
+            ("type", "+44 020 7946 0958", "GB", "+442079460958"),
+            ("paste", "+39 (0)6 6981 2345", "IT", "+390669812345"),
+            ("paste", "+47 01234567", "NO", "+4701234567"),
+            ("paste", "+250 0788 123 456", "RW", "+2500788123456"),
+            ("offline list", "+44 (0)20 7946 0958", None, "+442079460958"),
+        ]
+        for action, value, iso, expected in cases:
+            with self.subTest(action=action, value=value):
+                p.goto(self.base + "/booking.html?mock=ok&new=1")
+                p.locator('.bk-stage').wait_for()
+                phone = p.locator('#bk-pphone')
+                field = p.locator('[data-dial-picker=passenger]')
+                if action == "type":
+                    field.locator('[data-dial-toggle]').click()
+                    field.get_by_role('option').first.wait_for()
+                    field.get_by_role('combobox').press("Escape")
+                    phone.press_sequentially(value)
+                else:
+                    if action == "offline list":
+                        p.route("**/data/dial-codes.json*", lambda route: route.abort())
+                    p.evaluate("text => navigator.clipboard.writeText(text)", value)
+                    phone.press("Control+v")
+                if iso:
+                    expect(field.locator('[data-dial-toggle]')).to_contain_text(iso)
+                p.locator('#bk-pname').fill("Test Passenger")
+                p.locator('#bk-flight').fill("BA123")
+                for key in ("consentTerms", "consentPrivacy"):
+                    p.locator(f'[data-f="{key}"]').check()
+                p.evaluate("""() => {
+                  const submit = LyctBookingApi.submit.bind(LyctBookingApi);
+                  LyctBookingApi.submit = body => { window.sentPhone = body.passenger.phone; return submit(body); };
+                }""")
+                p.locator('#bk-submit-form [type=submit]').click()
+                expect(p.locator('.bk-confirmed')).to_be_visible(timeout=15000)
+                self.assertEqual(p.evaluate("window.sentPhone"), expected)
+
+    def test_country_search_survives_pending_quote(self):
+        p = self.page
+        def hold_quote(route):
+            response = route.fetch()
+            route.fulfill(response=response, body=response.text() + """
+              const quote = LyctBookingApi.quote.bind(LyctBookingApi);
+              LyctBookingApi.quote = async body => {
+                const pending = quote(body);
+                await new Promise(resolve => window.releaseQuote = resolve);
+                return pending;
+              };
+            """)
+        p.route("**/assets/booking/api.js*", hold_quote)
+        p.goto(self.base + "/booking.html?mock=ok")
+        p.wait_for_function("typeof releaseQuote === 'function'")
+        picker = p.locator('[data-dial-picker=passenger]')
+        picker.locator('[data-dial-toggle]').click()
+        search = picker.get_by_role('combobox')
+        search.fill("Hong Kong")
+        expect(picker.locator('[data-iso=HK]')).to_be_visible()
+        search.press("ArrowDown")
+        p.evaluate("releaseQuote()")
+        expect(p.locator('.bk-stage-car')).to_be_visible()
+        expect(search).to_be_focused()
+        expect(search).to_have_value("Hong Kong")
+        search.press("Enter")
+        expect(picker.locator('[data-dial-toggle]')).to_contain_text("+852")
+
+    def test_stepper_limits_keyboard_capacity_and_focus(self):
+        p = self.page
+        p.set_viewport_size({"width": 390, "height": 844})
+        p.goto(self.base + "/booking.html?mock=ok")
+        for field_id, minimum in [('bk-pax', 1), ('bk-lug', 0)]:
+            field = p.locator('#' + field_id)
+            dec = p.locator(f'[aria-controls={field_id}][data-count-step="-1"]')
+            inc = p.locator(f'[aria-controls={field_id}][data-count-step="1"]')
+            field.fill(str(minimum))
+            expect(field).to_be_focused()
+            expect(field).to_have_css("box-shadow", "none")
+            expect(field).to_have_css("outline-style", "none")
+            expect(field).to_have_css("border-color", "rgba(0, 0, 0, 0)")
+            expect(field.locator('..')).to_have_css("border-color", "rgb(11, 31, 58)")
+            expect(dec).to_be_disabled()
+            inc.click()
+            expect(field).to_have_value(str(minimum + 1))
+            field.press("ArrowDown")
+            expect(dec).to_be_disabled()
+            field.fill("59")
+            field.press("ArrowUp")
+            expect(inc).to_be_disabled()
+            dec.click()
+            expect(field).to_have_value("59")
+            self.assertGreaterEqual(inc.bounding_box()["width"], 44)
+        p.locator('#bk-lug').fill("2")
+        p.locator('#bk-pax').fill("12")
+        expect(p.locator('.bk-cap-warn')).to_be_visible()
+        p.locator('#bk-pax').fill("2")
+        expect(p.locator('.bk-cap-note')).to_contain_text("4 passengers")
+        p.locator('#bk-pname').focus()
+        expect(p.locator('#bk-pname')).to_have_css("border-color", "rgb(11, 31, 58)")
+        expect(p.locator('.bk-stage-model')).to_have_text("BYD Han or similar")
+        expect(p.locator('.bk-info-chip').first).to_have_attribute("aria-label", "Up to 4 passengers")
 
     def test_mainland_phone_and_advisory_flight_validation(self):
         p = self.page
@@ -609,7 +1045,7 @@ class BookingInteractions(unittest.TestCase):
         dialog = p.get_by_role('dialog', name='Contact the concierge')
         expect(dialog.locator('textarea')).to_have_value(message)
         expect(dialog.locator('a[href^="tel:"]')).to_have_attribute('href', 'tel:+8615822918415')
-        self.assertTrue(dialog.locator('a[href^="mailto:"]').get_attribute('href').startswith('mailto:bd@lyctai.com?'))
+        self.assertTrue(dialog.locator('a[href^="mailto:"]').get_attribute('href').startswith('mailto:booking@lyctai.com?'))
         expect(dialog.locator('img')).to_have_count(0)
         p.keyboard.press('Escape')
         expect(other).to_be_focused()
@@ -625,10 +1061,20 @@ class BookingInteractions(unittest.TestCase):
              'maxLuggage': 2, 'total': 300, 'currency': 'CNY', 'status': 'ok'}
             for kind, name in [('NEW_CLASS', 'New class'), ('ELITE_SEDAN_5', 'Elite'), ('COMFORT_SEDAN', 'Comfort')]
         ]
-        p.route('**/website-bookings/quote', lambda route: route.fulfill(json={'vehicles': vehicles}))
+        tokens = iter(('first-website-token', 'renewed-website-token'))
+        quoted_tokens = []
+        p.route('**/leads/form-token', lambda route: route.fulfill(json={'token': next(tokens)}))
+        def quote(route):
+            quoted_tokens.append(route.request.post_data_json.get('formToken'))
+            if len(quoted_tokens) == 1:
+                route.fulfill(status=400, json={'code': 'FORM_TOKEN_INVALID'})
+            else:
+                route.fulfill(json={'vehicles': vehicles})
+        p.route('**/website-bookings/quote', quote)
         p.goto(self.base + '/booking.html?t=CITY_TRIP&at=2027-01-02T10:00:00%2B08:00&o=Test&oc=广州&d=Test')
         stage = p.locator('.bk-stage')
         expect(stage).to_have_attribute('data-stage-key', 'COMFORT_SEDAN')
+        self.assertEqual(quoted_tokens, ['first-website-token', 'renewed-website-token'])
         self.assertEqual(p.locator('[data-seat-group]').all_text_contents(), ['5 seats', 'Other'])
         stale = p.locator('.bk-tier-picker [data-vehicle-select="ELITE_SEDAN_5"]')
         stale.evaluate("el => { el.dataset.vehicleSelect = 'REMOVED'; el.click(); }")

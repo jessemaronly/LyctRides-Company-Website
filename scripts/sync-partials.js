@@ -50,6 +50,15 @@ for (const [relPath, pageKey, overHero] of PAGES) {
   const filePath = path.join(ROOT, relPath);
   const orig = fs.readFileSync(filePath, 'utf8');
   let html = orig;
+  html = html.replace(/\/assets\/lyct-events\.js\?v=[\w-]+/g, '/assets/lyct-events.js?v=20261203consent');
+  const adHead = [
+    '<!-- AD:head -->',
+    ...(relPath === 'privacy.html' ? ['<link rel="stylesheet" href="/assets/ad-consent.css?v=2">'] : []),
+    `<script defer src="/assets/ad-consent.js?v=2" data-version="${LEGAL_VERSION}"></script>`,
+    '<!-- AD:end-head -->',
+  ].join('\n  ');
+  html = html.replace(/\s*<!-- Google tag \(gtag\.js\) -->\s*<script async[^>]+><\/script>\s*<script>[\s\S]*?<\/script>/i, '');
+  html = html.replace(/\s*<!-- AD:head -->[\s\S]*?<!-- AD:end-head -->\s*/g, '\n').replace('</head>', '  ' + adHead + '\n</head>');
 
   // 1. Ensure <body data-page="..."> and data-nav="over-hero" on index.html
   html = html.replace(/<body([^>]*)>/i, (match, attrs) => {

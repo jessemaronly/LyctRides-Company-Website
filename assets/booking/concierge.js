@@ -5,6 +5,7 @@
   var support = global.LyctSupport;
   var phone = support.phone;
   var tel = support.tel;
+  var email = 'booking@lyctai.com';
 
   function t(en, zh) {
     return /^(zh|cn)/i.test(document.documentElement.lang) ? zh : en;
@@ -59,12 +60,12 @@
       '<textarea id="bk-concierge-summary" rows="4" readonly></textarea>' +
       '<div class="bk-concierge-channels">' +
       '<a title="' + t('Call the concierge', '致电客服') + '" aria-label="' + t('Call the concierge', '致电客服') + ' ' + phone + '" href="' + tel + '">' + icon('phone') + '<span>' + phone + '</span></a>' +
-      '<a data-chat-email title="' + t('Email the concierge', '发送咨询邮件') + '" aria-label="' + t('Email the concierge', '发送咨询邮件') + ' bd@lyctai.com">' + icon('email') + '<span>bd@lyctai.com</span></a></div>';
+      '<a data-chat-email title="' + t('Email the concierge', '发送咨询邮件') + '" aria-label="' + t('Email the concierge', '发送咨询邮件') + ' ' + email + '">' + icon('email') + '<span>' + email + '</span></a></div>';
 
     var summary = dialog.querySelector('textarea');
     var text = message(context);
     summary.value = text;
-    dialog.querySelector('[data-chat-email]').href = 'mailto:bd@lyctai.com?subject=' +
+    dialog.querySelector('[data-chat-email]').href = 'mailto:' + email + '?subject=' +
       encodeURIComponent(t('Ride enquiry', '用车咨询')) + '&body=' + encodeURIComponent(text);
 
     dialog.querySelector('[data-copy-trip]').addEventListener('click', async function () {
@@ -97,5 +98,5 @@
     summary.style.height = Math.min(summary.scrollHeight + 2, 176) + 'px';
   }
 
-  global.LyctBookingConcierge = { phone: phone, tel: tel, open: open, chat: chat, chatIcon: chatIcon, icon: icon };
+  global.LyctBookingConcierge = { phone: phone, tel: tel, email: email, open: open, chat: chat, chatIcon: chatIcon, icon: icon };
 })(window);

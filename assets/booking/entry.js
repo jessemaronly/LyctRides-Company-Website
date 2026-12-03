@@ -2,6 +2,10 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search);
+  if (history.state && history.state.bookingDraft) {
+    window.LyctBookingEntryDraft = history.state.bookingDraft;
+    history.replaceState(null, '');
+  }
   var confirmed = location.hash === '#confirmed';
   var preview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && qs.get('mock');
   var modes = ['ok','1','off','pending','error','lead_time','throttled','too_many','price_changed',
@@ -41,19 +45,4 @@
       sessionStorage.setItem('lyct-booking-draft', JSON.stringify(migrated));
     }
   } catch (_) { /* The booking entry remains available when tab storage is blocked. */ }
-})();
-
-// Start measurement only after the private query and fragment have left the address bar.
-(function () {
-  'use strict';
-  var page = location.origin + location.pathname;
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { window.dataLayer.push(arguments); };
-  window.gtag('js', new Date());
-  window.gtag('set', { page_location: page, page_referrer: '', allow_enhanced_conversions: false });
-  window.gtag('config', 'AW-18319511179', { page_location: page, page_referrer: '' });
-  var script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18319511179';
-  document.head.appendChild(script);
 })();

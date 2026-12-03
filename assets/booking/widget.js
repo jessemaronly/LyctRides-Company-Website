@@ -149,8 +149,6 @@
   function mount(container, options) {
     options = options || {};
     var onPhoto = Boolean(options.onPhoto);
-    var photo = onPhoto && CSS.supports('background-image', 'filter(url(""), blur(1px))')
-      ? container.closest('.home-hero')?.querySelector('.home-hero__img') : null;
     var initial = options.initial || null;
     var rules = { minLeadHours: 2, suggestedLeadHours: 4 };
 
@@ -363,20 +361,6 @@
       var y = upwards ? field.top - gap - panel.offsetHeight : field.bottom + gap;
       panel.style.setProperty('--bw-panel-x', (x - origin.left - parent.clientLeft) + 'px');
       panel.style.setProperty('--bw-panel-y', (y - origin.top - parent.clientTop) + 'px');
-      // Some WebKit compositors accept backdrop-filter but never paint the blur.
-      // Align a filtered copy of the already loaded photo with the panel's background.
-      if (photo && photo.naturalWidth && matchMedia('(min-width: 960px)').matches) {
-        var frame = photo.getBoundingClientRect();
-        var scale = Math.max(frame.width / photo.naturalWidth, frame.height / photo.naturalHeight);
-        var imageWidth = photo.naturalWidth * scale;
-        var imageHeight = photo.naturalHeight * scale;
-        var focus = getComputedStyle(photo).objectPosition.split(' ').map(parseFloat);
-        var imageX = frame.left + (frame.width - imageWidth) * focus[0] / 100;
-        var imageY = frame.top + (frame.height - imageHeight) * focus[1] / 100;
-        panel.style.setProperty('--bw-photo', 'url(' + JSON.stringify(photo.currentSrc) + ')');
-        panel.style.setProperty('--bw-photo-size', imageWidth + 'px ' + imageHeight + 'px');
-        panel.style.setProperty('--bw-photo-position', (imageX - x) + 'px ' + (imageY - y) + 'px');
-      }
     }
 
     function repositionChoices() {
@@ -399,12 +383,11 @@
       var active = -1;
 
       function highlight(index) {
+        if (list.children[active]) list.children[active].setAttribute('aria-selected', 'false');
         active = index;
-        Array.from(list.children).forEach(function (option, i) {
-          option.setAttribute('aria-selected', String(i === active));
-        });
         if (index < 0) input.removeAttribute('aria-activedescendant');
         else {
+          list.children[index].setAttribute('aria-selected', 'true');
           input.setAttribute('aria-activedescendant', list.children[index].id);
           list.children[index].scrollIntoView({ block: 'nearest' });
         }
@@ -422,11 +405,12 @@
           }
           results.sort(function (a, b) { return rank(a) - rank(b); });
         }
-        results = results.slice(0, 6);
+        if (airport) results = results.slice(0, 6);
         list.innerHTML = results.map(function (c, i) {
           return '<li id="' + list.id + '-' + i + '" role="option" data-index="' + i +
             '" aria-selected="false">' + escHtml(t(c.en, c.zh)) + '</li>';
         }).join('');
+        list.scrollTop = 0;
         picker.querySelector('.bw-picker-empty').textContent = results.length ? '' : t('No matches', '无匹配结果');
         highlight(-1);
         positionChoices(panel, button);
@@ -481,7 +465,9 @@
           close(true);
         }
       });
-      list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      list.addEventListener('mousedown', function (e) {
+        if (e.target.closest('[data-index]')) e.preventDefault();
+      });
       list.addEventListener('click', function (e) {
         var option = e.target.closest('[data-index]');
         if (option) select(Number(option.dataset.index));
@@ -1102,6 +1088,7 @@
         returnTime: returnIso,
       };
 
+      var tabStorageAvailable = true;
       try {
         sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
         // Codex P1-1: fresh idempotency key per new homepage draft
@@ -1117,8 +1104,7 @@
           sessionStorage.removeItem('lyct-booking-progress');
         }
       } catch (_) {
-        if (typeof options.onSubmit !== 'function') return showError(t(
-          'Allow tab storage to continue, or contact the concierge.', '请允许标签页存储后继续，或联系客服。'));
+        tabStorageAvailable = false;
       }
 
       if (typeof options.onSubmit === 'function') {
@@ -1127,7 +1113,14 @@
       }
 
       var mock = global.LyctBookingApi && global.LyctBookingApi.getMockMode();
-      global.location.assign('/booking.html' + (mock ? '?mock=' + encodeURIComponent(mock) : ''));
+      var next = '/booking.html' + (mock ? '?mock=' + encodeURIComponent(mock) : '');
+      if (tabStorageAvailable) {
+        global.location.assign(next);
+      } else {
+        // A one-use, same-origin handoff. The booking entry clears it before loading analytics.
+        global.history.pushState({ bookingDraft: draft }, '', next);
+        global.location.reload();
+      }
     }
 
     function dismissDrawer(e) {
@@ -1149,7 +1142,6 @@
     container.ownerDocument.addEventListener('pointerdown', dismissDrawer);
     container.ownerDocument.addEventListener('keydown', dismissDrawer);
     global.addEventListener('resize', repositionChoices);
-    if (photo) photo.addEventListener('load', repositionChoices);
     if (global.visualViewport) global.visualViewport.addEventListener('resize', repositionChoices);
 
     var mo = new MutationObserver(function () { render(); });
@@ -1164,7 +1156,6 @@
       container.ownerDocument.removeEventListener('pointerdown', dismissDrawer);
       container.ownerDocument.removeEventListener('keydown', dismissDrawer);
       global.removeEventListener('resize', repositionChoices);
-      if (photo) photo.removeEventListener('load', repositionChoices);
       if (global.visualViewport) global.visualViewport.removeEventListener('resize', repositionChoices);
 
     } };
