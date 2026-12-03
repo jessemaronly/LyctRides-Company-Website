@@ -16,7 +16,9 @@
 <meta name="description" content="光年（广州）汽车服务有限责任公司 — corporate car service coordination and business ground transportation for enterprise clients across Greater China. 企业用车服务协调与商务出行，邀请制开通。"/>
 <meta name="robots" content="index, follow"/>
 <link rel="canonical" href="https://www.lyctai.com/"/>
-<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/brand-2026/favicon-32.png"/>
+<link rel="icon" type="image/svg+xml" href="/images/brand-2026/favicon.svg"/>
+<link rel="apple-touch-icon" href="/images/brand-2026/apple-touch-icon.png"/>
 <script>(function(){try{var saved=(function(){var v=localStorage.getItem('lyct-lang');return v==='cn'?'zh-CN':v;})();if(saved==='en'||saved==='zh-CN')document.documentElement.lang=saved;else if((navigator.language||'').toLowerCase().startsWith('zh'))document.documentElement.lang='zh-CN';}catch(_){}})();</script>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet"/>
@@ -189,10 +191,11 @@ tailwind.config = { darkMode: "class", theme: { extend: {
 <!-- Minimal top bar -->
 <nav class="fixed top-0 w-full z-50 ios-glass transition-all duration-500">
   <div class="flex justify-between items-center px-4 md:px-12 py-4 md:py-5 max-w-[1440px] mx-auto">
-    <a href="/" class="flex items-center">
-      <img src="/images/logo.svg" alt="LyctRides" class="h-8 w-auto">
+    <a href="/" class="flex shrink-0 items-center">
+      <img src="/images/brand-2026/en.svg" alt="LyctRides" width="2123" height="395" class="lang-en h-6 md:h-7 w-auto">
+      <img src="/images/brand-2026/zh.svg" alt="光年出行" width="1904" height="389" class="lang-cn h-6 md:h-7 w-auto">
     </a>
-    <div class="hidden lg:flex items-center space-x-3 lg:space-x-5 text-[13px] font-semibold tracking-[0.08em] whitespace-nowrap">
+    <div class="hidden xl:flex items-center space-x-3 lg:space-x-5 text-[13px] font-semibold tracking-[0.08em] whitespace-nowrap">
       <!-- 出行服务 with liquid-glass dropdown -->
       <div class="nav-services-trigger">
         <a class="nav-pill gap-1.5" href="/services.html">
@@ -247,21 +250,21 @@ tailwind.config = { darkMode: "class", theme: { extend: {
       </a>
     </div>
     <div class="flex items-center gap-3 md:gap-4">
-      <button class="nav-glass-pill" onclick="var l=document.documentElement.lang==='en'?'zh-CN':'en';document.documentElement.lang=l;localStorage.setItem('lyct-lang',l)">
+      <button class="nav-glass-pill whitespace-nowrap" onclick="var l=document.documentElement.lang==='en'?'zh-CN':'en';document.documentElement.lang=l;localStorage.setItem('lyct-lang',l)">
         <span class="lang-en">EN&nbsp;|&nbsp;中文</span><span class="lang-cn">中文&nbsp;|&nbsp;EN</span>
       </button>
-      <a href="https://www.lyctrides.com/login" class="hidden lg:inline-flex items-center gap-2 nav-glass-pill">
+      <a href="https://www.lyctrides.com/login" class="!hidden xl:!inline-flex items-center gap-2 nav-glass-pill">
         <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="9.6" r="3"/><path d="M6.4 18.3a6 6 0 0 1 11.2 0"/></svg>
         <span class="lang-en">Sign in</span><span class="lang-cn">登录</span>
       </a>
-      <button id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden w-10 h-10 flex items-center justify-center text-[#0A0A0A]" aria-label="Menu / 菜单">
+      <button id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" class="xl:hidden w-10 h-10 flex items-center justify-center text-[#0A0A0A]" aria-label="Menu / 菜单">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
     </div>
   </div>
 </nav>
 <!-- Mobile menu -->
-<div id="mobile-menu" class="fixed left-0 right-0 top-[62px] bottom-0 z-50 hidden bg-[#FAFAF7] shadow-xl overflow-y-auto px-5 py-4 flex-col gap-1 lg:hidden" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom, 0px));">
+<div id="mobile-menu" class="fixed left-0 right-0 top-[62px] bottom-0 z-50 hidden bg-[#FAFAF7] shadow-xl overflow-y-auto px-5 py-4 flex-col gap-1 xl:hidden" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom, 0px));">
   <a href="/services.html" class="block px-3 py-3.5 text-sm font-medium uppercase tracking-[0.18em] text-secondary border-b border-black/8"><span class="lang-en">Our Services</span><span class="lang-cn">出行服务</span></a>
   <a href="/vehicles.html" class="block px-3 py-3.5 text-sm font-medium uppercase tracking-[0.18em] text-secondary border-b border-black/8"><span class="lang-en">Fleet &amp; Chauffeur</span><span class="lang-cn">车队与管家</span></a>
   <a href="/lyctai.html" class="block px-3 py-3.5 text-sm font-medium uppercase tracking-[0.18em] text-secondary border-b border-black/8"><span class="lang-en">LyctAI</span><span class="lang-cn">LyctAI</span></a>
@@ -340,7 +343,8 @@ tailwind.config = { darkMode: "class", theme: { extend: {
     <!-- Top: brand + 咨询二维码 -->
     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-10 pb-12 border-b border-white/10">
       <div class="max-w-sm">
-        <img src="/images/logo.svg" alt="LyctRides" class="h-7 w-auto mb-4 brightness-0 invert">
+        <img src="/images/brand-2026/en-reverse.svg" alt="LyctRides" width="2123" height="395" class="lang-en h-7 w-auto mb-4">
+      <img src="/images/brand-2026/zh-reverse.svg" alt="光年出行" width="1904" height="389" class="lang-cn h-7 w-auto mb-4">
         <p class="text-white/45 text-sm leading-relaxed">
           <span class="lang-en">Premium corporate ground transportation and concierge across Greater China — punctual, quiet, proper.</span>
           <span class="lang-cn">大中华区高端企业出行与礼宾服务 —— 准时、安静、得体。</span>
