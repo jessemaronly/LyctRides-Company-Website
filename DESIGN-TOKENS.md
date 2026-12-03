@@ -64,37 +64,48 @@
 
 ## 4. 字体
 
+> **2026-11-30 用户拍板：标题字体用方案 B（衬线典雅）**，取代原先的 Syne。
+> 品牌规范里"英文 Syne"只是宣传物料的排版建议；官网标题改用衬线，靠近 Blacklane 的标题风格，也延续旧首页的衬线气质。
+> 三个方案的对比图在 `docs/superpowers/specs/assets/2026-11-30-hero-type-{a,b,c}.jpg`。
+
 | 用途 | 字体 | 字重 | 加载方式 |
 |---|---|---|---|
-| 英文标题、品牌语、价格数字 | **Syne** | 500 / 600 | 自托管 woff2（拉丁子集） |
-| 英文正文、界面文字 | **Albert Sans** | 400 / 500 / 600 | 自托管 woff2（拉丁子集） |
-| 中文（标题和正文） | 系统字体 | 400 / 500 / 600 | 不加载网络字体 |
+| 英文标题（display / h1 / h2） | **Cormorant Garamond** | 500 斜体（首页品牌语）、600 正体（其他标题） | 自托管 woff2（latin + latin-ext） |
+| 中文标题（display / h1 / h2） | **思源宋体**（Noto Serif SC） | 500 | 自托管，按 `unicode-range` 切片，浏览器只下载用到的切片 |
+| 英文正文、界面文字、价格数字 | **Albert Sans** | 400 / 500 / 600 | 自托管 woff2（latin + latin-ext） |
+| 中文正文和界面文字 | 系统黑体 | 400 / 500 / 600 | 不加载网络字体 |
 
 ```css
---font-cjk:     "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
---font-display: "Syne", "Albert Sans", var(--font-cjk);   /* Syne 没有中文，中文会自动落到系统字体 */
---font-body:    "Albert Sans", var(--font-cjk);
+--font-cjk:       "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+--font-cjk-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+--font-display:   "Cormorant Garamond", var(--font-cjk-serif), Georgia, serif;
+--font-body:      "Albert Sans", var(--font-cjk), system-ui, sans-serif;
 ```
 
-- 中文不加载网络字体：思源黑体体积以 MB 计，而且 Google Fonts 在中国大陆不稳定。品牌规范要求的思源黑体，在苹果设备上由苹方（PingFang SC）承担，安卓上一般是系统自带的 Noto Sans CJK。
-- **停用**：Crimson Pro、Noto Serif SC、JetBrains Mono，以及所有 `fonts.googleapis.com` 外链。
+- **中文标题用宋体，中文正文仍用系统黑体。**
+  - 思源宋体完整字库有好几 MB。这里用 `@fontsource/noto-serif-sc` 的 500 字重全部切片文件，自托管在 `assets/fonts/noto-serif-sc-2026/`。浏览器按 `unicode-range` 只下载页面实际用到的几个切片，每片约 35KB。
+  - 新闻标题这类动态内容也能覆盖。
+  - 不走 Google Fonts。
+- **价格数字用 Albert Sans 600**，并开启 `tabular-nums`。Cormorant 的数字是高低错落的老式数字，不适合放价格。
+- **停用**：Syne、Crimson Pro、JetBrains Mono，以及所有 `fonts.googleapis.com` 外链。
 
 **字号**（桌面 / 手机）：
 
 | 名称 | 桌面 | 手机 | 行高 | 字体与字重 | 字距 |
 |---|---|---|---|---|---|
-| display | 72px | 44px | 1.05 | Syne 600 | -0.02em |
-| h1 | 48px | 34px | 1.1 | Syne 600 | -0.015em |
-| h2 | 32px | 26px | 1.2 | Syne 600 | -0.01em |
+| display（首页品牌语） | 英 76px / 中 62px | 英 46px / 中 36px | 1.05 | 英 Cormorant 500 *斜体*；中 思源宋体 500 | 英 -0.01em；中 0.12em |
+| h1 | 英 52px / 中 44px | 英 36px / 中 30px | 1.1 | 英 Cormorant 600；中 思源宋体 500 | 英 -0.01em；中 0.06em |
+| h2 | 英 34px / 中 30px | 英 28px / 中 24px | 1.2 | 英 Cormorant 600；中 思源宋体 500 | 英 0；中 0.04em |
 | h3 | 22px | 20px | 1.3 | Albert Sans 600 | 0 |
 | body-lg | 19px | 17px | 1.55 | Albert Sans 400 | 0 |
 | body | 17px | 16px | 1.55 | Albert Sans 400 | 0 |
 | small | 14px | 14px | 1.45 | Albert Sans 400/500 | 0 |
 | label | 12px | 12px | 1.3 | Albert Sans 600 | 英文 0.08em 大写；中文 0.04em，不转大写 |
 
-- 中文标题不加大字距。唯一例外是品牌语"始终如约"：`letter-spacing: 0.3em`，与品牌封面一致。
+- Cormorant 的字面比 Albert Sans 小，所以同一级别的英文标题字号比中文大一档，见上表。
+- 只有首页品牌语用斜体，其他标题一律正体。
 - 正文每行不超过 68 个英文字符或 36 个汉字。
-- 价格数字用 Syne 600，开启 `font-variant-numeric: tabular-nums`。
+- 价格数字用 Albert Sans 600，开启 `font-variant-numeric: tabular-nums`。
 
 ## 5. 间距与布局
 
