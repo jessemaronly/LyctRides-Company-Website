@@ -2,10 +2,9 @@
 (function (global) {
   'use strict';
 
-  // The business link encoded in whatsapp-qr.png resolves to this public number.
-  var phone = '+86 158 2291 8415';
-  var tel = 'tel:' + phone.replace(/ /g, '');
-  var whatsapp = 'https://wa.me/' + phone.replace(/[^0-9]/g, '');
+  var support = global.LyctSupport;
+  var phone = support.phone;
+  var tel = support.tel;
 
   function t(en, zh) {
     return /^(zh|cn)/i.test(document.documentElement.lang) ? zh : en;
@@ -38,8 +37,12 @@
     return lines.join('\n');
   }
 
-  function whatsAppUrl(context) {
-    return whatsapp + '?text=' + encodeURIComponent(context.message || message(context));
+  function chat(context) {
+    return support.channel(context.message || message(context));
+  }
+
+  function chatIcon(channel) {
+    return '<img class="bk-icon" src="' + channel.iconUrl + '" width="21" height="21" alt="">';
   }
 
   function open(context, trigger) {
@@ -94,5 +97,5 @@
     summary.style.height = Math.min(summary.scrollHeight + 2, 176) + 'px';
   }
 
-  global.LyctBookingConcierge = { phone: phone, tel: tel, open: open, whatsAppUrl: whatsAppUrl, icon: icon };
+  global.LyctBookingConcierge = { phone: phone, tel: tel, open: open, chat: chat, chatIcon: chatIcon, icon: icon };
 })(window);

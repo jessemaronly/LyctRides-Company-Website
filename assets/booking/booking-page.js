@@ -363,8 +363,8 @@
     });
 
     function refreshConciergeLinks() {
-      root.querySelectorAll('[data-bk-whatsapp], [data-fare-chat]').forEach(function (link) {
-        link.href = global.LyctBookingConcierge.whatsAppUrl(conciergeContext());
+      root.querySelectorAll('[data-bk-chat], [data-fare-chat]').forEach(function (link) {
+        link.href = global.LyctBookingConcierge.chat(conciergeContext()).url;
       });
     }
 
@@ -393,9 +393,14 @@
     function summaryFare(vehicle) {
       if (!vehicle) return '—';
       if (vehicle.status === 'ok' && vehicle.total != null) return esc(global.LyctBookingFees.formatCurrency(vehicle.total, vehicle.currency));
-      return '<a data-fare-chat target="_blank" rel="noopener noreferrer" title="' + esc(t('Get a quote on WhatsApp', '在 WhatsApp 咨询报价')) + '" href="' +
-        esc(global.LyctBookingConcierge.whatsAppUrl(conciergeContext())) + '">' +
-        global.LyctBookingConcierge.icon('whatsapp') + esc(t('Ask for a quote', '人工询价')) + '</a>';
+      return chatLink('data-fare-chat', t('Ask for a quote', '微信询价'), t('Get a quote on WhatsApp', '通过微信客服询价'));
+    }
+
+    function chatLink(attributes, label, title, context) {
+      var service = global.LyctBookingConcierge;
+      var channel = service.chat(context || conciergeContext());
+      return '<a ' + attributes + ' target="_blank" rel="noopener noreferrer" href="' + esc(channel.url) +
+        '" title="' + esc(title || label) + '">' + service.chatIcon(channel) + esc(label) + '</a>';
     }
 
     function callLink() {
@@ -403,11 +408,9 @@
       return '<a href="' + channels.tel + '">' + global.LyctBookingConcierge.icon('phone') + esc(channels.phone) + '</a>';
     }
     function conciergeActions(showPhone) {
-      var chatLabel = esc(t('Message on WhatsApp', 'WhatsApp 咨询'));
       var otherLabel = esc(t('Phone, email or copy trip summary', '电话、邮件或复制行程摘要'));
-      return '<div class="bk-concierge-actions"><a data-bk-whatsapp target="_blank" rel="noopener noreferrer" title="' + chatLabel + '" href="' +
-        esc(global.LyctBookingConcierge.whatsAppUrl(conciergeContext())) + '">' + global.LyctBookingConcierge.icon('whatsapp') + chatLabel +
-        '</a>' + (showPhone ? callLink() : '') + '<button type="button" class="bk-icon-button" data-bk-concierge aria-label="' + otherLabel + '" title="' + otherLabel + '" aria-haspopup="dialog">' + global.LyctBookingConcierge.icon('more') + '</button></div>';
+      return '<div class="bk-concierge-actions">' + chatLink('data-bk-chat', t('Message on WhatsApp', '微信联系客服')) +
+        (showPhone ? callLink() : '') + '<button type="button" class="bk-icon-button" data-bk-concierge aria-label="' + otherLabel + '" title="' + otherLabel + '" aria-haspopup="dialog">' + global.LyctBookingConcierge.icon('more') + '</button></div>';
     }
 
     root.addEventListener('click', function (event) {
@@ -497,8 +500,8 @@
           '<h1 class="ly-h1" style="color:var(--lyct-navy);margin:0 0 12px;">' + esc(t('Thank you. Your request is with our concierge.', '感谢您的预约，客服将尽快与您确认。')) + '</h1>' +
           '<p class="bk-confirmed__lead">' + esc(t('Our concierge will contact you by phone shortly to confirm your itinerary and payment arrangements. No online payment has been charged.', '客服将尽快通过电话联系您，确认行程与付款方式。本次预约无需在线付款。')) + '</p>' +
           (urgent ? '<p class="bk-confirmed__lead">' + esc(t('If you haven’t heard from us within 15 minutes, call ', '如 15 分钟内未接到客服电话，请致电 ')) +
-            callLink() + esc(t(' or contact us on ', ' 或通过 ')) + '<a target="_blank" rel="noopener noreferrer" href="' +
-            esc(global.LyctBookingConcierge.whatsAppUrl(conciergeContext())) + '">WhatsApp</a>' + t('.', ' 联系我们。') + '</p>' : '') +
+            callLink() + esc(t(' or contact us on ', ' 或通过')) +
+            chatLink('data-bk-chat', t('WhatsApp', '微信客服')) + t('.', '联系我们。') + '</p>' : '') +
           '<dl class="bk-confirmed__summary">' +
             '<div><dt>' + esc(t('Booking Ref', '预约编号')) + '</dt><dd class="bk-mono">' + esc(c.bookingNo) + '</dd></div>' +
             '<div><dt>' + esc(t('Service Type', '用车类型')) + '</dt><dd>' + esc(t(typeLbl[0], typeLbl[1])) + '</dd></div>' +
@@ -676,9 +679,7 @@
         action = '<button type="button" data-fit-vehicle="' + esc(fits.vehicleType) + '">' +
           esc(t('Switch to ' + fits.name, '改选' + fits.name) + ' · ' + fare) + '</button>';
       } else {
-        action = '<a data-bk-whatsapp target="_blank" rel="noopener noreferrer" href="' +
-          esc(global.LyctBookingConcierge.whatsAppUrl(conciergeContext())) + '">' +
-          global.LyctBookingConcierge.icon('whatsapp') + esc(t('Ask about larger vehicles', '咨询大车或多车安排')) + '</a>';
+        action = chatLink('data-bk-chat', t('Ask about larger vehicles', '咨询大车或多车安排'));
       }
       return '<div class="bk-cap-warn"><span role="status">' + esc(message) + '</span> ' + action + '</div>';
     }
@@ -695,12 +696,12 @@
         return;
       }
       if (state.requestAlreadyUsed) {
-        var help = global.LyctBookingConcierge.whatsAppUrl({message: t('Hello, could you help me find my booking?', '您好，请帮我找回预约。')});
+        var help = {message: t('Hello, could you help me find my booking?', '您好，请帮我找回预约。')};
         root.innerHTML = '<section class="bk-confirmed ly-card">' +
           '<h1 class="ly-h1" tabindex="-1">' + esc(t('We may already have your request', '您的预约可能已提交')) + '</h1>' +
           '<p class="bk-confirmed__lead">' + esc(t('Check My trips for your reference. If you can’t find it, our concierge can help.', '请到「我的行程」查看预约编号。若未找到，客服可以帮您核实。')) + '</p>' +
           '<div class="bk-confirmed__actions"><a class="ly-btn ly-btn--primary" href="/trip.html">' + esc(t('View my trips', '查看我的行程')) + '</a>' +
-          '<a class="ly-btn ly-btn--secondary" href="' + esc(help) + '" target="_blank" rel="noopener noreferrer">' + global.LyctBookingConcierge.icon('whatsapp') + esc(t('Find my booking', '联系客服找回')) + '</a></div>' +
+          chatLink('class="ly-btn ly-btn--secondary"', t('Find my booking', '联系客服找回'), '', help) + '</div>' +
           '<a class="ly-link-more" href="/booking.html?new=1">' + esc(t('Start a different booking', '预订其他行程')) + '</a></section>';
         return;
       }

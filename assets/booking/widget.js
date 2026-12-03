@@ -263,7 +263,7 @@
             if (returnButton) returnButton.innerHTML = legTimeHtml(state.returnDate, state.returnTime);
           }
           var quoteLink = container.querySelector('[data-bw-quote]');
-          if (quoteLink) quoteLink.href = whatsAppQuoteUrl();
+          if (quoteLink) quoteLink.href = quoteChannel().url;
         }
       }).catch(function () {});
     }
@@ -294,7 +294,7 @@
       return cities.find(function (c) { return c.value === name || c.value + '市' === name; });
     }
 
-    function whatsAppQuoteUrl() {
+    function quoteChannel() {
       var airport = airports.find(function (a) { return a.id === state.airportId; });
       var pickup = state.tab === 'airport' && state.airportDir === 'pickup';
       var dropoff = state.tab === 'airport' && state.airportDir === 'dropoff';
@@ -308,7 +308,7 @@
         var city = cityChoice(value);
         return city ? t(city.en, city.zh) : '';
       }
-      return global.LyctBookingConcierge.whatsAppUrl({
+      return global.LyctBookingConcierge.chat({
         service: labels[getOrderType()],
         pickup: state.date + ' ' + state.time + ' (GMT+8)',
         returnAt: intercity && state.direction === 'ROUND_TRIP' && epochFromBj(state.returnDate, state.returnTime) > epochFromBj(state.date, state.time)
@@ -708,6 +708,8 @@
         ? '<div class="bw-feedback bw-feedback--' + escHtml(state.feedbackType || 'hint') + '" aria-live="polite">' + escHtml(state.feedback) + '</div>'
         : '<div class="bw-feedback" aria-live="polite"></div>';
 
+      var quoteChat = quoteChannel();
+      var chatLabel = t('Get a quote on WhatsApp', '通过微信客服询价');
       container.innerHTML =
         '<div class="bw-root">' +
           '<div class="bw-seg-wrap">' +
@@ -736,8 +738,8 @@
             fbHtml +
           '</form>' +
           '<p class="home-hero__subcaption bw-help-line' + (onPhoto ? '' : ' bw-help-line--light') + '">' +
-            '<a class="bw-quote-action" data-bw-quote target="_blank" rel="noopener noreferrer" title="' + escHtml(t('Get a quote on WhatsApp', '在 WhatsApp 咨询人工报价')) + '" aria-label="' + escHtml(t('Get a quote on WhatsApp', '在 WhatsApp 咨询人工报价')) + '" href="' + escHtml(whatsAppQuoteUrl()) + '">' +
-              global.LyctBookingConcierge.icon('whatsapp') + escHtml(t('Ask for a quote', '人工询价')) + '</a>' +
+            '<a class="bw-quote-action" data-bw-quote target="_blank" rel="noopener noreferrer" title="' + escHtml(chatLabel) + '" aria-label="' + escHtml(chatLabel) + '" href="' + escHtml(quoteChat.url) + '">' +
+              global.LyctBookingConcierge.chatIcon(quoteChat) + escHtml(t('Ask for a quote', '微信询价')) + '</a>' +
             (typeof options.onSubmit !== 'function' ? '<a class="bw-trips-action" href="/trip.html" title="' + escHtml(t('My trips', '我的行程')) + '">' +
               global.LyctBookingConcierge.icon('trips') + escHtml(t('My trips', '我的行程')) + '</a>' : '') + '</p>' +
         '</div>';

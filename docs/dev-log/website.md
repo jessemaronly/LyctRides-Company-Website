@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-03 | 客服入口 | 英文直达 WhatsApp，中文直达企业微信客服
+
+首页询价、选车、预约确认、行程找回及官网联系入口跟随当前页面语言切换。中文版使用企业提供的腾讯客服链接，英文版沿用官方 WhatsApp 号码及已有的询价摘要。图标采用 [WhatsApp 官网原件](https://static.whatsapp.net/rsrc.php/y1/r/FJbTMJqMap7.svg) 与[微信官网双气泡](https://weixin.qq.com/)。记录：Codex。
+
 ## 2026-12-03 | 页头导航 | Booking 移至 Services 后的第二位
 
 桌面和手机的公共导航均以「服务 → 预订用车」开头，已同步至 24 个页面。记录：Codex。

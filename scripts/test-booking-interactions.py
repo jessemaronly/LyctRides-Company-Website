@@ -14,6 +14,9 @@ from urllib.parse import parse_qs, unquote_plus, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 
+WECHAT_SUPPORT = "https://work.weixin.qq.com/kfid/kfcbf7e794194544e2e"
+
+
 class BookingInteractions(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -193,6 +196,10 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(p.url).query), {"mock": ["ok"]})
         p.reload()
         expect(p.locator('.bk-confirmed')).to_contain_text("Luxury MPV")
+        p.locator('[data-ly-lang-toggle]:visible').first.click()
+        receipt = p.locator('.bk-confirmed')
+        expect(receipt.locator('.bk-concierge-actions [data-bk-chat]')).to_have_attribute('href', WECHAT_SUPPORT)
+        expect(receipt.locator('a[href*="wa.me"]')).to_have_count(0)
 
     def test_private_booking_transport_and_shared_mock_link(self):
         p = self.page
@@ -334,6 +341,61 @@ class BookingInteractions(unittest.TestCase):
         chat.close()
         expect(p.locator('[data-addr-input=origin]')).to_have_value("Private pickup")
 
+    def test_language_switch_changes_the_website_quote_channel(self):
+        p = self.page
+        p.goto(self.base + '/?mock=ok')
+        quote = p.locator('[data-bw-quote]')
+        english_href = quote.get_attribute('href')
+        self.assertEqual(urlsplit(english_href).hostname, 'wa.me')
+        expect(quote.locator('img')).to_have_attribute('src', '/assets/booking/whatsapp-brand.svg')
+        language = p.locator('[data-ly-lang-toggle]:visible').first
+        language.click()
+        expect(quote).to_have_attribute('href', WECHAT_SUPPORT)
+        expect(quote).to_have_accessible_name(re.compile('微信'))
+        wechat_icon = quote.locator('img')
+        expect(wechat_icon).to_have_attribute('src', '/assets/booking/wechat-brand.svg')
+        self.assertGreater(wechat_icon.evaluate('async img => { await img.decode(); return img.naturalWidth; }'), 0)
+        expect(p.locator('.bw-help-line a[href*="wa.me"]')).to_have_count(0)
+        p.context.route(WECHAT_SUPPORT, lambda route: route.fulfill(body='WeChat handoff'))
+        with p.context.expect_event('request', predicate=lambda req: req.url == WECHAT_SUPPORT):
+            quote.click()
+        for page in p.context.pages:
+            if page != p:
+                page.close()
+        if p.url == WECHAT_SUPPORT:
+            p.go_back()
+        language.click()
+        expect(quote).to_have_attribute('href', english_href)
+        expect(quote).to_have_accessible_name(re.compile('WhatsApp'))
+
+    def test_chinese_booking_and_private_trip_use_the_same_official_account(self):
+        p = self.page
+        p.goto(self.base + '/booking.html?mock=pending')
+        p.locator('[data-vehicle-select="LUXURY_SEDAN_5"]').click()
+        p.locator('#bk-pname').fill('Private Rider')
+        p.locator('[data-ly-lang-toggle]:visible').first.click()
+        action = p.locator('.bk-concierge-actions [data-bk-chat]').first
+        expect(action).to_have_attribute('href', WECHAT_SUPPORT)
+        p.locator('#bk-pax').fill('22')
+        expect(p.locator('[data-capacity-hint] a').first).to_have_attribute('href', WECHAT_SUPPORT)
+        expect(p.locator('#booking-app a[href*="wa.me"]')).to_have_count(0)
+
+        token = 'C' * 64
+        p.route('**/website-bookings/trip', lambda route: route.fulfill(json={
+            'bookingNo': 'PRIVATE-REF', 'state': 'QUOTED_PENDING', 'quote': {'total': 800, 'currency': 'CNY'}
+        }))
+        p.goto(self.base + '/trip.html#' + token)
+        reply = p.locator('.trip-contact .trip-primary')
+        expect(reply).to_have_attribute('href', WECHAT_SUPPORT)
+        expect(reply).to_have_accessible_name(re.compile('微信'))
+        expect(p.locator('#trip-content a[href*="wa.me"]')).to_have_count(0)
+        p.locator('#trip-language').click()
+        expect(reply).to_have_accessible_name('Reply to the quote on WhatsApp')
+        whatsapp = urlsplit(reply.get_attribute('href'))
+        self.assertEqual(whatsapp.hostname, 'wa.me')
+        self.assertIn('PRIVATE-REF', parse_qs(whatsapp.query)['text'][0])
+        self.assertNotIn(token, whatsapp.query)
+
     def test_pinch_upgrades_only_the_selected_car_photo(self):
         p = self.page
         device = p.context.new_cdp_session(p)
@@ -371,7 +433,7 @@ class BookingInteractions(unittest.TestCase):
         expect(p.locator('.bk-stage')).to_have_attribute('data-stage-key', 'BUSINESS_MPV_7')
         expect(p.locator('#bk-pname')).to_have_value("Test Rider")
         p.locator('#bk-pax').fill("22")
-        url = p.locator('[data-capacity-hint] [data-bk-whatsapp]').get_attribute('href')
+        url = p.locator('[data-capacity-hint] [data-bk-chat]').get_attribute('href')
         self.assertIn("Passengers · 22", parse_qs(urlsplit(url).query)["text"][0])
 
     def check_submission(self, mode):
@@ -526,7 +588,8 @@ class BookingInteractions(unittest.TestCase):
         p.locator('[data-vehicle-select="LUXURY_SEDAN_5"]').click()
         p.locator('#bk-pname').fill("Private Passenger")
         p.locator('#bk-pphone').fill("13800000000")
-        link = urlsplit(p.locator('[data-bk-whatsapp]').get_attribute('href'))
+        manual_quote = p.locator('.bk-concierge-actions [data-bk-chat]')
+        link = urlsplit(manual_quote.get_attribute('href'))
         self.assertEqual((link.scheme, link.netloc, link.path), ("https", "wa.me", "/8615822918415"))
         message = parse_qs(link.query)['text'][0]
         self.assertIn("Luxury Sedan", message)
@@ -534,7 +597,7 @@ class BookingInteractions(unittest.TestCase):
             self.assertNotIn(private, message)
         p.context.route("https://wa.me/**", lambda route: route.fulfill(body="WhatsApp test destination", content_type="text/html"))
         with p.expect_popup() as popup:
-            p.locator('[data-bk-whatsapp]').click()
+            manual_quote.click()
         popup.value.wait_for_url("https://wa.me/**")
         destination = urlsplit(popup.value.url)
         self.assertEqual((destination.netloc, destination.path), (link.netloc, link.path))
@@ -597,6 +660,11 @@ class BookingInteractions(unittest.TestCase):
         target = urlsplit(p.get_by_role('link', name='Find my booking').get_attribute('href'))
         self.assertEqual((target.hostname, target.path), ('wa.me', '/8615822918415'))
         self.assertNotIn('Test Passenger', target.query)
+        language = p.locator('[data-ly-lang-toggle]:visible').first
+        language.click()
+        expect(p.locator('#booking-app a[href="' + WECHAT_SUPPORT + '"]')).to_be_visible()
+        expect(p.locator('#booking-app a[href*="wa.me"]')).to_have_count(0)
+        language.click()
         p.get_by_role('link', name='View my trips').click()
         expect(p.get_by_role('link', name='Contact us on WhatsApp')).to_be_visible()
 

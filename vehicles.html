@@ -411,7 +411,7 @@
     html { scroll-behavior: auto; }
   }
 
-  /* ─── FAB Group with QR popover · 替代旧 .fab-glass ─── */
+  /* ─── Floating contact links · 替代旧 .fab-glass ─── */
   /* 2026-06-06 FAB safe area */
   .fab-group {
     position: fixed;
@@ -431,16 +431,14 @@
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
+    text-transform: none;
     color: white;
     border-radius: var(--r-pill);
     transition: transform var(--dur-spring) var(--ease-spring), box-shadow var(--dur-base) var(--ease-ios);
     text-decoration: none;
   }
-  .fab-pill svg { width: 16px; height: 16px; transition: transform var(--dur-base) var(--ease-spring-soft); }
   .fab-pill:hover { transform: translateY(-2px) scale(1.04); }
   .fab-pill:active { transform: scale(0.96); }
-  .fab-pill:hover svg { transform: translateX(3px); }
 
   .fab-popover {
     width: 260px;
@@ -462,37 +460,7 @@
     pointer-events: auto;
   }
 
-  .fab-qr-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .fab-qr {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-  .fab-qr img {
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: var(--r-md);
-    background: white;
-    padding: 4px;
-    display: block;
-    box-sizing: border-box;
-  }
-  .fab-qr-label {
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.72);
-    font-weight: 500;
-  }
   .fab-contact-row {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255,255,255,0.1);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -1365,20 +1333,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
 
 
-<!-- ─── Floating Action Button with QR popover · hover 浮现微信 + WhatsApp 二维码 ─── -->
+<!-- Contact the concierge -->
 <div class="fab-group">
-  <!-- Popover · 液态玻璃卡片，含 2 个 QR + 电话邮箱 -->
   <div class="fab-popover liquid-glass-dark">
-    <div class="fab-qr-grid">
-      <div class="fab-qr">
-        <img src="/images/wechat-qr.png" alt="WeChat QR code" loading="lazy">
-        <span class="fab-qr-label"><span class="lang-en">WeChat</span><span class="lang-cn">微信</span></span>
-      </div>
-      <div class="fab-qr">
-        <img src="/images/whatsapp-qr.png" alt="WhatsApp QR code" loading="lazy">
-        <span class="fab-qr-label">WhatsApp</span>
-      </div>
-    </div>
     <div class="fab-contact-row">
       <a href="tel:+8615822918415" class="fab-contact-link">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -1391,10 +1348,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
     </div>
   </div>
 
-  <!-- The pill (主按钮) -->
-  <a href="/contact.html" class="fab-pill liquid-glass-dark">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    <span class="lang-en">Enquire</span><span class="lang-cn">立即咨询</span>
+  <a href="tel:+8615822918415" data-support-chat class="fab-pill liquid-glass-dark">
+    <img data-support-icon hidden alt="" width="24" height="24">
+    <span data-support-name><span class="lang-en">Call us</span><span class="lang-cn">拨打电话</span></span>
   </a>
 </div>
 
@@ -1526,5 +1482,7 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
   })();
 </script>
   <script defer src="/assets/brand-nav.js?v=20261203nav3"></script>
+  <script defer src="/assets/support-channel.js"></script>
+  <script defer src="/assets/content-support.js"></script>
 </body>
 </html>
