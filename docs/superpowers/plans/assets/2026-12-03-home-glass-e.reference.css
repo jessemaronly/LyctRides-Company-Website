@@ -1,0 +1,73 @@
+/* ===== Variant E · clearer glass bar, glass popovers, centered dock, one-time light sweep ===== */
+@media (min-width:960px){
+  /* 1. Glass material lives on ::before so popovers inside the bar can blur the photo too (no nested backdrop root) */
+  .home-hero__dock .bw-glass-bar{
+    background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;
+    border:1px solid rgba(255,255,255,.62);
+    box-shadow:0 24px 60px -24px rgba(0,10,30,.55),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.18);
+    padding:16px 22px 18px;
+  }
+  .home-hero__dock .bw-glass-bar::before{
+    z-index:0;border-radius:inherit;
+    background:
+      linear-gradient(115deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,0) 38%),
+      linear-gradient(180deg,rgba(255,255,255,var(--bar-top,.50)),rgba(244,242,236,var(--bar-bottom,.36)));
+    -webkit-backdrop-filter:blur(var(--bar-blur,16px)) saturate(170%) brightness(1.06);
+    backdrop-filter:blur(var(--bar-blur,16px)) saturate(170%) brightness(1.06);
+  }
+  .home-hero__dock .bw-label{color:rgba(11,31,58,.74);font-weight:500}
+  .home-hero__dock .bw-underline-ctrl{border-bottom-color:rgba(11,31,58,.30)}
+  .home-hero__dock .bw-underline-ctrl :is(input,button,span){text-shadow:0 0 10px rgba(255,255,255,.55)}
+  .home-hero__dock .bw-subpill{background:rgba(255,255,255,.42)}
+  .home-hero__dock .bw-jelly-seg{background:rgba(255,255,255,.46);border-color:rgba(255,255,255,.6)}
+  .home-hero__dock .bw-help-line{background:rgba(255,255,255,.46)}
+
+  /* 3. Dock position: centered composition */
+  body.e-center .home-hero__dock{bottom:auto;top:auto;top:calc(50% + 40px);transform:translateY(-50%)}
+  body.e-low .home-hero__dock{bottom:9vh}
+
+  /* 3. Attention: one soft light sweep across the glass after the entrance, then rest */
+  .home-hero__dock .bw-glass-bar::after{
+    content:"";position:absolute;inset:-1.5px;border-radius:inherit;pointer-events:none;z-index:2;padding:2.5px;filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px rgba(232,206,140,.55));
+    background:linear-gradient(100deg,transparent 38%,rgba(255,255,255,1) 47%,rgba(240,214,150,1) 50%,rgba(255,255,255,1) 53%,transparent 62%) no-repeat;
+    background-size:300% 100%;background-position:130% 0;opacity:0;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .home-hero__dock .bw-glass-bar::after{animation:eSweep 2.2s cubic-bezier(.45,0,.2,1) 1.9s 1 both}
+    .home-hero__dock .bw-submit-btn{animation:eGlow 2.4s ease-in-out 2.8s 2 both}
+  }
+}
+@keyframes eSweep{0%{opacity:0;background-position:130% 0}12%{opacity:1}88%{opacity:1}100%{opacity:0;background-position:-30% 0}}
+@keyframes eGlow{0%,100%{box-shadow:0 8px 20px -8px rgba(11,31,58,.65)}50%{box-shadow:0 8px 20px -8px rgba(11,31,58,.65),0 0 0 6px rgba(200,164,74,.22)}}
+
+/* 2. Popovers: same glass, no card-in-card, brand focus ring */
+.home-hero__dock :is(.bw-picker-panel,.bw-address-results,.bw-drawer){
+  background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(247,245,240,.76));
+  -webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);
+  border:1px solid rgba(255,255,255,.72);border-radius:20px;
+  box-shadow:0 28px 64px -22px rgba(0,10,30,.5),inset 0 1px 0 rgba(255,255,255,.95);
+  color:var(--lyct-ink);padding:10px;
+}
+.home-hero__dock .bw-drawer{padding:14px}
+.home-hero__dock .bw-cal{background:transparent;border:0;padding:0;max-width:none}
+.home-hero__dock .bw-cal__head{border-bottom-color:rgba(11,31,58,.10)}
+.home-hero__dock .bw-cal__nav{border-color:rgba(11,31,58,.16);background:rgba(255,255,255,.5)}
+.home-hero__dock .bw-cal__day:hover:not(:disabled),
+.home-hero__dock :is(.bw-picker-panel li,.bw-address-results li):hover,
+.home-hero__dock :is(.bw-picker-panel li,.bw-address-results li)[aria-selected="true"]{background:rgba(11,31,58,.07)}
+.home-hero__dock .bw-cal__day.is-selected{background:var(--lyct-navy);color:#fff;outline:none;box-shadow:0 6px 14px -6px rgba(11,31,58,.6)}
+.home-hero__dock .bw-cal__day:focus-visible{outline:2px solid var(--lyct-navy);outline-offset:2px}
+.home-hero__dock .bw-picker-search{
+  height:40px;padding:0 14px;border:1px solid rgba(11,31,58,.14);border-radius:999px;
+  background:rgba(255,255,255,.62);color:var(--lyct-ink);outline:none;
+}
+.home-hero__dock .bw-picker-search:focus{border-color:var(--lyct-navy);box-shadow:0 0 0 3px rgba(11,31,58,.14)}
+.home-hero__dock .bw-picker-panel li{padding:9px 12px;border-radius:12px}
+
+.home-hero__dock .bw-address-results small{color:rgba(27,31,39,.66)}
+.home-hero__dock .bw-picker-empty{color:rgba(27,31,39,.66)}
+@media (min-width:960px){
+  .home-hero__dock .bw-underline-ctrl input::placeholder{color:rgba(27,31,39,.58)}
+}
