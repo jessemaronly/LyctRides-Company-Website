@@ -4,12 +4,12 @@
   text-decoration: underline; text-underline-offset: 3px; padding-block: 8px;
 }
 .bk-stage-meta .bk-concierge-actions { justify-content: center; }
-a[data-fare-chat], .bk-cap-warn a[data-bk-whatsapp] { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--lyct-navy); font-size: .875rem; text-underline-offset: 3px; }
-.bk-concierge-actions a[data-bk-whatsapp] {
+a[data-fare-chat], .bk-cap-warn a[data-bk-chat] { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--lyct-navy); font-size: .875rem; text-underline-offset: 3px; }
+.bk-concierge-actions a[data-bk-chat] {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px;
   color: var(--lyct-paper); background: var(--lyct-navy); border-radius: 999px; text-decoration: none;
 }
-.bk-concierge-actions a[data-bk-whatsapp]:hover { background: var(--lyct-navy-hover); }
+.bk-concierge-actions a[data-bk-chat]:hover { background: var(--lyct-navy-hover); }
 .bk-concierge-dialog {
   color: var(--lyct-navy); background: var(--lyct-white); border: 1px solid var(--lyct-line); border-radius: 20px;
   margin: auto; padding: clamp(18px, 4vw, 30px); width: min(460px, calc(100vw - 24px));

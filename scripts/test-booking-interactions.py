@@ -15,6 +15,8 @@ from urllib.parse import parse_qs, unquote_plus, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 
+WECHAT_SUPPORT = "https://work.weixin.qq.com/kfid/kfcbf7e794194544e2e"
+
 GOOGLE_REQUEST = re.compile(
     r"^https?://(?:[^/]+\.)?(?:googletagmanager\.com|google-analytics\.com|"
     r"doubleclick\.net|google\.com|googleadservices\.com)/"
@@ -429,7 +431,11 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(p.url).query), {"mock": ["ok"]})
         p.locator('[data-seat-group="7"]').click()
         p.locator('.bk-tier-picker [data-vehicle-select="LUXURY_MPV_7"]').click()
-        expect(p.locator('.bk-stage-car')).to_have_attribute("src", "/assets/booking/vehicles/alphard.png")
+        photo = p.locator('.bk-stage-car')
+        expect(photo).to_have_attribute("src", "/assets/fleet/2026-12/alphard-autohome-960.png")
+        expect(photo).to_have_attribute("alt", "Toyota Alphard")
+        selected_url = photo.evaluate("async img => { await img.decode(); return img.currentSrc; }")
+        self.assertRegex(urlsplit(selected_url).path, r"^/assets/fleet/2026-12/alphard-autohome-(480|960|1600|2400)\.webp$")
         p.locator('#bk-pname').fill("Test Rider")
         p.locator('#bk-pphone').fill("13800000000")
         for field in ("consentTerms", "consentPrivacy"):
@@ -439,6 +445,10 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(p.url).query), {"mock": ["ok"]})
         p.reload()
         expect(p.locator('.bk-confirmed')).to_contain_text("Luxury MPV")
+        p.locator('[data-ly-lang-toggle]:visible').first.click()
+        receipt = p.locator('.bk-confirmed')
+        expect(receipt.locator('.bk-concierge-actions [data-bk-chat]')).to_have_attribute('href', WECHAT_SUPPORT)
+        expect(receipt.locator('a[href*="wa.me"]')).to_have_count(0)
 
     def test_receipt_contact_notice_at_four_hour_boundary(self):
         p = self.page
@@ -618,6 +628,89 @@ class BookingInteractions(unittest.TestCase):
         chat.close()
         expect(p.locator('[data-addr-input=origin]')).to_have_value("Private pickup")
 
+    def test_language_switch_changes_the_website_quote_channel(self):
+        p = self.page
+        p.goto(self.base + '/?mock=ok')
+        quote = p.locator('[data-bw-quote]')
+        english_href = quote.get_attribute('href')
+        self.assertEqual(urlsplit(english_href).hostname, 'wa.me')
+        expect(quote.locator('img')).to_have_attribute('src', '/assets/booking/whatsapp-brand.svg')
+        language = p.locator('[data-ly-lang-toggle]:visible').first
+        language.click()
+        expect(quote).to_have_attribute('href', WECHAT_SUPPORT)
+        expect(quote).to_have_accessible_name(re.compile('微信'))
+        wechat_icon = quote.locator('img')
+        expect(wechat_icon).to_have_attribute('src', '/assets/booking/wechat-brand.svg')
+        self.assertGreater(wechat_icon.evaluate('async img => { await img.decode(); return img.naturalWidth; }'), 0)
+        expect(p.locator('.bw-help-line a[href*="wa.me"]')).to_have_count(0)
+        p.context.route(WECHAT_SUPPORT, lambda route: route.fulfill(body='WeChat handoff'))
+        with p.context.expect_event('request', predicate=lambda req: req.url == WECHAT_SUPPORT):
+            quote.click()
+        for page in p.context.pages:
+            if page != p:
+                page.close()
+        if p.url == WECHAT_SUPPORT:
+            p.go_back()
+        language.click()
+        expect(quote).to_have_attribute('href', english_href)
+        expect(quote).to_have_accessible_name(re.compile('WhatsApp'))
+
+    def test_chinese_booking_and_private_trip_use_the_same_official_account(self):
+        p = self.page
+        p.goto(self.base + '/booking.html?mock=pending')
+        p.locator('[data-vehicle-select="LUXURY_SEDAN_5"]').click()
+        p.locator('#bk-pname').fill('Private Rider')
+        p.locator('[data-ly-lang-toggle]:visible').first.click()
+        action = p.locator('.bk-concierge-actions [data-bk-chat]').first
+        expect(action).to_have_attribute('href', WECHAT_SUPPORT)
+        p.locator('#bk-pax').fill('22')
+        expect(p.locator('[data-capacity-hint] a').first).to_have_attribute('href', WECHAT_SUPPORT)
+        expect(p.locator('#booking-app a[href*="wa.me"]')).to_have_count(0)
+
+        token = 'C' * 64
+        p.route('**/website-bookings/trip', lambda route: route.fulfill(json={
+            'bookingNo': 'PRIVATE-REF', 'state': 'QUOTED_PENDING', 'quote': {'total': 800, 'currency': 'CNY'}
+        }))
+        p.goto(self.base + '/trip.html#' + token)
+        reply = p.locator('.trip-contact .trip-primary')
+        expect(reply).to_have_attribute('href', WECHAT_SUPPORT)
+        expect(reply).to_have_accessible_name(re.compile('微信'))
+        expect(p.locator('#trip-content a[href*="wa.me"]')).to_have_count(0)
+        p.locator('#trip-language').click()
+        expect(reply).to_have_accessible_name('Reply to the quote on WhatsApp')
+        whatsapp = urlsplit(reply.get_attribute('href'))
+        self.assertEqual(whatsapp.hostname, 'wa.me')
+        self.assertIn('PRIVATE-REF', parse_qs(whatsapp.query)['text'][0])
+        self.assertNotIn(token, whatsapp.query)
+
+    def test_pinch_upgrades_only_the_selected_car_photo(self):
+        p = self.page
+        device = p.context.new_cdp_session(p)
+        device.send("Emulation.setDeviceMetricsOverride", {
+            "width": 390, "height": 844, "deviceScaleFactor": 3, "mobile": True
+        })
+        device.send("Emulation.setTouchEmulationEnabled", {"enabled": True, "maxTouchPoints": 5})
+        files = []
+        p.on("request", lambda req: files.append(req.url) if "/assets/fleet/" in req.url else None)
+        p.goto(self.base + "/booking.html?mock=ok", wait_until="domcontentloaded")
+        image = p.locator(".bk-stage-car")
+        asset = self.base + "/assets/fleet/2026-12/han-l-"
+        expect(image).to_have_js_property("currentSrc", asset + "960.webp")
+        image.evaluate("img => img.scrollIntoView({block: 'center', behavior: 'instant'})")
+        box = image.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        for i, spread in enumerate(range(40, 77, 6)):
+            device.send("Input.dispatchTouchEvent", {
+                "type": "touchMove" if i else "touchStart",
+                "touchPoints": [{"id": 1, "x": x-spread, "y": y}, {"id": 2, "x": x+spread, "y": y}],
+            })
+            p.evaluate("() => new Promise(requestAnimationFrame)")
+        device.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        self.assertGreater(p.evaluate("visualViewport.scale"), 1.25)
+        expect(image).to_have_js_property("currentSrc", asset + "1600.webp")
+        expect(p.locator(".bk-stage")).to_have_attribute("data-stage-key", "COMFORT_SEDAN")
+        self.assertEqual(files, [asset + "960.webp", asset + "1600.webp"])
+
     def test_capacity_suggestion_preserves_booking_and_large_party_can_request_help(self):
         p = self.page
         p.goto(self.base + "/booking.html?mock=ok")
@@ -632,7 +725,7 @@ class BookingInteractions(unittest.TestCase):
         expect(p.locator('.bk-stage')).to_have_attribute('data-stage-key', 'BUSINESS_MPV_7')
         expect(p.locator('#bk-pname')).to_have_value("Test Rider")
         p.locator('#bk-pax').fill("22")
-        url = p.locator('[data-capacity-hint] [data-bk-whatsapp]').get_attribute('href')
+        url = p.locator('[data-capacity-hint] [data-bk-chat]').get_attribute('href')
         self.assertIn("Passengers · 22", parse_qs(urlsplit(url).query)["text"][0])
 
     def check_submission(self, mode):
@@ -678,13 +771,12 @@ class BookingInteractions(unittest.TestCase):
         p.locator('#bk-bname').fill("Test Assistant")
         p.locator('#bk-bphone').fill("００８５２ ５１２３ ４５６７")
         p.locator('#bk-pname').fill("Test Passenger")
-        p.locator('[data-f="passengerDial"]').select_option("international")
         p.locator('#bk-pphone').fill("1512345678")
         p.locator('#bk-flight').fill("LH731")
         for key in ("consentTerms", "consentPrivacy"):
             p.locator(f'[data-f="{key}"]').check()
         p.locator('#bk-submit-form [type=submit]').click()
-        expect(p.locator('[data-ferr="passengerPhone"]')).to_contain_text("country code")
+        expect(p.locator('[data-ferr="passengerPhone"]')).to_contain_text("11-digit")
         p.locator('#bk-pphone').fill("0049 151 234 5678")
         p.evaluate("""() => {
           const submit = LyctBookingApi.submit.bind(LyctBookingApi);
@@ -697,6 +789,151 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(sent["orderType"], "AIRPORT_PICKUP_INTL")
         self.assertEqual(sent["passenger"]["phone"], "+491512345678")
         self.assertEqual(sent["booker"]["phone"], "+85251234567")
+
+    def test_country_picker_search_keyboard_and_shared_dial_draft(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?mock=ok")
+        field = p.locator('[data-dial-picker="passenger"]')
+        toggle = field.locator('[data-dial-toggle]')
+        expect(field).to_have_css("border-color", "rgb(135, 131, 119)")
+        toggle.click()
+        search = field.get_by_role('combobox')
+        expect(search).to_have_attribute("type", "text")
+        expect(search).to_have_attribute("inputmode", "search")
+        search.fill("Palestine")
+        expect(field.get_by_role('option')).to_have_text("Palestine+970")
+        expect(field.get_by_role('option', name=re.compile(r'Other \('))).to_have_count(0)
+        for query in ("香港", "Hong Kong"):
+            search.fill(query)
+            expect(field.locator('[role=option][data-iso=HK]')).to_contain_text("Hong Kong, China")
+        search.press("ArrowDown")
+        search.press("Enter")
+        expect(toggle).to_contain_text("+852")
+        toggle.click()
+        search.fill("ca")
+        field.locator('[role=option][data-iso=CA]').click()
+        phone = p.locator('#bk-pphone')
+        phone.fill("+1 416 555 0100")
+        phone.blur()
+        expect(toggle).to_contain_text("CA")
+        p.reload()
+        expect(toggle).to_contain_text("CA")
+        toggle.click()
+        search.press("Escape")
+        expect(toggle).to_be_focused()
+        p.evaluate("localStorage.setItem('lyct-lang','zh-CN')")
+        p.reload()
+        toggle.click()
+        search.fill("Hong Kong")
+        expect(field.locator('[role=option][data-iso=HK]')).to_contain_text("中国香港")
+        search.fill("巴勒斯坦")
+        expect(field.get_by_role('option')).to_have_text("巴勒斯坦+970")
+
+    def test_pasted_international_phone_submits_with_detected_code(self):
+        p = self.page
+        p.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=self.base)
+        cases = [
+            ("paste", "+44 (0)20 7946 0958", "GB", "+442079460958"),
+            ("type", "0044 (0)20 7946 0958", "GB", "+442079460958"),
+            ("paste", "+44 020 7946 0958", "GB", "+442079460958"),
+            ("type", "+44 020 7946 0958", "GB", "+442079460958"),
+            ("paste", "+39 (0)6 6981 2345", "IT", "+390669812345"),
+            ("paste", "+47 01234567", "NO", "+4701234567"),
+            ("paste", "+250 0788 123 456", "RW", "+2500788123456"),
+            ("offline list", "+44 (0)20 7946 0958", None, "+442079460958"),
+        ]
+        for action, value, iso, expected in cases:
+            with self.subTest(action=action, value=value):
+                p.goto(self.base + "/booking.html?mock=ok&new=1")
+                p.locator('.bk-stage').wait_for()
+                phone = p.locator('#bk-pphone')
+                field = p.locator('[data-dial-picker=passenger]')
+                if action == "type":
+                    field.locator('[data-dial-toggle]').click()
+                    field.get_by_role('option').first.wait_for()
+                    field.get_by_role('combobox').press("Escape")
+                    phone.press_sequentially(value)
+                else:
+                    if action == "offline list":
+                        p.route("**/data/dial-codes.json*", lambda route: route.abort())
+                    p.evaluate("text => navigator.clipboard.writeText(text)", value)
+                    phone.press("ControlOrMeta+v")
+                if iso:
+                    expect(field.locator('[data-dial-toggle]')).to_contain_text(iso)
+                p.locator('#bk-pname').fill("Test Passenger")
+                p.locator('#bk-flight').fill("BA123")
+                for key in ("consentTerms", "consentPrivacy"):
+                    p.locator(f'[data-f="{key}"]').check()
+                p.evaluate("""() => {
+                  const submit = LyctBookingApi.submit.bind(LyctBookingApi);
+                  LyctBookingApi.submit = body => { window.sentPhone = body.passenger.phone; return submit(body); };
+                }""")
+                p.locator('#bk-submit-form [type=submit]').click()
+                expect(p.locator('.bk-confirmed')).to_be_visible(timeout=15000)
+                self.assertEqual(p.evaluate("window.sentPhone"), expected)
+
+    def test_country_search_survives_pending_quote(self):
+        p = self.page
+        def hold_quote(route):
+            response = route.fetch()
+            route.fulfill(response=response, body=response.text() + """
+              const quote = LyctBookingApi.quote.bind(LyctBookingApi);
+              LyctBookingApi.quote = async body => {
+                const pending = quote(body);
+                await new Promise(resolve => window.releaseQuote = resolve);
+                return pending;
+              };
+            """)
+        p.route("**/assets/booking/api.js*", hold_quote)
+        p.goto(self.base + "/booking.html?mock=ok")
+        p.wait_for_function("typeof releaseQuote === 'function'")
+        picker = p.locator('[data-dial-picker=passenger]')
+        picker.locator('[data-dial-toggle]').click()
+        search = picker.get_by_role('combobox')
+        search.fill("Hong Kong")
+        expect(picker.locator('[data-iso=HK]')).to_be_visible()
+        search.press("ArrowDown")
+        p.evaluate("releaseQuote()")
+        expect(p.locator('.bk-stage-car')).to_be_visible()
+        expect(search).to_be_focused()
+        expect(search).to_have_value("Hong Kong")
+        search.press("Enter")
+        expect(picker.locator('[data-dial-toggle]')).to_contain_text("+852")
+
+    def test_stepper_limits_keyboard_capacity_and_focus(self):
+        p = self.page
+        p.set_viewport_size({"width": 390, "height": 844})
+        p.goto(self.base + "/booking.html?mock=ok")
+        for field_id, minimum in [('bk-pax', 1), ('bk-lug', 0)]:
+            field = p.locator('#' + field_id)
+            dec = p.locator(f'[aria-controls={field_id}][data-count-step="-1"]')
+            inc = p.locator(f'[aria-controls={field_id}][data-count-step="1"]')
+            field.fill(str(minimum))
+            expect(field).to_be_focused()
+            expect(field).to_have_css("box-shadow", "none")
+            expect(field).to_have_css("outline-style", "none")
+            expect(field).to_have_css("border-color", "rgba(0, 0, 0, 0)")
+            expect(field.locator('..')).to_have_css("border-color", "rgb(11, 31, 58)")
+            expect(dec).to_be_disabled()
+            inc.click()
+            expect(field).to_have_value(str(minimum + 1))
+            field.press("ArrowDown")
+            expect(dec).to_be_disabled()
+            field.fill("59")
+            field.press("ArrowUp")
+            expect(inc).to_be_disabled()
+            dec.click()
+            expect(field).to_have_value("59")
+            self.assertGreaterEqual(inc.bounding_box()["width"], 44)
+        p.locator('#bk-lug').fill("2")
+        p.locator('#bk-pax').fill("12")
+        expect(p.locator('.bk-cap-warn')).to_be_visible()
+        p.locator('#bk-pax').fill("2")
+        expect(p.locator('.bk-cap-note')).to_contain_text("4 passengers")
+        p.locator('#bk-pname').focus()
+        expect(p.locator('#bk-pname')).to_have_css("border-color", "rgb(11, 31, 58)")
+        expect(p.locator('.bk-stage-model')).to_have_text("BYD Han or similar")
+        expect(p.locator('.bk-info-chip').first).to_have_attribute("aria-label", "Up to 4 passengers")
 
     def test_mainland_phone_and_advisory_flight_validation(self):
         p = self.page
@@ -787,7 +1024,8 @@ class BookingInteractions(unittest.TestCase):
         p.locator('[data-vehicle-select="LUXURY_SEDAN_5"]').click()
         p.locator('#bk-pname').fill("Private Passenger")
         p.locator('#bk-pphone').fill("13800000000")
-        link = urlsplit(p.locator('[data-bk-whatsapp]').get_attribute('href'))
+        manual_quote = p.locator('.bk-concierge-actions [data-bk-chat]')
+        link = urlsplit(manual_quote.get_attribute('href'))
         self.assertEqual((link.scheme, link.netloc, link.path), ("https", "wa.me", "/8615822918415"))
         message = parse_qs(link.query)['text'][0]
         self.assertIn("Luxury Sedan", message)
@@ -795,7 +1033,7 @@ class BookingInteractions(unittest.TestCase):
             self.assertNotIn(private, message)
         p.context.route("https://wa.me/**", lambda route: route.fulfill(body="WhatsApp test destination", content_type="text/html"))
         with p.expect_popup() as popup:
-            p.locator('[data-bk-whatsapp]').click()
+            manual_quote.click()
         popup.value.wait_for_url("https://wa.me/**")
         destination = urlsplit(popup.value.url)
         self.assertEqual((destination.netloc, destination.path), (link.netloc, link.path))
@@ -868,6 +1106,11 @@ class BookingInteractions(unittest.TestCase):
         target = urlsplit(p.get_by_role('link', name='Find my booking').get_attribute('href'))
         self.assertEqual((target.hostname, target.path), ('wa.me', '/8615822918415'))
         self.assertNotIn('Test Passenger', target.query)
+        language = p.locator('[data-ly-lang-toggle]:visible').first
+        language.click()
+        expect(p.locator('#booking-app a[href="' + WECHAT_SUPPORT + '"]')).to_be_visible()
+        expect(p.locator('#booking-app a[href*="wa.me"]')).to_have_count(0)
+        language.click()
         p.get_by_role('link', name='View my trips').click()
         expect(p.get_by_role('link', name='Contact us on WhatsApp')).to_be_visible()
 
