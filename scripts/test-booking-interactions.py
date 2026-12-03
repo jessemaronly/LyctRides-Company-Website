@@ -302,7 +302,7 @@ class BookingInteractions(unittest.TestCase):
         p = self.page
         token = "A" * 64
         responses = [
-            {"bookingNo": "WEB-TEST", "state": "QUOTED_PENDING", "useTime": "2027-01-02T10:00:00+08:00",
+            {"bookingNo": "WEB-TEST", "state": "QUOTED_PENDING", "useTime": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
              "orderType": "CITY_TRIP", "vehicleType": "BUSINESS_MPV_7", "originCity": "广州",
              "estimate": {"total": 600, "currency": "CNY"}, "quote": {"total": 680, "currency": "CNY"}},
             {"bookingNo": "WEB-TEST", "state": "CONVERTED", "order": {"state": "ASSIGNED", "publicNo": "TRIP-TEST"}},
@@ -340,6 +340,70 @@ class BookingInteractions(unittest.TestCase):
         p.get_by_role("link", name="My trips on this device").click()
         expect(p.get_by_role("link", name="WEB-TEST", exact=False)).to_be_visible()
         expect(p.get_by_role("link", name="Email the concierge")).to_be_visible()
+
+    def test_completed_round_trip_expires_thirty_days_after_return(self):
+        p = self.page
+        now = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
+        p.clock.set_fixed_time(now)
+        token = "T" * 64
+        key = "lyct-guest-trip-v1:WEB-RETURN"
+        trip = {"bookingNo": "WEB-RETURN", "state": "CONVERTED", "order": {"state": "COMPLETED"},
+                "useTime": (now - timedelta(days=35)).isoformat(), "returnTime": (now - timedelta(days=29)).isoformat()}
+        p.route("**/website-bookings/trip", lambda route: route.fulfill(json=trip))
+        p.goto(self.base + "/trip.html#" + token)
+        save = p.get_by_role("button", name="Save trip on this device")
+        p.evaluate("""() => {
+          window.restoreStorage = Storage.prototype.setItem;
+          Storage.prototype.setItem = () => { throw new Error('Storage unavailable'); };
+        }""")
+        save.click()
+        expect(p.get_by_role("status").filter(has_text="Device storage unavailable")).to_be_visible()
+        p.evaluate("() => { Storage.prototype.setItem = window.restoreStorage; }")
+        save.click()
+        expect(p.get_by_role("status").filter(has_text="Saved on this device")).to_be_visible()
+        saved = p.evaluate("key => JSON.parse(localStorage.getItem(key))", key)
+        cutoff = now + timedelta(days=1)
+        self.assertEqual(saved["expires"], int(cutoff.timestamp() * 1000))
+        self.assertEqual(saved["returnTime"], trip["returnTime"])
+        p.clock.set_fixed_time(cutoff)
+        p.get_by_role("link", name="My trips on this device").click()
+        expect(p.get_by_text("No trips saved on this device.", exact=False)).to_be_visible()
+        p.goto(self.base + "/trip.html#" + token)
+        p.get_by_role("button", name="Save trip on this device").click()
+        expect(p.get_by_role("status").filter(has_text="30-day saving period")).to_be_visible()
+        self.assertIsNone(p.evaluate("key => localStorage.getItem(key)", key))
+        expect(p.get_by_role("heading", name="Ride completed")).to_be_visible()
+
+    def test_old_trip_links_and_missing_dates_keep_their_original_deadlines(self):
+        p = self.page
+        now = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
+        p.clock.set_fixed_time(now)
+        p.goto(self.base + "/trip.html")
+        rows = p.evaluate("""() => {
+          const day = 86400000, now = Date.now(), token = 'H'.repeat(64);
+          const at = days => new Date(now + days * day).toISOString();
+          const put = (ref, use, saved, expires) => localStorage.setItem('lyct-guest-trip-v1:' + ref,
+            JSON.stringify({ref, token, useTime:at(use), saved:now+saved*day, expires:now+expires*day}));
+          put('past', -31, -1, 29);
+          put('within', -29, -1, 29);
+          put('return', -35, -40, 15);
+          const api = window.LyctTripLinks;
+          api.remember({bookingNo:'invalid-return', viewToken:token, useTime:at(-29), returnTime:'invalid'});
+          api.remember({bookingNo:'undated', viewToken:token});
+          return Object.fromEntries(api.recent().map(row => [row.ref, (row.expires-now)/day]));
+        }""")
+        self.assertEqual(rows, {"within": 1, "return": 15, "invalid-return": 1, "undated": 30})
+        self.assertIsNone(p.evaluate("localStorage.getItem('lyct-guest-trip-v1:past')"))
+        self.assertEqual(p.evaluate("JSON.parse(localStorage.getItem('lyct-guest-trip-v1:within')).expires"),
+                         int((now + timedelta(days=1)).timestamp() * 1000))
+        p.clock.set_fixed_time(now + timedelta(days=5))
+        save_undated = "() => LyctTripLinks.remember({bookingNo:'undated', viewToken:'H'.repeat(64)})"
+        self.assertIs(p.evaluate(save_undated), True)
+        self.assertEqual(p.evaluate("JSON.parse(localStorage.getItem('lyct-guest-trip-v1:undated')).expires"),
+                         int((now + timedelta(days=30)).timestamp() * 1000))
+        p.clock.set_fixed_time(now + timedelta(days=30))
+        self.assertIsNone(p.evaluate(save_undated))
+        self.assertIsNone(p.evaluate("localStorage.getItem('lyct-guest-trip-v1:undated')"))
 
     def test_shared_receipt_address_without_local_receipt_uses_trip_recovery(self):
         p = self.page

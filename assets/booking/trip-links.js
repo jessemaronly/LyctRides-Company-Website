@@ -2,6 +2,7 @@
 (function (global) {
   'use strict';
   var PREFIX = 'lyct-guest-trip-v1:';
+  var RETENTION_MS = 30 * 86400000;
   var proofInMemory;
   function valid(token) { return typeof token === 'string' && /^[A-Za-z0-9_-]{64}$/.test(token); }
   // Demo links are recognised only on the same loopback hosts as the booking simulator.
@@ -38,27 +39,62 @@
     return proof;
   }
 
+  function plannedEnd(trip) {
+    var end = Date.parse(trip.returnTime);
+    return Number.isFinite(end) ? end : Date.parse(trip.useTime);
+  }
+
+  function storedTrip(key) {
+    var row;
+    try { row = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+    if (!row || !valid(row.token) || key !== PREFIX + row.ref ||
+        !Number.isFinite(row.expires) || !Number.isFinite(row.saved)) return null;
+    // Legacy rows omitted returnTime. If expiry was over 30 days after saving,
+    // the old writer used a future trip date (possibly the return) correctly.
+    if (!('returnTime' in row) && row.expires > row.saved + RETENTION_MS) return row;
+    var end = plannedEnd(row);
+    var expires = (Number.isFinite(end) ? end : row.saved) + RETENTION_MS;
+    if (row.expires > expires) {
+      row.expires = expires;
+      if (expires > Date.now()) {
+        try { localStorage.setItem(key, JSON.stringify(row)); } catch (_) {}
+      }
+    }
+    return row;
+  }
+
   function recent() {
     try {
       return Object.keys(localStorage).filter(function (key) { return key.startsWith(PREFIX); }).map(function (key) {
-        var row;
-        try { row = JSON.parse(localStorage.getItem(key)); } catch (_) {}
-        if (row && valid(row.token) && row.expires > Date.now() && key === PREFIX + row.ref) return row;
+        var row = storedTrip(key);
+        if (row && row.expires > Date.now()) return row;
         localStorage.removeItem(key);
         return null;
       }).filter(Boolean).sort(function (a, b) { return b.saved - a.saved; });
     } catch (_) { return []; }
   }
 
+  // The save button distinguishes an expired trip (null) from a failed write (false).
   function remember(receipt) {
-    if (!valid(receipt.viewToken) || !receipt.bookingNo) return;
+    if (!valid(receipt.viewToken) || !receipt.bookingNo) return false;
     var now = Date.now();
-    var expires = Math.max(now, Date.parse(receipt.returnTime || receipt.useTime) || now) + 30 * 86400000;
+    var end = plannedEnd(receipt);
+    var key = PREFIX + receipt.bookingNo;
     try {
-      localStorage.setItem(PREFIX + receipt.bookingNo, JSON.stringify({
-        token: receipt.viewToken, ref: receipt.bookingNo, useTime: receipt.useTime, expires: expires, saved: now
+      var expires = (Number.isFinite(end) ? end : now) + RETENTION_MS;
+      if (!Number.isFinite(end)) {
+        var existing = storedTrip(key);
+        if (existing && existing.token === receipt.viewToken) {
+          if (existing.expires > now) return true;
+          expires = existing.expires;
+        }
+      }
+      if (expires <= now) { forget(receipt.bookingNo); return null; }
+      localStorage.setItem(key, JSON.stringify({
+        token: receipt.viewToken, ref: receipt.bookingNo, useTime: receipt.useTime,
+        returnTime: receipt.returnTime || null, expires: expires, saved: now
       }));
-      recent().slice(12).forEach(function (old) { forget(old.ref); });
+      recent().filter(function (row) { return row.ref !== receipt.bookingNo; }).slice(11).forEach(function (old) { forget(old.ref); });
       return true;
     } catch (_) { return false; }
   }

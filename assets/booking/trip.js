@@ -110,10 +110,13 @@
     bar.append(refresh, links.shareButton(location.hash.slice(1), zh, 'bk-icon-button'));
     if (!links.recent().some(function (row) { return row.token === location.hash.slice(1); })) {
       var save = links.iconControl(button('', function () {
-        var ok = links.remember(Object.assign({}, trip, {viewToken:location.hash.slice(1)}));
-        var message = ok ? t('Saved on this device', '已保存到本机') : t('Device storage unavailable. Save your trip link instead.', '无法保存到本机，请保存行程链接。');
+        var ok = links.remember(trip);
+        var message = ok ? t('Saved on this device', '已保存到本机') : ok === null
+          ? t('The 30-day saving period for this trip has ended.', '本次行程的 30 天本机保存期限已结束。')
+          : t('Device storage unavailable. Save your trip link instead.', '无法保存到本机，请保存行程链接。');
         status.textContent = message;
-        if (ok) { links.iconControl(save, 'check', message); save.setAttribute('aria-disabled', 'true'); save.onclick = null; }
+        if (ok) links.iconControl(save, 'check', message);
+        if (ok !== false) { save.setAttribute('aria-disabled', 'true'); save.onclick = null; }
       }, 'trip-save'), 'save', t('Save trip on this device', '保存行程到本机'));
       save.dataset.tripAction = 'save';
       var status = node('span', '', 'trip-feedback'); status.setAttribute('role', 'status');
