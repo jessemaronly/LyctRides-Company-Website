@@ -139,10 +139,11 @@ html[lang^="zh"] .home-hero__title.ly-display {
     font-size: 19px;
   }
   .home-hero__dock {
+    --home-booking-bottom: clamp(56px, 9vh, 96px);
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 28px;
+    bottom: var(--home-booking-bottom);
     margin: 0 auto;
     padding: 0 32px;
   }
@@ -491,16 +492,20 @@ html[lang^="zh"] .home-hero__title.ly-display {
 }
 .bw-picker-button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bw-picker-panel {
-  position: absolute; z-index: 5; left: var(--picker-shift,0px); top: calc(100% + 4px);
-  width: min(280px, 84vw); padding: 8px; background: var(--lyct-white); color: var(--lyct-ink);
+  position: absolute; z-index: 5; left: var(--bw-panel-x, 0px); top: var(--bw-panel-y, 100%);
+  display: flex; flex-direction: column; width: min(280px, 84vw); max-height: var(--bw-panel-room, 100dvh);
+  padding: 10px; background: var(--lyct-white); color: var(--lyct-ink);
   border: 1px solid var(--lyct-line); border-radius: var(--r-md); box-shadow: 0 8px 30px rgba(11,31,58,.18);
 }
-.bw-picker-panel.opens-up { top: auto; bottom: calc(100% + 4px); }
 .bw-picker-panel[hidden] { display: none; }
-.bw-picker-search { width: 100%; font-size: 16px; border-radius: var(--r-sm); }
-.bw-picker-panel ul { list-style: none; margin: 4px 0 0; padding: 0; max-height: min(264px, 32vh); overflow-y: auto; }
-.bw-picker-panel li { padding: 10px; line-height: 1.4; cursor: pointer; border-radius: var(--r-sm); }
-.bw-picker-panel li:hover, .bw-picker-panel li[aria-selected="true"] { background: var(--lyct-paper); }
+.bw-picker-panel input.bw-picker-search {
+  flex: none; width: 100%; height: 40px; padding: 0 14px; border-radius: var(--r-pill);
+  font: inherit; font-size: 16px; color: var(--lyct-ink);
+  background: rgba(255,255,255,.62); border: 1px solid rgba(11,31,58,.14);
+}
+.bw-picker-panel input.bw-picker-search:focus { outline: none; border-color: var(--lyct-navy); box-shadow: 0 0 0 3px rgba(11,31,58,.14); }
+.bw-picker-panel ul { list-style: none; margin: 4px 0 0; padding: 0; min-height: 0; max-height: min(264px, 32vh); overflow-y: auto; }
+.bw-picker-panel li { padding: 9px 12px; line-height: 1.4; cursor: pointer; border-radius: 12px; }
 .bw-picker-empty:not(:empty) { padding: 10px; color: var(--lyct-muted); }
 .bw-row:focus-within { z-index: 3; }
 
@@ -524,25 +529,59 @@ html[lang^="zh"] .home-hero__title.ly-display {
   .bw-subpill { padding-inline: 8px; }
 }
 .home-hero__dock .bw-glass-bar {
-  background: linear-gradient(180deg, rgba(255,255,255,.70), rgba(248,246,241,.56));
-  border-color: rgba(255,255,255,.75);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
-  backdrop-filter: blur(26px) saturate(175%);
-  box-shadow: 0 30px 64px -26px rgba(0,10,30,.55), inset 0 1px 0 rgba(255,255,255,.98);
+  background: white;
+  border-color: rgba(255,255,255,.62);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 24px 60px -24px rgba(0,10,30,.55), inset 0 1px 0 rgba(255,255,255,.90);
 }
 .home-hero__dock .bw-jelly-seg {
-  background: rgba(255,255,255,.64);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
-  backdrop-filter: blur(22px) saturate(175%);
+  background: #ECE9E1;
 }
-.home-hero__dock .bw-jelly-btn { color: rgba(11,31,58,.82); }
+.home-hero__dock .bw-jelly-btn { color: var(--lyct-navy); }
 .home-hero__dock :is(.bw-jelly-btn,.bw-subpill)[aria-checked=true] { background: var(--lyct-navy); color: white; }
-.home-hero__dock .bw-subpill { background: rgba(255,255,255,.55); }
-.home-hero__dock .bw-label { color: rgba(27,31,39,.68); }
-.home-hero__dock .bw-underline-ctrl { border-bottom-color: rgba(11,31,58,.26); }
-@media (max-width: 959px) {
-  .home-hero__dock .bw-glass-bar { background: white; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .home-hero__dock .bw-jelly-seg { background: #ECE9E1; }
+.home-hero__dock .bw-label { color: var(--lyct-navy); }
+@media (min-width: 960px) {
+  .home-hero__dock .bw-glass-bar {
+    background: transparent;
+    padding: 16px 22px 18px;
+  }
+  /* The nested menus need a direct backdrop of the photo, so only this sibling layer blurs it. */
+  .home-hero__dock .bw-glass-bar::before {
+    z-index: 0;
+    background: linear-gradient(180deg, transparent 20%, rgba(255,255,255,.28) 54%, rgba(255,255,255,.30) 78%, transparent),
+      linear-gradient(115deg, rgba(255,255,255,.30), transparent 38%),
+      linear-gradient(180deg, rgba(255,255,255,.50), rgba(244,242,236,.36));
+    -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.06);
+    backdrop-filter: blur(16px) saturate(170%) brightness(1.06);
+  }
+  .home-hero__dock .bw-jelly-seg {
+    background: rgba(255,255,255,.46);
+    border-color: rgba(255,255,255,.60);
+    -webkit-backdrop-filter: blur(22px) saturate(175%);
+    backdrop-filter: blur(22px) saturate(175%);
+  }
+  .home-hero__dock .bw-subpill:not([aria-checked=true]) { background: rgba(255,255,255,.42); }
+  .home-hero__dock .bw-underline-ctrl { border-bottom-color: rgba(11,31,58,.30); }
+  .home-hero__dock .bw-label,
+  .home-hero__dock :is(.bw-input,.bw-trigger,.bw-picker-button) { text-shadow: 0 0 10px rgba(255,255,255,.55); }
+  .home-hero__dock :is(.bw-input,.bw-trigger,.bw-picker-button) {
+    color: var(--lyct-navy);
+    font-weight: 500;
+  }
+  .home-hero__dock .bw-input::placeholder,
+  .home-hero__dock [data-empty-value] {
+    color: var(--lyct-ink);
+    font-weight: 400;
+    opacity: .94;
+  }
+}
+@media (min-width: 960px) and (max-height: 759px) {
+  /* Keep the door and hands visible above the centered tabs on short laptop screens. */
+  .home-hero__dock .bw-seg-wrap { margin-bottom: 6px; }
+  .home-hero__dock .bw-glass-bar { padding-block: 10px 12px; }
+  .home-hero__dock .bw-subrow { margin-bottom: 6px; }
+  .home-hero__dock .bw-help-line { margin-top: 6px; }
 }
 
 .bw-chevron {
@@ -567,35 +606,63 @@ html[lang^="zh"] .home-hero__title.ly-display {
   box-shadow: 0 8px 20px -8px rgba(11, 31, 58, 0.65);
 }
 
-/* Show calendars and time choices above the desktop dock without moving it. */
+/* Inline date/time choices on small screens. Desktop popovers are anchored to the whole field. */
 .bw-drawer {
   position: relative; margin-top: 12px; padding: 12px; border-radius: var(--r-md);
   background: var(--lyct-night); animation: bwDrawerIn 180ms ease;
 }
 .bw-glass-bar--light .bw-drawer { background: var(--lyct-white); }
 @media (min-width: 960px) {
-  .home-hero__dock .bw-drawer {
-    position: absolute; z-index: 4; right: 0; bottom: calc(100% + 8px);
-    width: 380px; max-height: 54vh; overflow-y: auto;
+  .bw-glass-bar .bw-drawer {
+    position: absolute; z-index: 4; left: var(--bw-panel-x, 0px); top: var(--bw-panel-y, 100%); margin: 0;
+    width: 360px; max-height: var(--bw-panel-room, 70vh); overflow-y: auto;
   }
 }
 .bw-leg-time small { display: block; font-size: 12px; }
 .bw-address-ctrl { position: relative; }
 .bw-address-results {
-  position: absolute; z-index: 5; inset: calc(100% + 4px) auto auto 0; width: max(100%, 220px);
-  max-height: min(260px, 36vh); overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+  position: absolute; z-index: 5; left: var(--bw-panel-x, 0px); top: var(--bw-panel-y, 100%); width: max(100%, 220px);
+  max-height: min(260px, 36vh, var(--bw-panel-room, 100dvh)); overflow-y: auto; margin: 0; padding: 8px; list-style: none;
   border-radius: var(--r-md); border: 1px solid var(--lyct-line);
   color: var(--lyct-ink); background: var(--lyct-white); box-shadow: 0 8px 30px rgba(11,31,58,.18);
 }
-.bw-address-results.opens-up { top: auto; bottom: calc(100% + 4px); }
 .bw-address-results[hidden] { display: none; }
-.bw-address-results li { padding: 8px; border-radius: var(--r-sm); cursor: pointer; }
+.bw-address-results li { padding: 8px 12px; border-radius: 12px; cursor: pointer; }
 .bw-address-results strong, .bw-address-results small { display: block; }
-.bw-address-results small { color: var(--lyct-muted); }
-.bw-address-results li:hover, .bw-address-results [aria-selected="true"] { background: var(--lyct-paper); }
+.bw-address-results small { color: rgba(27,31,39,.72); }
+:is(.bw-picker-panel, .bw-address-results) li:hover,
+:is(.bw-picker-panel, .bw-address-results) li[aria-selected="true"] { background: rgba(11,31,58,.07); }
+:is(.bw-picker-panel, .bw-address-results) li[aria-selected="true"] { outline: 2px solid var(--lyct-navy); outline-offset: -2px; }
 
 .bw-glass-bar--light .bw-drawer {
   border-top-color: rgba(11, 31, 58, 0.10);
+}
+
+@media (min-width: 960px) {
+  :is(.bk-entry, .bk-modify-host) .bw-glass-bar--light {
+    background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  :is(.bk-entry, .bk-modify-host) .bw-glass-bar--light::before {
+    background: rgba(255,255,255,.72);
+    -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  }
+  .bw-glass-bar--light :is(.bw-picker-panel, .bw-address-results, .bw-drawer) {
+    color: var(--lyct-ink); border: 1px solid rgba(255,255,255,.72); border-radius: 20px;
+    --bw-panel-tint: linear-gradient(180deg, rgba(255,255,255,.84), rgba(247,245,240,.76));
+    background: var(--bw-panel-tint);
+    -webkit-backdrop-filter: blur(36px) saturate(180%); backdrop-filter: blur(36px) saturate(180%);
+    box-shadow: 0 28px 64px -22px rgba(0,10,30,.50), inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  .bw-glass-bar--light .bw-drawer { padding: 14px; }
+  @supports (background-image: filter(url(""), blur(1px))) {
+    .home-hero__dock :is(.bw-picker-panel, .bw-address-results, .bw-drawer) {
+      background-image: var(--bw-panel-tint), filter(var(--bw-photo, linear-gradient(transparent, transparent)), blur(36px) saturate(1.8));
+      background-size: auto, var(--bw-photo-size, auto);
+      background-position: center, var(--bw-photo-position, center);
+      background-origin: border-box;
+      background-repeat: no-repeat;
+    }
+  }
 }
 
 @keyframes bwDrawerIn {
@@ -613,8 +680,7 @@ html[lang^="zh"] .home-hero__title.ly-display {
   padding: 16px;
 }
 .bw-glass-bar--light .bw-cal {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(11, 31, 58, 0.12);
+  max-width: none; background: transparent; border: 0; padding: 0;
 }
 
 .bw-cal__head {
@@ -626,7 +692,7 @@ html[lang^="zh"] .home-hero__title.ly-display {
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 .bw-glass-bar--light .bw-cal__head {
-  border-bottom-color: var(--lyct-line);
+  border-bottom-color: rgba(11,31,58,.10);
 }
 
 .bw-cal__month {
@@ -649,7 +715,7 @@ html[lang^="zh"] .home-hero__title.ly-display {
   transition: background-color 180ms var(--lyct-ease);
 }
 .bw-cal__nav:hover { background: rgba(255, 255, 255, 0.14); }
-.bw-glass-bar--light .bw-cal__nav { border-color: var(--lyct-line-strong); }
+.bw-glass-bar--light .bw-cal__nav { border-color: rgba(11,31,58,.16); background: rgba(255,255,255,.5); }
 .bw-glass-bar--light .bw-cal__nav:hover { background: var(--lyct-paper); }
 
 .bw-cal__grid {
@@ -667,6 +733,8 @@ html[lang^="zh"] .home-hero__title.ly-display {
 .bw-glass-bar--light .bw-cal__dow { color: var(--lyct-muted); }
 
 .bw-cal__day {
+  width: min(100%, 36px);
+  justify-self: center;
   height: 36px;
   border: 0;
   border-radius: var(--r-pill);
@@ -682,16 +750,23 @@ html[lang^="zh"] .home-hero__title.ly-display {
   background: rgba(255, 255, 255, 0.16);
 }
 .bw-glass-bar--light .bw-cal__day:hover:not(:disabled) {
-  background: var(--lyct-paper);
+  background: rgba(11,31,58,.07);
 }
 .bw-cal__day.is-selected {
   background: var(--lyct-white);
   color: var(--lyct-navy);
   font-weight: 600;
 }
-.bw-glass-bar--light .bw-cal__day.is-selected {
+.bw-glass-bar--light .bw-cal__day.is-selected,
+.bw-glass-bar--light .bw-cal__day.is-selected:hover {
   background: var(--lyct-navy);
-  color: var(--lyct-paper);
+  color: var(--lyct-white);
+}
+.bw-drawer :is(.bw-cal__day, .bw-cal__nav, .bw-time-slot):focus-visible {
+  outline: 2px solid var(--lyct-navy); outline-offset: -2px;
+}
+.bw-drawer :is(.bw-cal__day, .bw-time-slot).is-selected:focus-visible {
+  outline-offset: 2px;
 }
 .bw-cal__day:disabled {
   opacity: 0.32;
@@ -748,7 +823,7 @@ html[lang^="zh"] .home-hero__title.ly-display {
 }
 .bw-glass-bar--light .bw-time-slot {
   border-color: var(--lyct-line);
-  background: var(--lyct-white);
+  background: rgba(255,255,255,.50);
   color: var(--lyct-navy);
 }
 .bw-glass-bar--light .bw-time-slot.is-selected {
@@ -775,7 +850,7 @@ html[lang^="zh"] .home-hero__title.ly-display {
     margin-inline: auto;
     padding: 0 18px;
     border-radius: 24px;
-    background: rgba(255,255,255,.66);
+    background: rgba(255,255,255,.46);
     border: 1px solid rgba(255,255,255,.78);
     -webkit-backdrop-filter: blur(20px) saturate(170%);
     backdrop-filter: blur(20px) saturate(170%);
@@ -1562,6 +1637,44 @@ html[lang^="zh"] .home-sec__label {
 @keyframes home-nav-enter { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes home-settle { from { transform: scale(1.06); } }
 @keyframes home-reveal { from { opacity: 0; transform: translateY(16px); } }
+@keyframes home-rim-light {
+  0% { opacity: 0; background-position: 130% 0; }
+  12%, 88% { opacity: 1; }
+  100% { opacity: 0; background-position: -30% 0; }
+}
+@keyframes home-cta-glow {
+  50% { box-shadow: 0 8px 20px -8px rgba(11,31,58,.65), 0 0 0 6px rgba(200,164,74,.22); }
+}
+.home-hero__dock .bw-submit-btn::after { content: none; animation: none; }
+.bw-rim-light { display: none; }
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  /* Filter the masked child's outline so the mask doesn't clip the outer glow. */
+  .home-enter .bw-rim-light {
+    display: block;
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px rgba(232,206,140,.55));
+  }
+  .home-enter .bw-rim-light::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    opacity: 0;
+    background: linear-gradient(100deg, transparent 38%, white 47%, #f0d696 50%, white 53%, transparent 62%) no-repeat;
+    background-size: 300% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: home-rim-light 2.2s cubic-bezier(.45,0,.2,1) 1.9s;
+  }
+  .home-enter .bw-submit-btn { animation: home-cta-glow 2.4s ease-in-out 2.8s 2; }
+}
 .home-progress {
   position: fixed; inset: 0 0 auto; height: 2px; background: var(--lyct-gold);
   z-index: 51; pointer-events: none; transform: scaleX(0); transform-origin: left;

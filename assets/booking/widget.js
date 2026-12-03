@@ -139,7 +139,9 @@
 
   function legTimeHtml(date, time) {
     var clock = time || (date ? t('Select a time', '选择时间') : '');
-    return escHtml(formatDisplayDate(date)) + '<small>' + escHtml(clock) + '</small>';
+    var day = escHtml(formatDisplayDate(date));
+    return (date ? day : '<span data-empty-value>' + day + '</span>') +
+      (time ? '<small>' : '<small data-empty-value>') + escHtml(clock) + '</small>';
   }
 
   var CHEVRON_SVG = '<svg class="bw-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
@@ -147,6 +149,8 @@
   function mount(container, options) {
     options = options || {};
     var onPhoto = Boolean(options.onPhoto);
+    var photo = onPhoto && CSS.supports('background-image', 'filter(url(""), blur(1px))')
+      ? container.closest('.home-hero')?.querySelector('.home-hero__img') : null;
     var initial = options.initial || null;
     var rules = { minLeadHours: 2, suggestedLeadHours: 4 };
 
@@ -322,7 +326,7 @@
       return '<div class="bw-picker' + (airport ? ' bw-picker--airport' : '') + '" data-picker="' + role + '">' +
         '<button id="' + id + '" class="bw-picker-button" type="button" aria-expanded="false" aria-controls="' + id + '-panel" ' +
           'aria-label="' + escHtml(label + ' · ' + display) + '">' +
-          '<span>' + escHtml(display) + '</span>' + CHEVRON_SVG + '</button>' +
+          (selected ? '<span>' : '<span data-empty-value>') + escHtml(display) + '</span>' + CHEVRON_SVG + '</button>' +
         '<div class="bw-picker-panel" id="' + id + '-panel" hidden>' +
           '<input class="bw-picker-search" type="text" autocomplete="off" role="combobox" ' +
             'aria-label="' + escHtml(label) + '" aria-expanded="false" aria-autocomplete="list" aria-controls="' + id + '-list" ' +
@@ -335,6 +339,52 @@
     function changeCity(role, city) {
       if (state[role].city === city) return;
       state[role] = { address: '', city: city, lat: null, lng: null, fromSuggestion: false };
+    }
+
+    function positionChoices(panel, trigger) {
+      var parent = panel.offsetParent;
+      if (!parent || !trigger || getComputedStyle(panel).position !== 'absolute') return;
+      var field = trigger.closest('.bw-col').getBoundingClientRect();
+      var origin = parent.getBoundingClientRect();
+      var viewport = global.visualViewport;
+      var top = viewport ? viewport.offsetTop : 0;
+      var left = viewport ? viewport.offsetLeft : 0;
+      var height = viewport ? viewport.height : innerHeight;
+      var width = viewport ? viewport.width : innerWidth;
+      var gap = 8;
+      var above = field.top - top - 2 * gap;
+      var below = top + height - field.bottom - 2 * gap;
+      panel.style.removeProperty('--bw-panel-room');
+      var upwards = panel.offsetHeight > below && above > below;
+      var room = Math.max(0, upwards ? above : below);
+      panel.style.setProperty('--bw-panel-room', room + 'px');
+      var x = trigger.closest('.bw-underline-ctrl').getBoundingClientRect().left;
+      x = Math.max(left + gap, Math.min(x, left + width - gap - panel.offsetWidth));
+      var y = upwards ? field.top - gap - panel.offsetHeight : field.bottom + gap;
+      panel.style.setProperty('--bw-panel-x', (x - origin.left - parent.clientLeft) + 'px');
+      panel.style.setProperty('--bw-panel-y', (y - origin.top - parent.clientTop) + 'px');
+      // Some WebKit compositors accept backdrop-filter but never paint the blur.
+      // Align a filtered copy of the already loaded photo with the panel's background.
+      if (photo && photo.naturalWidth && matchMedia('(min-width: 960px)').matches) {
+        var frame = photo.getBoundingClientRect();
+        var scale = Math.max(frame.width / photo.naturalWidth, frame.height / photo.naturalHeight);
+        var imageWidth = photo.naturalWidth * scale;
+        var imageHeight = photo.naturalHeight * scale;
+        var focus = getComputedStyle(photo).objectPosition.split(' ').map(parseFloat);
+        var imageX = frame.left + (frame.width - imageWidth) * focus[0] / 100;
+        var imageY = frame.top + (frame.height - imageHeight) * focus[1] / 100;
+        panel.style.setProperty('--bw-photo', 'url(' + JSON.stringify(photo.currentSrc) + ')');
+        panel.style.setProperty('--bw-photo-size', imageWidth + 'px ' + imageHeight + 'px');
+        panel.style.setProperty('--bw-photo-position', (imageX - x) + 'px ' + (imageY - y) + 'px');
+      }
+    }
+
+    function repositionChoices() {
+      var drawer = container.querySelector('.bw-drawer');
+      if (drawer) positionChoices(drawer, panelTrigger(state.openPanel));
+      container.querySelectorAll('.bw-picker-panel:not([hidden]), .bw-address-results:not([hidden])').forEach(function (panel) {
+        positionChoices(panel, panel.previousElementSibling);
+      });
     }
 
     function bindPicker(picker) {
@@ -379,6 +429,7 @@
         }).join('');
         picker.querySelector('.bw-picker-empty').textContent = results.length ? '' : t('No matches', '无匹配结果');
         highlight(-1);
+        positionChoices(panel, button);
       }
       function close(restoreFocus) {
         panel.hidden = true;
@@ -390,11 +441,6 @@
         input.value = '';
         panel.hidden = false;
         filter();
-        var bounds = button.getBoundingClientRect();
-        panel.classList.toggle('opens-up', innerHeight - bounds.bottom < panel.offsetHeight + 10 && bounds.top > innerHeight - bounds.bottom);
-        panel.style.setProperty('--picker-shift', '0px');
-        var right = panel.getBoundingClientRect().right;
-        panel.style.setProperty('--picker-shift', Math.min(0, innerWidth - right - 8) + 'px');
         button.setAttribute('aria-expanded', 'true');
         input.setAttribute('aria-expanded', 'true');
         input.focus({ preventScroll: true });
@@ -673,6 +719,7 @@
             '</div>' +
           '</div>' +
           '<form class="' + barClass + '" novalidate>' +
+            (onPhoto ? '<span class="bw-rim-light" aria-hidden="true"></span>' : '') +
             (subBar || '<div class="bw-subrow" aria-hidden="true"></div>') +
             '<div class="bw-row">' +
               locCols +
@@ -698,6 +745,7 @@
       container.setAttribute('aria-busy', 'false');
 
       bindEvents();
+      if (state.openPanel) repositionChoices();
     }
 
     function updateSoftLeadHint() {
@@ -829,11 +877,13 @@
         state.calMonth -= 1;
         if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
         render();
+        container.querySelector('[data-cal-prev]').focus({ preventScroll: true });
       });
       if (nextM) nextM.addEventListener('click', function () {
         state.calMonth += 1;
         if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
         render();
+        container.querySelector('[data-cal-next]').focus({ preventScroll: true });
       });
 
       container.querySelectorAll('[data-pick-date]').forEach(function (btn) {
@@ -919,8 +969,7 @@
                     escHtml([prefix, item.address].filter(Boolean).join(' · ')) + '</small></li>';
                 }).join('');
                 list.hidden = false;
-                var bounds = input.getBoundingClientRect();
-                list.classList.toggle('opens-up', innerHeight - bounds.bottom < list.offsetHeight + 8 && bounds.top > innerHeight - bounds.bottom);
+                positionChoices(list, input);
                 input.setAttribute('aria-expanded', 'true');
               }).catch(function () {});
           }, 300);
@@ -1097,6 +1146,9 @@
     }
     container.ownerDocument.addEventListener('pointerdown', dismissDrawer);
     container.ownerDocument.addEventListener('keydown', dismissDrawer);
+    global.addEventListener('resize', repositionChoices);
+    if (photo) photo.addEventListener('load', repositionChoices);
+    if (global.visualViewport) global.visualViewport.addEventListener('resize', repositionChoices);
 
     var mo = new MutationObserver(function () { render(); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
@@ -1109,6 +1161,9 @@
       if (suggestController) suggestController.abort();
       container.ownerDocument.removeEventListener('pointerdown', dismissDrawer);
       container.ownerDocument.removeEventListener('keydown', dismissDrawer);
+      global.removeEventListener('resize', repositionChoices);
+      if (photo) photo.removeEventListener('load', repositionChoices);
+      if (global.visualViewport) global.visualViewport.removeEventListener('resize', repositionChoices);
 
     } };
   }

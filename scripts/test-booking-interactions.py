@@ -120,6 +120,25 @@ class BookingInteractions(unittest.TestCase):
         expect(p.locator('#bk-submit-form')).to_have_count(0)
         expect(p.get_by_role("link", name="Contact us on WhatsApp")).to_be_visible()
 
+    def test_desktop_airport_picker_clears_its_field_and_returns_focus(self):
+        p = self.page
+        p.set_viewport_size({"width": 1024, "height": 720})
+        p.emulate_media(reduced_motion="reduce")
+        p.goto(self.base + "/?mock=ok", wait_until="domcontentloaded")
+        picker = p.locator('[data-picker="airport"]')
+        trigger = picker.get_by_role("button")
+        trigger.press("Enter")
+        search = picker.get_by_role("combobox")
+        expect(search).to_be_focused()
+        panel = picker.locator(".bw-picker-panel").bounding_box()
+        label = p.locator(".bw-col").filter(has=picker).locator(".bw-label").bounding_box()
+        self.assertLessEqual(panel["y"] + panel["height"], label["y"])
+        self.assertGreaterEqual(panel["x"], 0)
+        self.assertLessEqual(panel["x"] + panel["width"], 1024)
+        search.press("Escape")
+        expect(picker.locator(".bw-picker-panel")).to_be_hidden()
+        expect(trigger).to_be_focused()
+
     def test_booking_types_keep_the_same_bounds(self):
         p = self.page
         p.goto(self.base + "/?mock=ok")

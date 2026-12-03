@@ -8,46 +8,29 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTER = ROOT / "brand/2026/photos/hero-guest-752c80b9.png"
+MASTER = ROOT / "brand/2026/photos/hero-guest-53ce19a5.png"
+# Bump when encoder settings or crops change; the CDN caches these filenames.
+EXPORT_VERSION = "sr1"
 OPTIONS = {
-    "avif": {"quality": 53, "speed": 5, "subsampling": "4:2:0"},
-    "webp": {"quality": 80, "method": 6},
-    "jpg": {"quality": 84, "optimize": True, "progressive": True, "subsampling": "4:2:0"},
+    "avif": {"quality": 66, "speed": 5, "subsampling": "4:4:4"},
+    "webp": {"quality": 85, "method": 6},
+    "jpg": {"quality": 88, "optimize": True, "progressive": True, "subsampling": "4:4:4"},
 }
-BASE_BUDGET_KIB = {"avif": 300, "webp": 300, "jpg": 450}
 
 
 def widths(native_width, targets):
     return sorted({min(native_width, target) for target in targets})
 
 
-def encode(image, extension, profile):
-    # Scale the byte budget with the number of source pixels. No blur or enlargement.
-    pixels = image.width * image.height
-    budget = round(1024 * BASE_BUDGET_KIB[extension] * (pixels / (1966 * 1311)) ** 0.72)
+def encode(image, extension, profile, portrait):
     options = OPTIONS[extension].copy()
-    highest = options.pop("quality")
     fmt = "JPEG" if extension == "jpg" else extension.upper()
-
-    def at_quality(q):
-        output = io.BytesIO()
-        image.save(output, fmt, quality=q, icc_profile=profile, **options)
-        return output.getvalue()
-
-    best = at_quality(highest)
-    if len(best) <= budget:
-        return best
-    low, high = 20, highest - 1
-    while low <= high:
-        q = (low + high) // 2
-        candidate = at_quality(q)
-        if len(candidate) <= budget:
-            best, low = candidate, q + 1
-        else:
-            high = q - 1
-    if len(best) > budget:
-        raise ValueError(f"{image.size} {fmt} could not meet its {budget}-byte budget")
-    return best
+    if extension == "avif" and portrait:
+        # Higher-density phones display more encoded pixels in the same space.
+        options.update(quality=45 if image.width >= 1170 else 55, speed=1, subsampling="4:2:0")
+    output = io.BytesIO()
+    image.save(output, fmt, icc_profile=profile, **options)
+    return output.getvalue()
 
 
 def main():
@@ -57,7 +40,7 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     revision = hashlib.sha256(args.source.read_bytes()).hexdigest()[:8]
-    prefix = f"hero-guest-{revision}"
+    prefix = f"hero-guest-{revision}-{EXPORT_VERSION}"
     with Image.open(args.source) as master:
         profile = master.info.get("icc_profile")
         image = master.convert("RGB")
@@ -66,14 +49,14 @@ def main():
     portrait = image.crop((left, 0, left + portrait_width, image.height))
     for suffix, art, targets in [
         ("", image, (1280, 1920, 2880, 3840)),
-        ("-portrait", portrait, (560, 896, 1600)),
+        ("-portrait", portrait, (560, 896, 1170, 1440)),
     ]:
         for width in widths(art.width, targets):
             height = round(art.height * width / art.width)
             variant = art if width == art.width else art.resize((width, height), Image.Resampling.LANCZOS)
             for ext in OPTIONS:
                 filename = f"{prefix}{suffix}-{width}.{ext}"
-                data = encode(variant, ext, profile)
+                data = encode(variant, ext, profile, portrait=bool(suffix))
                 (args.output / filename).write_bytes(data)
                 print(f"{filename}  {width}×{height}  {len(data):,} bytes", flush=True)
 
