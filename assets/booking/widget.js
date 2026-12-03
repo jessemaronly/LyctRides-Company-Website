@@ -549,6 +549,8 @@
     }
 
     function render() {
+      // Only the first home render enters. Leave controls in place throughout a pointer click.
+      if (onPhoto && container.firstElementChild) container.classList.remove('home-enter');
       if (!ready || destroyed) return;
       var isIntercity = state.tab === 'charter' && state.charterType === 'INTERCITY_TRIP';
       var showDest = state.tab === 'city' || isIntercity;

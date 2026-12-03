@@ -562,10 +562,7 @@
       var host = document.getElementById('home-booking-widget');
       if (host && window.LyctBookingWidget) {
         window.LyctBookingWidget.mount(host, { onPhoto: true });
-        function finishEntrance() { host.classList.remove('home-enter'); }
-        host.addEventListener('pointerdown', finishEntrance, { once: true });
-        host.addEventListener('focusin', finishEntrance, { once: true });
-        setTimeout(finishEntrance, 1800);
+
       }
     });
   </script>
