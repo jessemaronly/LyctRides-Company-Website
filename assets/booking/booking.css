@@ -648,21 +648,11 @@ html[lang^="zh"] .home-hero__title.ly-display {
   }
   .bw-glass-bar--light :is(.bw-picker-panel, .bw-address-results, .bw-drawer) {
     color: var(--lyct-ink); border: 1px solid rgba(255,255,255,.72); border-radius: 20px;
-    --bw-panel-tint: linear-gradient(180deg, rgba(255,255,255,.84), rgba(247,245,240,.76));
-    background: var(--bw-panel-tint);
+    background: linear-gradient(180deg, rgba(255,255,255,.84), rgba(247,245,240,.76));
     -webkit-backdrop-filter: blur(36px) saturate(180%); backdrop-filter: blur(36px) saturate(180%);
     box-shadow: 0 28px 64px -22px rgba(0,10,30,.50), inset 0 1px 0 rgba(255,255,255,.95);
   }
   .bw-glass-bar--light .bw-drawer { padding: 14px; }
-  @supports (background-image: filter(url(""), blur(1px))) {
-    .home-hero__dock :is(.bw-picker-panel, .bw-address-results, .bw-drawer) {
-      background-image: var(--bw-panel-tint), filter(var(--bw-photo, linear-gradient(transparent, transparent)), blur(36px) saturate(1.8));
-      background-size: auto, var(--bw-photo-size, auto);
-      background-position: center, var(--bw-photo-position, center);
-      background-origin: border-box;
-      background-repeat: no-repeat;
-    }
-  }
 }
 
 @keyframes bwDrawerIn {

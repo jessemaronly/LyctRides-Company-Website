@@ -149,8 +149,6 @@
   function mount(container, options) {
     options = options || {};
     var onPhoto = Boolean(options.onPhoto);
-    var photo = onPhoto && CSS.supports('background-image', 'filter(url(""), blur(1px))')
-      ? container.closest('.home-hero')?.querySelector('.home-hero__img') : null;
     var initial = options.initial || null;
     var rules = { minLeadHours: 2, suggestedLeadHours: 4 };
 
@@ -363,20 +361,6 @@
       var y = upwards ? field.top - gap - panel.offsetHeight : field.bottom + gap;
       panel.style.setProperty('--bw-panel-x', (x - origin.left - parent.clientLeft) + 'px');
       panel.style.setProperty('--bw-panel-y', (y - origin.top - parent.clientTop) + 'px');
-      // Some WebKit compositors accept backdrop-filter but never paint the blur.
-      // Align a filtered copy of the already loaded photo with the panel's background.
-      if (photo && photo.naturalWidth && matchMedia('(min-width: 960px)').matches) {
-        var frame = photo.getBoundingClientRect();
-        var scale = Math.max(frame.width / photo.naturalWidth, frame.height / photo.naturalHeight);
-        var imageWidth = photo.naturalWidth * scale;
-        var imageHeight = photo.naturalHeight * scale;
-        var focus = getComputedStyle(photo).objectPosition.split(' ').map(parseFloat);
-        var imageX = frame.left + (frame.width - imageWidth) * focus[0] / 100;
-        var imageY = frame.top + (frame.height - imageHeight) * focus[1] / 100;
-        panel.style.setProperty('--bw-photo', 'url(' + JSON.stringify(photo.currentSrc) + ')');
-        panel.style.setProperty('--bw-photo-size', imageWidth + 'px ' + imageHeight + 'px');
-        panel.style.setProperty('--bw-photo-position', (imageX - x) + 'px ' + (imageY - y) + 'px');
-      }
     }
 
     function repositionChoices() {
@@ -1147,7 +1131,6 @@
     container.ownerDocument.addEventListener('pointerdown', dismissDrawer);
     container.ownerDocument.addEventListener('keydown', dismissDrawer);
     global.addEventListener('resize', repositionChoices);
-    if (photo) photo.addEventListener('load', repositionChoices);
     if (global.visualViewport) global.visualViewport.addEventListener('resize', repositionChoices);
 
     var mo = new MutationObserver(function () { render(); });
@@ -1162,7 +1145,6 @@
       container.ownerDocument.removeEventListener('pointerdown', dismissDrawer);
       container.ownerDocument.removeEventListener('keydown', dismissDrawer);
       global.removeEventListener('resize', repositionChoices);
-      if (photo) photo.removeEventListener('load', repositionChoices);
       if (global.visualViewport) global.visualViewport.removeEventListener('resize', repositionChoices);
 
     } };
