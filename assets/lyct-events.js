@@ -5,7 +5,7 @@
  * www.lyctai.com/contact.html 开头的页面」——跟的是浏览联系页，不是真的提交表单。
  * 结果是后台显示有转化、实际零询盘。本文件负责上报真实的转化动作。
  *
- * 依赖：全站 <head> 里已装的 gtag.js（AW-18319511179）。本文件不重复加载 gtag。
+ * 依赖：广告统计单独同意后，由公共脚本 ad-consent.js 加载 gtag。
  * 若 gtag 未就绪（广告拦截插件、脚本加载失败），所有函数静默降级，不影响页面功能。
  */
 (function (window, document) {
@@ -26,6 +26,7 @@
   var LABELS = {
     // 「Contact Form Submit」· 2026-07-21 建 · 类别=提交潜在客户表单 · 计数=仅一次
     leadForm: 'wXdTCKHogdQcEIudtp9E',
+    bookingSubmit: '', // 官网散客预约提交 —— 待建转化操作后填
     phone: '',      // 点击电话号码 —— 待建转化操作后填
     email: '',      // 点击邮箱地址 —— 待建转化操作后填
   };
@@ -49,6 +50,7 @@
    * @param {object} [params] 附加参数（value/currency/transaction_id 等）
    */
   function report(key, params) {
+    if (!window.LyctAdConsent || !window.LyctAdConsent.granted()) return;
     params = params || {};
     pushDataLayer('lyct_' + key, params);
 
@@ -70,6 +72,16 @@
     var params = {};
     if (data && data.leadNo) params.transaction_id = String(data.leadNo);
     report('leadForm', params);
+  }
+
+  /**
+   * 官网散客预约提交成功后调用。由 booking.html 在 submit 成功回调里触发。
+   * @param {object} [data] 后端返回体，含 bookingNo 时用作 transaction_id 去重
+   */
+  function reportBookingSubmit(data) {
+    var params = {};
+    if (data && data.bookingNo) params.transaction_id = String(data.bookingNo);
+    report('bookingSubmit', params);
   }
 
   /*
@@ -99,6 +111,7 @@
   // 暴露给页面内联脚本调用
   window.LyctTracking = {
     reportLeadForm: reportLeadForm,
+    reportBookingSubmit: reportBookingSubmit,
     report: report,
   };
 })(window, document);
