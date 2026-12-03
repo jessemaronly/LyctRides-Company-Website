@@ -62,17 +62,19 @@
       t(' for booking ', ' 的报价，预约编号 ') + ref + t('.', '。') :
       ref ? t('Hello, I have a question about booking ', '您好，我想咨询预约 ') + ref :
       t('Hello, could you help me find my booking?', '您好，请帮我找回预约。');
-    var chat = link('', window.LyctBookingConcierge.whatsAppUrl({ref:ref, message:message}));
+    var channel = window.LyctBookingConcierge.chat({ref:ref, message:message});
+    var chat = link('', channel.url, 'bk-icon-button');
     chat.target = '_blank'; chat.rel = 'noopener noreferrer';
-    links.iconControl(chat, 'whatsapp', t('Contact us on WhatsApp', 'WhatsApp 联系客服'));
+    var chatLabel = t('Contact us on WhatsApp', '微信联系客服');
     if (replyToQuote) {
-      chat.append(node('span', t('Reply to quote', '回复报价')));
+      chatLabel = t('Reply to the quote on WhatsApp', '通过微信客服回复报价');
       chat.classList.add('trip-primary');
-      chat.setAttribute('aria-label', t('Reply to the quote on WhatsApp', '在 WhatsApp 回复报价'));
-      chat.title = chat.getAttribute('aria-label');
     }
-    bar.append(chat, links.iconControl(link('', 'tel:+8615822918415'), 'phone', t('Call the concierge', '致电客服')),
-      links.iconControl(link('', 'mailto:bd@lyctai.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message)), 'email', t('Email the concierge', '邮件联系客服')));
+    chat.setAttribute('aria-label', chatLabel); chat.title = chatLabel;
+    chat.innerHTML = window.LyctBookingConcierge.chatIcon(channel);
+    if (replyToQuote) chat.append(node('span', t('Reply to quote', '回复报价')));
+    bar.append(chat, links.iconControl(link('', window.LyctBookingConcierge.tel), 'phone', t('Call the concierge', '致电客服')),
+      links.iconControl(link('', 'mailto:' + window.LyctBookingConcierge.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message)), 'email', t('Email the concierge', '邮件联系客服')));
     group.append(bar);
     return group;
   }
@@ -190,7 +192,8 @@
     refreshingToken = token;
     lastRequestAt = Date.now();
     try {
-      var res = await fetch('/api/public/website-bookings/trip', {method:'POST', credentials:'omit', cache:'no-store',
+      var fixture = links.mockTrip(token);
+      var res = fixture ? new Response(JSON.stringify(fixture)) : await fetch('/api/public/website-bookings/trip', {method:'POST', credentials:'omit', cache:'no-store',
         headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewToken:token})});
       if (current !== sequence) return;
       if (res.status === 404 || res.status === 410) {

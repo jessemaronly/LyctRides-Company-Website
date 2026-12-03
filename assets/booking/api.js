@@ -222,6 +222,7 @@
       var mock = getMockMode();
       var body = Object.assign({ lang: getLangCode() }, payload);
       if (mock) {
+        if (!body.formToken) throw new ApiError(400, { code: 'FORM_TOKEN_INVALID' }, 'Missing quote token');
         await delay(280);
         if (mock === 'error') {
           throw new ApiError(503, { code: 'SERVICE_UNAVAILABLE' }, 'Mock service unavailable');
@@ -299,6 +300,7 @@
           total: body.displayedTotal,
           currency: 'CNY',
         };
+        res.viewToken = ('Preview_' + res.bookingNo).padEnd(64, '_');
         if (reqKey) mockState.byReqId[reqKey] = res;
         return res;
       }

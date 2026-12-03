@@ -135,7 +135,9 @@
       setMobileServices(sublist.hidden);
     });
     if (menu && pageKey) {
-      var mobileActive = menu.querySelector('a[href="/' + pageKey + '.html"]');
+      var mobileActive = Array.from(menu.querySelectorAll('.ly-mobile-menu__link, .ly-mobile-menu__sublink')).find(function (link) {
+        return link.origin === location.origin && link.pathname === '/' + pageKey + '.html';
+      });
       if (mobileActive) mobileActive.setAttribute('aria-current', 'page');
     }
 

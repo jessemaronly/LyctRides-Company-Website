@@ -2,8 +2,10 @@
 (function (global) {
   'use strict';
 
-  // The business link encoded in whatsapp-qr.png resolves to this public number.
-  var whatsapp = 'https://wa.me/8615822918415';
+  var support = global.LyctSupport;
+  var phone = support.phone;
+  var tel = support.tel;
+  var email = 'booking@lyctai.com';
 
   function t(en, zh) {
     return /^(zh|cn)/i.test(document.documentElement.lang) ? zh : en;
@@ -36,8 +38,12 @@
     return lines.join('\n');
   }
 
-  function whatsAppUrl(context) {
-    return whatsapp + '?text=' + encodeURIComponent(context.message || message(context));
+  function chat(context) {
+    return support.channel(context.message || message(context));
+  }
+
+  function chatIcon(channel) {
+    return '<img class="bk-icon" src="' + channel.iconUrl + '" width="21" height="21" alt="">';
   }
 
   function open(context, trigger) {
@@ -53,13 +59,13 @@
       '<button type="button" class="bk-icon-button" data-copy-trip title="' + t('Copy trip summary', '复制行程摘要') + '" aria-label="' + t('Copy trip summary', '复制行程摘要') + '">' + icon('copy') + '</button></div>' +
       '<textarea id="bk-concierge-summary" rows="4" readonly></textarea>' +
       '<div class="bk-concierge-channels">' +
-      '<a title="' + t('Call the concierge', '致电客服') + '" aria-label="' + t('Call the concierge', '致电客服') + ' +86 158 2291 8415" href="tel:+8615822918415">' + icon('phone') + '<span>+86 158 2291 8415</span></a>' +
-      '<a data-chat-email title="' + t('Email the concierge', '发送咨询邮件') + '" aria-label="' + t('Email the concierge', '发送咨询邮件') + ' bd@lyctai.com">' + icon('email') + '<span>bd@lyctai.com</span></a></div>';
+      '<a title="' + t('Call the concierge', '致电客服') + '" aria-label="' + t('Call the concierge', '致电客服') + ' ' + phone + '" href="' + tel + '">' + icon('phone') + '<span>' + phone + '</span></a>' +
+      '<a data-chat-email title="' + t('Email the concierge', '发送咨询邮件') + '" aria-label="' + t('Email the concierge', '发送咨询邮件') + ' ' + email + '">' + icon('email') + '<span>' + email + '</span></a></div>';
 
     var summary = dialog.querySelector('textarea');
     var text = message(context);
     summary.value = text;
-    dialog.querySelector('[data-chat-email]').href = 'mailto:bd@lyctai.com?subject=' +
+    dialog.querySelector('[data-chat-email]').href = 'mailto:' + email + '?subject=' +
       encodeURIComponent(t('Ride enquiry', '用车咨询')) + '&body=' + encodeURIComponent(text);
 
     dialog.querySelector('[data-copy-trip]').addEventListener('click', async function () {
@@ -92,5 +98,5 @@
     summary.style.height = Math.min(summary.scrollHeight + 2, 176) + 'px';
   }
 
-  global.LyctBookingConcierge = { open: open, whatsAppUrl: whatsAppUrl, icon: icon };
+  global.LyctBookingConcierge = { phone: phone, tel: tel, email: email, open: open, chat: chat, chatIcon: chatIcon, icon: icon };
 })(window);

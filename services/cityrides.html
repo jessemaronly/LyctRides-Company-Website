@@ -1,15 +1,6 @@
 <!DOCTYPE html>
 <html class="light" lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18319511179"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'AW-18319511179');
-  </script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>City Rides · 市内用车 · In-City Chauffeur | LyctRides</title>
@@ -411,7 +402,7 @@
     html { scroll-behavior: auto; }
   }
 
-  /* ─── FAB Group with QR popover · 替代旧 .fab-glass ─── */
+  /* ─── Floating contact links · 替代旧 .fab-glass ─── */
   /* 2026-06-06 FAB safe area */
   .fab-group {
     position: fixed;
@@ -431,16 +422,14 @@
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
+    text-transform: none;
     color: white;
     border-radius: var(--r-pill);
     transition: transform var(--dur-spring) var(--ease-spring), box-shadow var(--dur-base) var(--ease-ios);
     text-decoration: none;
   }
-  .fab-pill svg { width: 16px; height: 16px; transition: transform var(--dur-base) var(--ease-spring-soft); }
   .fab-pill:hover { transform: translateY(-2px) scale(1.04); }
   .fab-pill:active { transform: scale(0.96); }
-  .fab-pill:hover svg { transform: translateX(3px); }
 
   .fab-popover {
     width: 260px;
@@ -462,37 +451,7 @@
     pointer-events: auto;
   }
 
-  .fab-qr-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .fab-qr {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-  .fab-qr img {
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: var(--r-md);
-    background: white;
-    padding: 4px;
-    display: block;
-    box-sizing: border-box;
-  }
-  .fab-qr-label {
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.72);
-    font-weight: 500;
-  }
   .fab-contact-row {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255,255,255,0.1);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -613,30 +572,7 @@
   .ed-link:hover::after { transform-origin:left; transform:scaleX(0); }
   .contact-icon { width:44px; height:44px; transition:transform .3s cubic-bezier(.2,.8,.2,1); }
   @media (min-width: 768px) { .contact-icon { width:48px; height:48px; } }
-  .qr-row:hover .contact-icon, .qr-row:focus-within .contact-icon { transform:translateY(-2px) scale(1.06); }
-  .qr-popup {
-    position:absolute; right:calc(100% + 18px); top:50%; width:200px; z-index:30;
-    opacity:0; visibility:hidden; pointer-events:none;
-    transform:translateY(-50%) translateX(8px) scale(0.96);
-    transition: opacity .32s cubic-bezier(.2,.8,.2,1), transform .32s cubic-bezier(.2,.8,.2,1), visibility .32s;
-    background:#fff; padding:8px; border:1px solid rgba(10,10,10,0.12); border-radius:10px;
-    box-shadow: 0 18px 44px rgba(10,10,10,0.18), 0 4px 10px rgba(10,10,10,0.06);
-  }
-  .qr-popup img { width:100%; display:block; border-radius:4px; }
-  .qr-arrow {
-    position:absolute; top:50%; right:-7px; width:12px; height:12px; background:#fff;
-    border-top:1px solid rgba(10,10,10,0.12); border-right:1px solid rgba(10,10,10,0.12);
-    transform:translateY(-50%) rotate(45deg);
-  }
-  .qr-row:hover .qr-popup, .qr-row:focus-within .qr-popup {
-    opacity:1; visibility:visible; pointer-events:auto;
-    transform:translateY(-50%) translateX(0) scale(1);
-  }
-  @media (max-width: 767px) {
-    .qr-popup { right:auto; left:calc(100% + 18px); transform:translateY(-50%) translateX(-8px) scale(0.96); }
-    .qr-row:hover .qr-popup, .qr-row:focus-within .qr-popup { transform:translateY(-50%) translateX(0) scale(1); }
-    .qr-arrow { right:auto; left:-7px; border-top:none; border-right:none; border-bottom:1px solid rgba(10,10,10,0.12); border-left:1px solid rgba(10,10,10,0.12); }
-  }
+  .contact-row:hover .contact-icon, .contact-row:focus-within .contact-icon { transform:translateY(-2px) scale(1.06); }
 
 
   /* ─── Unified hero strip height for sub-pages (excluding home) ─── */
@@ -779,6 +715,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/albert-sans-400-latin-2026.woff2" crossorigin />
 <link rel="stylesheet" href="/assets/brand.css?v=20261203nav2" />
   <link rel="stylesheet" href="/assets/tw.css?v=20261130" />
+  <!-- AD:head -->
+  <script defer src="/assets/ad-consent.js?v=2" data-version="2026-12"></script>
+  <!-- AD:end-head -->
 </head>
 <body data-page="services/cityrides">
 <a href="#main" class="skip-link"><span class="lang-en">Skip to content</span><span class="lang-cn">跳到正文</span></a>
@@ -820,9 +759,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
             <a href="/services/privatejet.html" class="ly-nav__dropdown-item" data-nav-sub="services/privatejet"><span class="lang-en">Private Jet</span><span class="lang-cn">公务机预订</span></a>
           </div>
         </li>
+        <li><a href="/booking.html?new=1" class="ly-nav__link" data-nav-key="booking"><span class="lang-en">Booking</span><span class="lang-cn">预订用车</span></a></li>
         <li><a href="/enterprise.html" class="ly-nav__link" data-nav-key="enterprise"><span class="lang-en">Enterprise</span><span class="lang-cn">企业用车</span></a></li>
         <li><a href="/vehicles.html" class="ly-nav__link" data-nav-key="vehicles"><span class="lang-en">Fleet &amp; Chauffeurs</span><span class="lang-cn">车型与管家</span></a></li>
-        <li><a href="/booking.html" class="ly-nav__link" data-nav-key="booking"><span class="lang-en">Booking</span><span class="lang-cn">预订用车</span></a></li>
         <li><a href="/contact.html" class="ly-nav__link" data-nav-key="contact"><span class="lang-en">Contact</span><span class="lang-cn">联系我们</span></a></li>
       </ul>
     </nav>
@@ -875,9 +814,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
         <li><a href="/services/privatejet.html" class="ly-mobile-menu__sublink"><span class="lang-en">Private Jet</span><span class="lang-cn">公务机预订</span></a></li>
       </ul>
     </li>
+    <li><a href="/booking.html?new=1" class="ly-mobile-menu__link"><span class="lang-en">Booking</span><span class="lang-cn">预订用车</span></a></li>
     <li><a href="/enterprise.html" class="ly-mobile-menu__link"><span class="lang-en">Enterprise</span><span class="lang-cn">企业用车</span></a></li>
     <li><a href="/vehicles.html" class="ly-mobile-menu__link"><span class="lang-en">Fleet &amp; Chauffeurs</span><span class="lang-cn">车型与管家</span></a></li>
-    <li><a href="/booking.html" class="ly-mobile-menu__link"><span class="lang-en">Booking</span><span class="lang-cn">预订用车</span></a></li>
     <li><a href="/coverage.html" class="ly-mobile-menu__link"><span class="lang-en">Coverage</span><span class="lang-cn">覆盖城市</span></a></li>
     <li><a href="/about.html" class="ly-mobile-menu__link"><span class="lang-en">About</span><span class="lang-cn">关于我们</span></a></li>
     <li><a href="/news.html" class="ly-mobile-menu__link"><span class="lang-en">News</span><span class="lang-cn">公司动态</span></a></li>
@@ -1013,7 +952,7 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
 
 
-<!-- CONTACT CTA · split layout · text left, 3 icons stacked right · WhatsApp/WeChat/Mail · hover QR -->
+<!-- Contact the concierge -->
 <section id="contact" class="px-5 md:px-12 py-24 md:py-32">
   <p class="flex items-center justify-center gap-4 mb-12 md:mb-16 max-w-[1280px] mx-auto">
     <span class="w-10 h-px bg-[#0A0A0A]/25"></span>
@@ -1033,59 +972,25 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
         <span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;line-height:1.18;">开 启 一 程<br/><em class="not-italic" style="color:#50606f">真 正 抵 达 的 出 行</em></span>
       </h2>
       <p class="text-[15px] md:text-[16px] leading-[1.7] text-[#0A0A0A]/65 max-w-[48ch] font-light">
-        <span class="lang-en">Hover any icon to scan its QR &mdash; we respond within minutes, 24/7.</span>
-        <span class="lang-cn" style="font-family:'Noto Sans SC',sans-serif;">悬停图标扫码联系礼宾团队，全天候 24/7 几分钟内响应。</span>
+        <span class="lang-en">Our concierge is available 24/7.</span>
+        <span class="lang-cn" style="font-family:'Noto Sans SC',sans-serif;">礼宾团队全天候为您服务。</span>
       </p>
     </div>
 
-    <!-- RIGHT · 3 icons stacked: WhatsApp / WeChat / Mail -->
+    <!-- Concierge and email -->
     <div class="md:col-span-5 flex flex-col gap-7">
-
-      <!-- WhatsApp -->
-      <div class="qr-row flex items-center gap-5">
-        <div class="relative flex-shrink-0">
-          <a href="/contact.html#whatsapp" aria-label="WhatsApp" class="contact-icon block">
-            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-full h-full"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg>
-          </a>
-          <div class="qr-popup">
-            <img src="/images/whatsapp-qr.png" alt="WhatsApp QR &middot; LyctRides" />
-            <span class="qr-arrow"></span>
-          </div>
-        </div>
-        <div>
-          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 mb-1">WhatsApp</p>
-          <p class="text-[14px] font-medium text-[#0A0A0A]">
-            <span class="lang-en">LyctRides Business</span><span class="lang-cn">扫码对话</span>
-          </p>
-        </div>
-      </div>
-
-      <!-- WeChat -->
-      <div class="qr-row flex items-center gap-5">
-        <div class="relative flex-shrink-0">
-          <button type="button" tabindex="0" aria-label="WeChat" class="contact-icon block">
-            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-full h-full"><path fill="#07C160" d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.328.328 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177-.01-.039-.084-.318-.323-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-3.066-5.85-6.97-6.122zm-3.196 4.105c.499 0 .904.41.904.918s-.405.92-.904.92a.912.912 0 0 1-.904-.92c0-.508.405-.918.904-.918zm5.166 0c.499 0 .904.41.904.918s-.405.92-.904.92a.912.912 0 0 1-.904-.92c0-.508.405-.918.904-.918"/></svg>
-          </button>
-          <div class="qr-popup">
-            <img src="/images/wechat-qr.png" alt="WeChat QR &middot; LyctRides" />
-            <span class="qr-arrow"></span>
-          </div>
-        </div>
-        <div>
-          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 mb-1">WeChat</p>
-          <p class="text-[14px] font-medium text-[#0A0A0A]">
-            <span class="lang-en">LyctRides &middot; Guangzhou</span><span class="lang-cn">扫码添加礼宾</span>
-          </p>
-        </div>
-      </div>
+      <a href="tel:+8615822918415" data-support-chat class="contact-row flex items-center gap-5">
+        <img data-support-icon hidden class="contact-icon flex-shrink-0" alt="" width="44" height="44">
+        <span data-support-name class="text-[14px] font-medium text-[#0A0A0A]"><span class="lang-en">Call the concierge</span><span class="lang-cn">致电礼宾团队</span></span>
+      </a>
 
       <!-- Mail -->
-      <a href="mailto:bd@lyctai.com" class="qr-row flex items-center gap-5 group">
+      <a href="mailto:bd@lyctai.com" class="contact-row flex items-center gap-5 group">
         <span class="contact-icon block flex-shrink-0">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-full h-full"><path fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.691 2.28 24 3.434 24 5.457"/></svg>
         </span>
         <div>
-          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 mb-1">Email</p>
+          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 mb-1"><span class="lang-en">Email</span><span class="lang-cn">邮箱</span></p>
           <p class="text-[14px] font-medium text-[#0A0A0A]">bd@lyctai.com</p>
         </div>
       </a>
@@ -1169,20 +1074,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
 
 
-<!-- ─── Floating Action Button with QR popover · hover 浮现微信 + WhatsApp 二维码 ─── -->
+<!-- Contact the concierge -->
 <div class="fab-group">
-  <!-- Popover · 液态玻璃卡片，含 2 个 QR + 电话邮箱 -->
   <div class="fab-popover liquid-glass-dark">
-    <div class="fab-qr-grid">
-      <div class="fab-qr">
-        <img src="/images/wechat-qr.png" alt="WeChat QR code" loading="lazy">
-        <span class="fab-qr-label"><span class="lang-en">WeChat</span><span class="lang-cn">微信</span></span>
-      </div>
-      <div class="fab-qr">
-        <img src="/images/whatsapp-qr.png" alt="WhatsApp QR code" loading="lazy">
-        <span class="fab-qr-label">WhatsApp</span>
-      </div>
-    </div>
     <div class="fab-contact-row">
       <a href="tel:+8615822918415" class="fab-contact-link">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -1195,10 +1089,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
     </div>
   </div>
 
-  <!-- The pill (主按钮) -->
-  <a href="/contact.html" class="fab-pill liquid-glass-dark">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    <span class="lang-en">Enquire</span><span class="lang-cn">立即咨询</span>
+  <a href="tel:+8615822918415" data-support-chat class="fab-pill liquid-glass-dark">
+    <img data-support-icon hidden alt="" width="24" height="24">
+    <span data-support-name><span class="lang-en">Call us</span><span class="lang-cn">拨打电话</span></span>
   </a>
 </div>
 
@@ -1295,6 +1188,8 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
   <script defer src="/assets/lyct-events.js"></script>
 
   <script defer src="/assets/premium-motion.js?v=20260721"></script>
-  <script defer src="/assets/brand-nav.js?v=20261203nav2"></script>
+  <script defer src="/assets/brand-nav.js?v=20261203nav3"></script>
+  <script defer src="/assets/support-channel.js"></script>
+  <script defer src="/assets/content-support.js"></script>
 </body>
 </html>

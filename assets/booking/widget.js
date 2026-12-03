@@ -261,7 +261,7 @@
             if (returnButton) returnButton.innerHTML = legTimeHtml(state.returnDate, state.returnTime);
           }
           var quoteLink = container.querySelector('[data-bw-quote]');
-          if (quoteLink) quoteLink.href = whatsAppQuoteUrl();
+          if (quoteLink) quoteLink.href = quoteChannel().url;
         }
       }).catch(function () {});
     }
@@ -292,7 +292,7 @@
       return cities.find(function (c) { return c.value === name || c.value + '市' === name; });
     }
 
-    function whatsAppQuoteUrl() {
+    function quoteChannel() {
       var airport = airports.find(function (a) { return a.id === state.airportId; });
       var pickup = state.tab === 'airport' && state.airportDir === 'pickup';
       var dropoff = state.tab === 'airport' && state.airportDir === 'dropoff';
@@ -306,7 +306,7 @@
         var city = cityChoice(value);
         return city ? t(city.en, city.zh) : '';
       }
-      return global.LyctBookingConcierge.whatsAppUrl({
+      return global.LyctBookingConcierge.chat({
         service: labels[getOrderType()],
         pickup: state.date + ' ' + state.time + ' (GMT+8)',
         returnAt: intercity && state.direction === 'ROUND_TRIP' && epochFromBj(state.returnDate, state.returnTime) > epochFromBj(state.date, state.time)
@@ -694,6 +694,8 @@
         ? '<div class="bw-feedback bw-feedback--' + escHtml(state.feedbackType || 'hint') + '" aria-live="polite">' + escHtml(state.feedback) + '</div>'
         : '<div class="bw-feedback" aria-live="polite"></div>';
 
+      var quoteChat = quoteChannel();
+      var chatLabel = t('Get a quote on WhatsApp', '通过微信客服询价');
       container.innerHTML =
         '<div class="bw-root">' +
           '<div class="bw-seg-wrap">' +
@@ -722,8 +724,8 @@
             fbHtml +
           '</form>' +
           '<p class="home-hero__subcaption bw-help-line' + (onPhoto ? '' : ' bw-help-line--light') + '">' +
-            '<a class="bw-quote-action" data-bw-quote target="_blank" rel="noopener noreferrer" title="' + escHtml(t('Get a quote on WhatsApp', '在 WhatsApp 咨询人工报价')) + '" aria-label="' + escHtml(t('Get a quote on WhatsApp', '在 WhatsApp 咨询人工报价')) + '" href="' + escHtml(whatsAppQuoteUrl()) + '">' +
-              global.LyctBookingConcierge.icon('whatsapp') + escHtml(t('Ask for a quote', '人工询价')) + '</a>' +
+            '<a class="bw-quote-action" data-bw-quote target="_blank" rel="noopener noreferrer" title="' + escHtml(chatLabel) + '" aria-label="' + escHtml(chatLabel) + '" href="' + escHtml(quoteChat.url) + '">' +
+              global.LyctBookingConcierge.chatIcon(quoteChat) + escHtml(t('Ask for a quote', '微信询价')) + '</a>' +
             (typeof options.onSubmit !== 'function' ? '<a class="bw-trips-action" href="/trip.html" title="' + escHtml(t('My trips', '我的行程')) + '">' +
               global.LyctBookingConcierge.icon('trips') + escHtml(t('My trips', '我的行程')) + '</a>' : '') + '</p>' +
         '</div>';
@@ -1086,6 +1088,7 @@
         returnTime: returnIso,
       };
 
+      var tabStorageAvailable = true;
       try {
         sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
         // Codex P1-1: fresh idempotency key per new homepage draft
@@ -1100,28 +1103,24 @@
           sessionStorage.removeItem('lyct-booking-confirmed');
           sessionStorage.removeItem('lyct-booking-progress');
         }
-      } catch (_) {}
+      } catch (_) {
+        tabStorageAvailable = false;
+      }
 
       if (typeof options.onSubmit === 'function') {
         options.onSubmit(draft);
         return;
       }
 
-      var qs = new URLSearchParams();
-      qs.set('t', draft.orderType);
-      qs.set('at', draft.useTime);
-      if (draft.airportId) qs.set('airport', draft.airportId);
-      qs.set('o', draft.origin.address);
-      qs.set('oc', draft.origin.city);
-      if (draft.dest) {
-        qs.set('d', draft.dest.address);
-        qs.set('dc', draft.dest.city);
-      }
-      if (draft.direction && draft.direction !== 'ONE_WAY') qs.set('dir', draft.direction);
-      if (draft.returnTime) qs.set('rt', draft.returnTime);
       var mock = global.LyctBookingApi && global.LyctBookingApi.getMockMode();
-      if (mock) qs.set('mock', mock);
-      global.location.href = '/booking.html?' + qs.toString();
+      var next = '/booking.html' + (mock ? '?mock=' + encodeURIComponent(mock) : '');
+      if (tabStorageAvailable) {
+        global.location.assign(next);
+      } else {
+        // A one-use, same-origin handoff. The booking entry clears it before loading analytics.
+        global.history.pushState({ bookingDraft: draft }, '', next);
+        global.location.reload();
+      }
     }
 
     function dismissDrawer(e) {
