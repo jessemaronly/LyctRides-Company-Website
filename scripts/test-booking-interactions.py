@@ -857,7 +857,7 @@ class BookingInteractions(unittest.TestCase):
                     if action == "offline list":
                         p.route("**/data/dial-codes.json*", lambda route: route.abort())
                     p.evaluate("text => navigator.clipboard.writeText(text)", value)
-                    phone.press("Control+v")
+                    phone.press("ControlOrMeta+v")
                 if iso:
                     expect(field.locator('[data-dial-toggle]')).to_contain_text(iso)
                 p.locator('#bk-pname').fill("Test Passenger")
