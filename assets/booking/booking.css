@@ -839,7 +839,7 @@ html[lang^="zh"] .home-hero__title.ly-display {
   font-size: 13px;
   min-height: 0;
 }
-.bw-help-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 18px; }
+.bw-help-line { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 18px; }
 .bw-help-line a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; font-weight: 600; color: inherit; text-decoration: none; }
 .bw-help-line a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .bw-help-line .bk-icon { width: 19px; height: 19px; }
