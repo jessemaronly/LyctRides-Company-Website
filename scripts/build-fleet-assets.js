@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
 const calibration = require('./fleet-photo-calibration.json');
+const buildAlphard = require('./build-alphard-cutout.js');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'assets/fleet/2026-12');
@@ -101,7 +102,7 @@ async function restoreMount(pixels, capture, inputDir, flipped) {
   }
 }
 
-function printPlate(pixels, capture, mark) {
+function printPlate(pixels, capture, mark, stride = width) {
   const light = capture.stock === 'light';
   // Cover the anti-aliased pale edge of the old photographic display plate, leaving its black mount visible.
   const corners = capture.plateCorners;
@@ -124,7 +125,7 @@ function printPlate(pixels, capture, mark) {
       const channels = [[], [], []];
       for (let dy = -3; dy <= 3; dy++) {
         for (let dx = -3; dx <= 3; dx++) {
-          const index = 4 * ((Math.round(y) + dy) * width + Math.round(x) + dx);
+          const index = 4 * ((Math.round(y) + dy) * stride + Math.round(x) + dx);
           for (let c = 0; c < 3; c++) channels[c].push(pixels[index + c]);
         }
       }
@@ -139,7 +140,7 @@ function printPlate(pixels, capture, mark) {
   for (let y = 0; y < 8; y++) {
     const row = [];
     for (let x = 0; x < 12; x++) {
-      const index = ((sampleY + y) * width + sampleX + x) * 4;
+      const index = ((sampleY + y) * stride + sampleX + x) * 4;
       row.push((pixels[index] + pixels[index + 1] + pixels[index + 2]) / 3);
     }
     grain.push(row);
@@ -187,7 +188,7 @@ function printPlate(pixels, capture, mark) {
           }
         }
       }
-      const idx = 4 * (y * width + x);
+      const idx = 4 * (y * stride + x);
       for (let channel = 0; channel < 3; channel++) {
         const printed = ink[channel] + shade[channel] * (1 - opacity);
         pixels[idx + channel] = Math.round(printed * mix + pixels[idx + channel] * (1 - mix));
@@ -257,19 +258,6 @@ function groundShadow(pixels, slug) {
     cy = (first.y + last.y) / 2;
   const slope = (last.y - first.y) / (last.x - first.x);
   const depth = near.y - first.y - slope * (near.x - first.x);
-  const rearSupport =
-    slug === 'alphard'
-      ? '<g transform="translate(' +
-        (near.x + last.x) / 2 +
-        ' ' +
-        ((near.y + last.y) / 2 - 6) +
-        ') matrix(1 ' +
-        (last.y - near.y) / (last.x - near.x) +
-        ' 0 1 0 0)">' +
-        '<ellipse rx="' +
-        (last.x - near.x) * 0.59 +
-        '" ry="34" fill="url(#ambient)"/></g>'
-      : '';
   const ellipses = tyres
     .map(
       (p) =>
@@ -292,7 +280,6 @@ function groundShadow(pixels, slug) {
       '" ry="' +
       Math.max(56, depth * 0.62) +
       '" fill="url(#ambient)"/></g>' +
-      rearSupport +
       ellipses +
       '</svg>',
   );
@@ -319,38 +306,33 @@ async function stageSubject(pixels, slug) {
       .raw()
       .toBuffer();
   }
-  if (slug === 'alphard') {
-    const rotation = await sharp(pixels, { raw: canvas })
-      .rotate(2, { background: clear })
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const { data, info } = rotation;
-    let minX = info.width,
-      maxX = 0,
-      lowest = 0;
-    for (let y = 0; y < info.height; y++) {
-      for (let x = 0; x < info.width; x++) {
-        if (data[(y * info.width + x) * 4 + 3] < 190) continue;
-        minX = Math.min(minX, x);
-        maxX = Math.max(maxX, x);
-        lowest = y;
-      }
-    }
-    // Centre the intact car horizontally and place its nearest tyre back on the shared baseline.
-    const left = Math.round((minX + maxX - width) / 2);
-    const top = lowest - 1257;
-    return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-      .extract({ left, top, width, height })
-      .raw()
-      .toBuffer();
-  }
   return pixels;
+}
+
+async function buildExistingMaster(sourceDir, slug, source, logo) {
+  const src = path.join(sourceDir, source + '_optimized_retouched.png');
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  if (info.width !== width || info.height !== height || info.channels !== 4)
+    throw new Error('Unexpected source size or colour mode: ' + src);
+  const capture = calibration[slug];
+  await restoreMount(data, capture, sourceDir, slug === 'coaster');
+  printPlate(data, capture, logo);
+  removeDetachedShadow(data);
+  const staged = await stageSubject(data, slug);
+  const shadow = groundShadow(staged, slug);
+  const subject = await sharp(staged, { raw: { width, height, channels: 4 } })
+    .png()
+    .toBuffer();
+  return sharp(shadow)
+    .composite([{ input: subject }])
+    .png()
+    .toBuffer();
 }
 
 async function build() {
   const sourceDir = process.argv[2];
   const masterDir = process.argv[3];
-  if (!sourceDir) throw new Error('Supply the directory containing the eight *_optimized_retouched.png masters.');
+  if (!sourceDir) throw new Error('Supply the Carassets/output directory.');
   await fs.mkdir(output, { recursive: true });
   if (masterDir) await fs.mkdir(masterDir, { recursive: true });
   const logo = await sharp(plateLogo, { density: 360 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -361,26 +343,13 @@ async function build() {
     vehicles: {},
   };
   for (const [key, slug, source] of fleet) {
-    const src = path.join(sourceDir, source + '_optimized_retouched.png');
-    const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    if (info.width !== width || info.height !== height || info.channels !== 4)
-      throw new Error('Unexpected source size or colour mode: ' + src);
-    const capture = calibration[slug];
-    await restoreMount(data, capture, sourceDir, slug === 'coaster');
-    printPlate(data, capture, logo);
-    removeDetachedShadow(data);
-    const staged = await stageSubject(data, slug);
-    const shadow = groundShadow(staged, slug);
-    const subject = await sharp(staged, { raw: { width, height, channels: 4 } })
-      .png()
-      .toBuffer();
-    const master = await sharp(shadow)
-      .composite([{ input: subject }])
-      .png()
-      .toBuffer();
-    if (masterDir) await fs.writeFile(path.join(masterDir, slug + '-2400.png'), master);
-    const webp = widths.map((w) => ({ src: slug + '-' + w + '.webp', width: w, height: (w * 3) / 5 }));
-    const png = { src: slug + '-960.png', width: 960, height: 576 };
+    const prefix = slug === 'alphard' ? 'alphard-autohome' : slug;
+    const master = slug === 'alphard'
+      ? await buildAlphard(sourceDir, masterDir, logo, printPlate)
+      : await buildExistingMaster(sourceDir, slug, source, logo);
+    if (masterDir) await fs.writeFile(path.join(masterDir, prefix + '-2400.png'), master);
+    const webp = widths.map((w) => ({ src: prefix + '-' + w + '.webp', width: w, height: (w * 3) / 5 }));
+    const png = { src: prefix + '-960.png', width: 960, height: 576 };
     await Promise.all(
       webp.map((v) =>
         sharp(master)

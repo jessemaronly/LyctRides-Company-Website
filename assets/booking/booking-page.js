@@ -164,7 +164,7 @@
     BUSINESS_MPV_7: ['gl8', 7, '#D8BE9C', 'Buick GL8', '别克 GL8'],
     GREEN_MPV_7: ['zeekr009', 7, '#8FB79C', 'ZEEKR 009', '极氪 009'],
     PREMIUM_MPV_7: ['v-class', 7, '#C9A47E', 'Mercedes-Benz V-Class', '奔驰 V 级'],
-    LUXURY_MPV_7: ['alphard', 7, '#E3C68C', 'Toyota Alphard', '丰田埃尔法'],
+    LUXURY_MPV_7: ['alphard-autohome', 7, '#E3C68C', 'Toyota Alphard', '丰田埃尔法'],
     EXECUTIVE_BUS_19: ['coaster', 19, '#8FA8B5', 'Toyota Coaster', '丰田柯斯达']
   };
   var STAGE_ORDER = Object.values(STAGE);

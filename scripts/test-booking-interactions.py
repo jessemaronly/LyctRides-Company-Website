@@ -179,8 +179,11 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(p.url).query), {"mock": ["ok"]})
         p.locator('[data-seat-group="7"]').click()
         p.locator('.bk-tier-picker [data-vehicle-select="LUXURY_MPV_7"]').click()
-        expect(p.locator('.bk-stage-car')).to_have_attribute("src", "/assets/fleet/2026-12/alphard-960.png")
-        expect(p.locator('.bk-stage-car')).to_have_attribute("alt", "Toyota Alphard")
+        photo = p.locator('.bk-stage-car')
+        expect(photo).to_have_attribute("src", "/assets/fleet/2026-12/alphard-autohome-960.png")
+        expect(photo).to_have_attribute("alt", "Toyota Alphard")
+        selected_url = photo.evaluate("async img => { await img.decode(); return img.currentSrc; }")
+        self.assertRegex(urlsplit(selected_url).path, r"^/assets/fleet/2026-12/alphard-autohome-(480|960|1600|2400)\.webp$")
         p.locator('#bk-pname').fill("Test Rider")
         p.locator('#bk-pphone').fill("13800000000")
         for field in ("consentTerms", "consentPrivacy"):

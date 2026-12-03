@@ -193,28 +193,28 @@
       "slug": "alphard",
       "webp": [
         {
-          "src": "alphard-480.webp",
+          "src": "alphard-autohome-480.webp",
           "width": 480,
           "height": 288
         },
         {
-          "src": "alphard-960.webp",
+          "src": "alphard-autohome-960.webp",
           "width": 960,
           "height": 576
         },
         {
-          "src": "alphard-1600.webp",
+          "src": "alphard-autohome-1600.webp",
           "width": 1600,
           "height": 960
         },
         {
-          "src": "alphard-2400.webp",
+          "src": "alphard-autohome-2400.webp",
           "width": 2400,
           "height": 1440
         }
       ],
       "png": {
-        "src": "alphard-960.png",
+        "src": "alphard-autohome-960.png",
         "width": 960,
         "height": 576
       }
