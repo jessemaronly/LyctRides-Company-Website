@@ -1,0 +1,40 @@
+/* ===== Variant C · recommended ===== */
+/* 1. Nav: fully transparent over the hero; clear pearl glass after scrolling */
+.ly-nav__inner::before{transition:background-color .45s cubic-bezier(.2,.8,.2,1),border-color .45s,box-shadow .45s,-webkit-backdrop-filter .45s,backdrop-filter .45s}
+.ly-nav{--nav-glass-fill:rgba(248,246,241,.62);--nav-glass-edge:rgba(255,255,255,.72);--nav-glass-highlight:rgba(255,255,255,.96)}
+.ly-nav__inner::before{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 62%),var(--nav-glass-fill);-webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);box-shadow:inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(11,31,58,.06),0 14px 34px -18px rgba(0,10,30,.38)}
+body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__inner::before{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 58%),rgba(10,17,30,.24);border-color:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 30px -18px rgba(0,10,30,.55)}
+body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__actions{background:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.30)}
+body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__link,
+body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__lang,
+body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__login{text-shadow:0 1px 12px rgba(0,10,30,.55)}
+/* 2. Scrims only where text sits */
+@media (min-width:960px){.home-hero__scrim{background:linear-gradient(180deg,rgba(0,10,30,.42) 0%,rgba(0,10,30,0) 22%),linear-gradient(90deg,rgba(0,10,30,.48) 0%,rgba(0,10,30,.16) 32%,rgba(0,10,30,0) 52%),linear-gradient(0deg,rgba(0,10,30,.26) 0%,rgba(0,10,30,0) 24%)}}
+/* 3. Motion: settle + staggered rise (restores the production feel) */
+@keyframes lyRise{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
+@keyframes lySettle{from{transform:scale(1.06)}to{transform:scale(1)}}
+@keyframes lyFade{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+.home-hero__img{animation:lySettle 2.4s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 60%}
+.ly-nav__inner{animation:lyFade .9s cubic-bezier(.16,1,.3,1) .05s both}
+.home-hero__eyebrow{animation:lyRise .9s cubic-bezier(.16,1,.3,1) .18s both}
+.home-hero__title{animation:lyRise 1s cubic-bezier(.16,1,.3,1) .30s both}
+.home-hero__lead{animation:lyRise 1s cubic-bezier(.16,1,.3,1) .44s both}
+.home-hero__dock .bw-seg-wrap{animation:lyRise .9s cubic-bezier(.16,1,.3,1) .60s both}
+.home-hero__dock .bw-glass-bar{animation:lyRise 1s cubic-bezier(.16,1,.3,1) .70s both}
+.home-hero__dock .bw-help-line{animation:lyRise .9s cubic-bezier(.16,1,.3,1) .84s both}
+@media (prefers-reduced-motion:reduce){.home-hero__img,.ly-nav__inner,.home-hero__eyebrow,.home-hero__title,.home-hero__lead,.home-hero__dock .bw-seg-wrap,.home-hero__dock .bw-glass-bar,.home-hero__dock .bw-help-line{animation:none}}
+/* ===== Variant A · clear light glass ===== */
+.home-hero__dock .bw-jelly-seg{background:rgba(255,255,255,.64);border:1px solid rgba(255,255,255,.78);-webkit-backdrop-filter:blur(22px) saturate(175%);backdrop-filter:blur(22px) saturate(175%);box-shadow:0 14px 34px -16px rgba(0,10,30,.45),inset 0 1px 0 rgba(255,255,255,.95)}
+.home-hero__dock .bw-jelly-btn{color:rgba(11,31,58,.82)}
+.home-hero__dock .bw-jelly-btn[aria-checked="true"]{background:var(--lyct-navy);color:#fff;box-shadow:0 4px 12px -4px rgba(11,31,58,.5)}
+.home-hero__dock .bw-glass-bar.bw-glass-bar--light{background:linear-gradient(180deg,rgba(255,255,255,.70),rgba(248,246,241,.56));border:1px solid rgba(255,255,255,.75);-webkit-backdrop-filter:blur(26px) saturate(175%);backdrop-filter:blur(26px) saturate(175%);box-shadow:0 30px 64px -26px rgba(0,10,30,.55),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.4)}
+.home-hero__dock .bw-glass-bar--light .bw-subpill{border-color:rgba(11,31,58,.16);background:rgba(255,255,255,.55);color:var(--lyct-ink)}
+.home-hero__dock .bw-glass-bar--light .bw-subpill[aria-checked="true"]{background:var(--lyct-navy);border-color:var(--lyct-navy);color:#fff}
+.home-hero__dock .bw-glass-bar--light .bw-input{color:var(--lyct-ink)}
+.home-hero__dock .bw-glass-bar--light .bw-input::placeholder{color:rgba(27,31,39,.5)}
+.home-hero__dock .bw-glass-bar--light .bw-picker-button{color:var(--lyct-ink)}
+@media (min-width:960px){.home-hero__dock .bw-help-line{background:rgba(255,255,255,.55);color:var(--lyct-navy);border:1px solid rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 26px -14px rgba(0,10,30,.4);text-shadow:none}}
+@media (max-width:959px){.home-hero__dock .bw-glass-bar.bw-glass-bar--light{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 18px 40px -22px rgba(0,10,30,.35)}.home-hero__dock .bw-jelly-seg{background:#ECE9E1}}
+
+.home-hero__dock .bw-glass-bar--light .bw-label{color:rgba(27,31,39,.68)}
+.home-hero__dock .bw-glass-bar--light .bw-underline-ctrl{border-bottom-color:rgba(11,31,58,.26)}

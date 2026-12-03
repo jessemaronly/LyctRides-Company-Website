@@ -59,7 +59,7 @@
 
 ### 5. 字体自托管
 - 从 `@fontsource/syne`（500、600）和 `@fontsource/albert-sans`（400、500、600）取 latin 和 latin-ext 子集的 woff2，放进 `assets/fonts/`。文件名带版本号，例如 `syne-600-2026.woff2`。同时附上 OFL 许可证文件。
-- 在 `brand.css` 里写 `@font-face`，设 `font-display: swap`。每个页面 `preload` 两个字体：Syne 600 和 Albert Sans 400。
+- 在 `brand.css` 里写 `@font-face`，设 `font-display: swap`。（2026-11-30 起标题字体改为方案 B，见文末「W1.1 返工」。）
 - 全站删除 `fonts.googleapis.com` / `fonts.gstatic.com` 的 `<link>` 和 `preconnect`。旧字体（Crimson Pro、Noto Serif SC、JetBrains Mono）不再加载；页面正文暂时会显示后备字体，这是预期中的，W3 会处理。
 
 ### 6. 统一导航和页脚（22 个页面）
@@ -112,3 +112,22 @@ grep -rn "brightness-0 invert" --include=*.html .
 ```
 
 - 在 `docs/dev-log/website.md` 顶部补一条记录，并署名。
+
+---
+
+## W1.1 返工（2026-11-30 Claude 验收后追加，在同一分支 `feat/w1-foundation` 上做）
+
+W1 验收结论：**通过**。导航 logo 的语言和背景切换、页头、备案块、partial 同步、主图导出都符合要求。下面 4 处要在同一个 PR #25 里补：
+
+1. **标题字体换成方案 B**（用户 2026-11-30 拍板，规则见 DESIGN-TOKENS 第 4 节）：
+   - 删除 Syne 的字体文件、OFL 许可证、`@font-face` 声明和 preload。
+   - 加入 `@fontsource/cormorant-garamond`：500 正体、500 斜体、600 正体，各取 latin + latin-ext 子集。文件名带 `-2026`，并附上 OFL 许可证。
+   - 加入 `@fontsource/noto-serif-sc` 500 字重的**全部** `unicode-range` 切片文件，放在 `assets/fonts/noto-serif-sc-2026/`。`@font-face` 照搬 fontsource 的 `500.css`（保留每个切片的 `unicode-range`），只把路径改成自托管路径。
+   - `--font-display`、`--font-cjk-serif` 按 DESIGN-TOKENS 改写，`h1`–`h3` 和 `.ly-display` 都用它。价格数字改用 Albert Sans 600 + `tabular-nums`。
+   - 每页 preload 改为 Cormorant 500 斜体（latin）和 Albert Sans 400（latin）两个。思源宋体不要 preload。
+   - 验收标准：首页中文模式下，Network 面板里 `noto-serif-sc` 只下载了几个切片（不超过 10 个），而不是全部。
+2. **滚动后导航的米白透明度**从 80% 改为 92%（DESIGN-TOKENS 6、7.1）。
+3. **重新编译 `assets/tw.css`** 后再提交。现在仓库里的版本比源码多了 10 个已经没人用的类，说明不是最后一次改完才编译的。提交前确认运行 `bash scripts/build-css.sh` 之后 `git status` 没有变化。
+4. **`brand-preview.html` 补一节"标题"**：展示 display、h1、h2 的中英文样式，以及首页品牌语的斜体样式。
+
+交付：在 PR #25 里回复改了什么，附上 brand-preview 中英文两张截图，以及"首页中文模式下载了哪些 `noto-serif-sc` 切片"的列表。

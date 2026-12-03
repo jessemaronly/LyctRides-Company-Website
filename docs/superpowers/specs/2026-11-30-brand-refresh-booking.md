@@ -33,7 +33,7 @@
    - 导航：透明，用反白 logo。英文模式是"方底图形 + 英文"，中文模式是"方底图形 + 中文"；滚动后和子页换彩色版（见 DESIGN-TOKENS 7.1，用户 2026-11-30 拍板）。
    - **文字区**（用户 2026-11-30 拍板：保留旧首页的小标题和介绍句，换新颜色，放左上方）。左对齐，与 logo 左边对齐，不压在人或车上。从上到下三行：
      1. 小标题：`Lyctrides · Since 2018` /「光年出行 · 自 2018」。白色 88%，前面加一条 32px 的金色短线。
-     2. 标题：`Always as Promised.` /「始终如约。」，句点用金色。字体待用户从 A/B/C 三个方案里选。
+     2. 标题：`Always as Promised.` /「始终如约。」，句点用金色。字体用方案 B（用户 2026-11-30 选定）：英文 Cormorant Garamond 500 斜体，中文思源宋体 500，详见 DESIGN-TOKENS 第 4 节。
      3. 介绍句：`LyctAI-driven, premium chauffeur service across Greater China.` /「LyctAI 智能护航，礼遇每一程出行。」，白色 94%。
    - 分段控件：接送机 / 市内用车 / 包车·跨城。
    - 预订框：字段见 4.1；按钮文字为「选择车型 / View options」。
@@ -62,6 +62,9 @@
   - 允许直接手填地址（港澳台地址高德覆盖弱），但手填就没有坐标，价格可能变成"需人工报价"。
   - **跨城必须从联想结果里选**，这是平台规定。
 - **最短提前量**：从 `GET /api/public/client-rates` 的 `rules.booking.minLeadHours` 读取，比现在更早的时间不能选。如果早于 `suggestedLeadHours`，给一句提示："建议至少提前 N 小时预约"。
+- **城市必填**（P1 实现确认）：接口要求 `origin.city` 和 `dest.city`（如有终点）都必须有值。
+  - 从地址联想里选的，取结果里的城市；选机场的，取机场所在城市。
+  - 手填地址时，输入框旁必须让客人选城市。可以照搬小程序的城市列表（平台仓 `apps/miniprogram-client/src/utils/address-cities.ts`），保存为 `data/cities.json`。
 - 点「选择车型」后跳转到 `/booking.html`。行程参数放在 URL 里，这样能分享、能刷新；坐标同时存进 `sessionStorage`。
 
 ### 4.2 预订页 `/booking.html`（参考 Blacklane 选车页）
@@ -175,7 +178,7 @@
   "vehicleType": "ELITE_SEDAN_5",
   "displayedTotal": 680,               // 页面显示的价格；需人工报价时为 null
   "bookingFor": "SELF",                // SELF | OTHER
-  "booker": null,                      // OTHER 时填 { "name": "…", "phone": "+86…", "email": null }，email 选填
+  "booker": null,                      // 为自己预订时必须显式传 null；OTHER 时填 { "name": "…", "phone": "+86…", "email": null }，email 选填
   "passenger": { "name": "…", "phone": "+8613800000000", "email": null },
   "passengerCount": 2, "luggageCount": 2,
   "flightNo": "CX123", "note": null,
