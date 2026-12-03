@@ -383,12 +383,11 @@
       var active = -1;
 
       function highlight(index) {
+        if (list.children[active]) list.children[active].setAttribute('aria-selected', 'false');
         active = index;
-        Array.from(list.children).forEach(function (option, i) {
-          option.setAttribute('aria-selected', String(i === active));
-        });
         if (index < 0) input.removeAttribute('aria-activedescendant');
         else {
+          list.children[index].setAttribute('aria-selected', 'true');
           input.setAttribute('aria-activedescendant', list.children[index].id);
           list.children[index].scrollIntoView({ block: 'nearest' });
         }
@@ -406,11 +405,12 @@
           }
           results.sort(function (a, b) { return rank(a) - rank(b); });
         }
-        results = results.slice(0, 6);
+        if (airport) results = results.slice(0, 6);
         list.innerHTML = results.map(function (c, i) {
           return '<li id="' + list.id + '-' + i + '" role="option" data-index="' + i +
             '" aria-selected="false">' + escHtml(t(c.en, c.zh)) + '</li>';
         }).join('');
+        list.scrollTop = 0;
         picker.querySelector('.bw-picker-empty').textContent = results.length ? '' : t('No matches', '无匹配结果');
         highlight(-1);
         positionChoices(panel, button);
@@ -465,7 +465,9 @@
           close(true);
         }
       });
-      list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      list.addEventListener('mousedown', function (e) {
+        if (e.target.closest('[data-index]')) e.preventDefault();
+      });
       list.addEventListener('click', function (e) {
         var option = e.target.closest('[data-index]');
         if (option) select(Number(option.dataset.index));
