@@ -7,6 +7,11 @@
 
 ## 结论：改后可发
 
+> **用户 2026-12-03 拍板**：「Google 选 A，bd 邮箱还在用，地址以营业执照为准」。
+> - 第 2 条按**做法 A** 实施，施工单见 `docs/superpowers/plans/2026-12-03-W2.3b-ad-consent.md`。
+> - `bd@lyctai.com` 保留，已登记进平台黄金事实 §3.1（平台 PR #1730 的 `a5d7ce9`）。
+> - 第 1 条按营业执照改为天河地址。
+
 共 1 个 BLOCKER、4 个 NEEDS-FIX、3 个 NICE-TO-HAVE。另有 1 项需要用户拍板（Google Ads）。
 
 ## 🔴 BLOCKER（不改不能上线）
