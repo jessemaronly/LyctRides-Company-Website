@@ -82,7 +82,7 @@ for (const [relPath, pageKey, overHero] of PAGES) {
 
   // 4. Ensure brand-nav.js is loaded once before </body>
   if (!html.includes('/assets/brand-nav.js')) {
-    html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261203nav1"></script>\n</body>`);
+    html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261203nav2"></script>\n</body>`);
   }
 
   if (html !== orig) {

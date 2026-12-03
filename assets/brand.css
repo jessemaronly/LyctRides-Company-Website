@@ -1680,11 +1680,11 @@ html[lang^="zh"] .lang-en { display: none; }
 
 /* ── 10. Navigation (.ly-nav) (§7.1 & §10) ─────────────────────────────── */
 .ly-nav {
-  --nav-glass-fill: rgba(246, 243, 237, .72);
-  --nav-glass-edge: rgba(52, 46, 36, .19);
+  --nav-glass-fill: rgba(248, 246, 241, .62);
+  --nav-glass-edge: rgba(255,255,255,.72);
   --nav-glass-highlight: rgba(255, 255, 255, .92);
-  --nav-control-fill: rgba(255, 255, 255, .42);
-  --nav-control-hover: rgba(255, 255, 255, .76);
+  --nav-blur: blur(28px) saturate(185%);
+  --nav-control-hover: rgba(11,31,58,.06);
   position: fixed;
   top: 0;
   left: 0;
@@ -1726,10 +1726,11 @@ html[lang^="zh"] .lang-en { display: none; }
   pointer-events: none;
   border: 1px solid var(--nav-glass-edge);
   border-radius: var(--r-pill);
-  background: linear-gradient(165deg, rgba(255,255,255,.18), transparent 46%, rgba(255,255,255,.06)), var(--nav-glass-fill);
-  box-shadow: inset 0 1px 0 var(--nav-glass-highlight), inset 0 -1px 0 rgba(255,255,255,.18), 0 3px 13px rgba(6,17,29,.10);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  background: linear-gradient(180deg, var(--nav-sheen, rgba(255,255,255,.38)), transparent 62%) var(--nav-glass-fill);
+  box-shadow: inset 0 1px 0 var(--nav-glass-highlight), inset 0 -1px 0 rgba(255,255,255,.18), 0 14px 34px -18px rgba(0,10,30,.38);
+  -webkit-backdrop-filter: var(--nav-blur);
+  backdrop-filter: var(--nav-blur);
+  transition: background-color .45s var(--lyct-ease), border-color .45s var(--lyct-ease), box-shadow .45s var(--lyct-ease);
 }
 @media (min-width: 1024px) {
   .ly-nav__inner {
@@ -1763,11 +1764,13 @@ html[lang^="zh"] .lang-en { display: none; }
 
 /* The hero uses smoked glass and reverse lettering. Inner pages use pearl glass. */
 body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) {
-  --nav-glass-fill: rgba(10, 17, 24, .59);
-  --nav-glass-edge: rgba(255, 255, 255, .38);
+  --nav-glass-fill: rgba(10,17,30,.24);
+  --nav-glass-edge: rgba(255,255,255,.34);
   --nav-glass-highlight: rgba(255, 255, 255, .37);
-  --nav-control-fill: rgba(255, 255, 255, .10);
-  --nav-control-hover: rgba(255, 255, 255, .21);
+  --nav-blur: blur(22px) saturate(140%);
+  --nav-sheen: rgba(255,255,255,.16);
+  text-shadow: 0 1px 12px rgba(0,10,30,.55);
+  --nav-control-hover: rgba(255,255,255,.14);
   color: var(--lyct-white);
 }
 
@@ -1931,53 +1934,47 @@ body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__dropdown-menu {
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
-  padding: 1px 3px;
-  border-radius: var(--r-pill);
-  background: var(--nav-control-fill);
-  box-shadow: inset 0 1px 0 var(--nav-glass-highlight), inset 0 0 0 1px var(--nav-glass-edge);
+  position: relative;
 }
-
-.ly-nav__lang {
+.ly-nav__lang, .ly-nav__login {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 0;
   border-radius: var(--r-pill);
   background: transparent;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
   color: inherit;
-  cursor: pointer;
+  text-decoration: none;
+  text-shadow: inherit;
+  font: 500 14px var(--font-body);
   white-space: nowrap;
-  transition: background-color var(--lyct-dur-fast) var(--lyct-ease);
+  cursor: pointer;
 }
-
-.ly-nav__lang:hover {
-  background: var(--nav-control-hover);
-}
-
-.ly-nav__login {
-  display: none;
-  padding: 0 16px;
-  min-height: 44px;
-  border: 0;
-  color: inherit;
-  box-shadow: inset 1px 0 0 var(--nav-glass-edge);
-}
-
+.ly-nav__ico { width: 18px; height: 18px; flex: none; }
+.ly-nav__slash { opacity: .35; }
+html:lang(zh) [data-nav-language="en"], html:lang(en) [data-nav-language="zh"] { opacity: .5; }
+.ly-nav__lang:focus-visible, .ly-nav__login:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ly-nav__lang:hover, .ly-nav__login:hover, .ly-nav__burger:hover { background: var(--nav-control-hover); }
 @media (min-width: 1024px) {
-  .ly-nav__login {
-    display: inline-flex;
+  .ly-nav__actions { padding-left: 12px; }
+  .ly-nav__actions::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 20px;
+    background: currentColor;
+    opacity: .22;
   }
+  .ly-nav__lang, .ly-nav__login { min-height: 40px; padding-inline: 12px; }
 }
-
-.ly-nav .ly-nav__login:hover, .ly-nav__burger:hover {
-  background: var(--nav-control-hover);
-  color: inherit;
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ly-nav__login-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+@media (max-width: 767px) { .ly-nav__login { display: none; } }
 
 .ly-nav__burger {
   display: inline-flex;
@@ -2122,8 +2119,10 @@ body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__dropdown-menu {
   gap: 12px;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ly-nav { --nav-glass-fill: rgba(246,243,237,.96); }
-  body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) { --nav-glass-fill: rgba(10,17,24,.91); }
+  .ly-nav { --nav-glass-fill: rgba(248,246,241,.94); }
+  body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) { --nav-glass-fill: rgba(248,246,241,.94); color: var(--lyct-navy); text-shadow: none; }
+  body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__logo--color { display: block; }
+  body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__logo--reverse { display: none; }
   .ly-nav__dropdown-menu, .ly-mobile-menu { background: var(--lyct-paper); }
   body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__dropdown-menu { background: rgba(10,17,24,.94); }
 }
@@ -2269,4 +2268,8 @@ html[lang^="zh"] .ly-footer__heading {
   .ly-vehicle-card:hover {
     transform: none !important;
   }
+}
+@media (min-width: 1024px) and (max-width: 1120px) {
+  .ly-nav__actions { padding-left: 6px; }
+  .ly-nav__lang, .ly-nav__login { padding-inline: 6px; }
 }

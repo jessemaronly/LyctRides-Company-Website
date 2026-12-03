@@ -21,9 +21,9 @@
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond-500-italic-latin-2026.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/albert-sans-400-latin-2026.woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/brand.css?v=20261203nav1" />
+  <link rel="stylesheet" href="/assets/brand.css?v=20261203nav2" />
   <link rel="stylesheet" href="/assets/booking/icons.css?v=20261203" />
-  <link rel="stylesheet" href="/assets/booking/booking.css?v=20261203e" />
+  <link rel="stylesheet" href="/assets/booking/booking.css?v=20261203f" />
   <link rel="stylesheet" href="/assets/booking/concierge.css?v=20261203c" />
   <link rel="stylesheet" href="/assets/tw.css?v=20261130" />
   <script>
@@ -83,9 +83,13 @@
     </nav>
 
     <div class="ly-nav__actions">
-      <button type="button" class="ly-nav__lang" data-ly-lang-toggle aria-label="Switch language">EN | 中文</button>
-      <a href="https://www.lyctrides.com/login" class="ly-btn ly-btn--secondary ly-btn--sm ly-nav__login" rel="noopener">
-        <span class="lang-en">Enterprise Login</span><span class="lang-cn">企业登录</span>
+      <button type="button" class="ly-nav__lang" data-ly-lang-toggle aria-label="Switch to Chinese">
+        <svg class="ly-nav__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <span data-nav-language="en">EN</span><span class="ly-nav__slash">/</span><span data-nav-language="zh" lang="zh-CN">中文</span>
+      </button>
+      <a href="https://www.lyctrides.com/login" class="ly-nav__login" rel="noopener">
+        <svg class="ly-nav__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+        <span class="ly-nav__login-text"><span class="lang-en">Enterprise Login</span><span class="lang-cn">企业登录</span></span>
       </a>
       <a href="#ly-mobile-menu" class="ly-nav__burger" data-ly-menu-open aria-label="Open menu" aria-controls="ly-mobile-menu">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
@@ -221,12 +225,12 @@
 </footer>
 <!-- FOOTER:end -->
 
-  <script defer src="/assets/brand-nav.js?v=20261203nav1"></script>
+  <script defer src="/assets/brand-nav.js?v=20261203nav2"></script>
   <script defer src="/assets/lyct-events.js?v=20261130"></script>
   <script defer src="/assets/booking/fees.js?v=20261130"></script>
   <script defer src="/assets/booking/api.js?v=20261203b"></script>
   <script defer src="/assets/booking/concierge.js?v=20261203c"></script>
-  <script defer src="/assets/booking/widget.js?v=20261203e"></script>
+  <script defer src="/assets/booking/widget.js?v=20261203f"></script>
   <script defer src="/assets/booking/trip-links.js?v=20261203c"></script>
   <script defer src="/assets/booking/booking-page.js?v=20261203e"></script>
 </body>

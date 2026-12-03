@@ -553,8 +553,8 @@
       var isIntercity = state.tab === 'charter' && state.charterType === 'INTERCITY_TRIP';
       var showDest = state.tab === 'city' || isIntercity;
       var isSingleLoc = state.tab === 'charter' && !isIntercity;
-      var barClass = onPhoto ? 'bw-glass-bar' : 'bw-glass-bar bw-glass-bar--light';
-      var segClass = onPhoto ? 'bw-jelly-seg' : 'bw-jelly-seg bw-jelly-seg--light';
+      var barClass = 'bw-glass-bar bw-glass-bar--light';
+      var segClass = 'bw-jelly-seg bw-jelly-seg--light';
 
       var subBar = '';
       if (state.tab === 'airport') {
