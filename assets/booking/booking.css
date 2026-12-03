@@ -886,6 +886,7 @@ html[lang^="zh"] .home-hero__title.ly-display {
     align-items: flex-end;
     justify-content: space-between;
   }
+  .home-sec__head > a { flex-shrink: 0; }
 }
 
 .home-sec__label {
@@ -913,8 +914,30 @@ html[lang^="zh"] .home-sec__label {
   .home-grid-4 { grid-template-columns: repeat(4, 1fr); gap: 24px; }
 }
 
+.home-service-cards article {
+  display: flex;
+  flex-direction: column;
+}
+.home-service-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--lyct-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.home-service-foot a { font-size: 15px; }
+.home-service-art {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  color: var(--lyct-navy);
+  stroke-width: 1;
+}
+
 .home-fleet-img {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 2 / 1;
   background: linear-gradient(180deg, var(--lyct-paper) 0%, var(--lyct-white) 100%);
   border-radius: var(--r-md);
   overflow: hidden;
@@ -928,33 +951,102 @@ html[lang^="zh"] .home-sec__label {
 }
 
 .home-brand-sec {
+  padding: 0;
   background-color: var(--lyct-night);
   color: var(--lyct-paper);
 }
-
+.home-promise-cover {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(260px, 32vw, 460px);
+  padding: 40px max(20px, calc((100% - var(--container-wide)) / 2));
+  box-sizing: border-box;
+}
+.home-promise-cover img, .home-promise-cover::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.home-promise-cover img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 58% 45%;
+}
+.home-promise-cover::after {
+  content: "";
+  z-index: -1;
+  background: var(--lyct-scrim-left), linear-gradient(0deg, var(--lyct-night), transparent 58%);
+}
+.home-promise-cover header { width: 100%; }
+.home-promise-cover .home-sec__label, .home-promise-cover h2 { color: var(--lyct-paper); }
+.home-promise-cover h2 { margin: 0; }
+.home-promise-points {
+  box-sizing: content-box;
+  padding: 8px 20px clamp(48px, 6vw, 88px);
+}
 .home-principle {
   padding-top: 20px;
   border-top: 1px solid rgba(174, 182, 196, 0.22);
 }
 
-.home-principle__num {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
+.home-principle__icon {
+  display: block;
+  width: 24px;
+  height: 24px;
   color: var(--lyct-gold);
   margin-bottom: 12px;
 }
 
-.home-ent-grid {
+.home-business {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-areas: "heading" "photo" "details" "actions";
   gap: 24px;
-  margin: 32px 0;
+  align-items: start;
+}
+.home-business-heading { grid-area: heading; }
+.home-business-photo {
+  grid-area: photo;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: 38% center;
+  border-radius: var(--r-md);
+}
+.home-ent-grid {
+  grid-area: details;
+  display: grid;
+}
+.home-ent-grid > div {
+  border-top: 1px solid var(--lyct-line);
+  padding: 14px 0;
+}
+.home-ent-grid > div:last-child { padding-bottom: 0; }
+.home-business-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
 }
 @media (min-width: 768px) {
-  .home-ent-grid { grid-template-columns: repeat(3, 1fr); }
+  .home-promise-cover { padding-inline: max(32px, calc((100% - var(--container-wide)) / 2)); }
+  .home-promise-points { padding-inline: 32px; }
+}
+@media (min-width: 960px) {
+  .home-business {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "heading photo" "details photo" "actions photo";
+    column-gap: clamp(32px, 5vw, 80px);
+  }
+  .home-business-photo { min-height: 0; aspect-ratio: auto; align-self: stretch; }
+}
+@media (min-width: 1024px) {
+  .home-promise-cover { padding-inline: max(48px, calc((100% - var(--container-wide)) / 2)); }
+  .home-promise-points { padding-inline: 48px; }
 }
 
 /* ── 5. Booking Page (/booking.html) — Blacklane Experience + Liquid Glass ── */
