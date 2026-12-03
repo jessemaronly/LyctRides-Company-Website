@@ -222,6 +222,7 @@
       var mock = getMockMode();
       var body = Object.assign({ lang: getLangCode() }, payload);
       if (mock) {
+        if (!body.formToken) throw new ApiError(400, { code: 'FORM_TOKEN_INVALID' }, 'Missing quote token');
         await delay(280);
         if (mock === 'error') {
           throw new ApiError(503, { code: 'SERVICE_UNAVAILABLE' }, 'Mock service unavailable');

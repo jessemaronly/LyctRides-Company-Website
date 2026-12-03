@@ -1084,6 +1084,7 @@
         returnTime: returnIso,
       };
 
+      var tabStorageAvailable = true;
       try {
         sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
         // Codex P1-1: fresh idempotency key per new homepage draft
@@ -1099,8 +1100,7 @@
           sessionStorage.removeItem('lyct-booking-progress');
         }
       } catch (_) {
-        if (typeof options.onSubmit !== 'function') return showError(t(
-          'Allow tab storage to continue, or contact the concierge.', '请允许标签页存储后继续，或联系客服。'));
+        tabStorageAvailable = false;
       }
 
       if (typeof options.onSubmit === 'function') {
@@ -1109,7 +1109,14 @@
       }
 
       var mock = global.LyctBookingApi && global.LyctBookingApi.getMockMode();
-      global.location.assign('/booking.html' + (mock ? '?mock=' + encodeURIComponent(mock) : ''));
+      var next = '/booking.html' + (mock ? '?mock=' + encodeURIComponent(mock) : '');
+      if (tabStorageAvailable) {
+        global.location.assign(next);
+      } else {
+        // A one-use, same-origin handoff. The booking entry clears it before loading analytics.
+        global.history.pushState({ bookingDraft: draft }, '', next);
+        global.location.reload();
+      }
     }
 
     function dismissDrawer(e) {

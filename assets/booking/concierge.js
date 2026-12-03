@@ -4,6 +4,7 @@
 
   // The business link encoded in whatsapp-qr.png resolves to this public number.
   var phone = '+86 158 2291 8415';
+  var email = 'booking@lyctai.com';
   var tel = 'tel:' + phone.replace(/ /g, '');
   var whatsapp = 'https://wa.me/' + phone.replace(/[^0-9]/g, '');
 
@@ -56,12 +57,12 @@
       '<textarea id="bk-concierge-summary" rows="4" readonly></textarea>' +
       '<div class="bk-concierge-channels">' +
       '<a title="' + t('Call the concierge', '致电客服') + '" aria-label="' + t('Call the concierge', '致电客服') + ' ' + phone + '" href="' + tel + '">' + icon('phone') + '<span>' + phone + '</span></a>' +
-      '<a data-chat-email title="' + t('Email the concierge', '发送咨询邮件') + '" aria-label="' + t('Email the concierge', '发送咨询邮件') + ' bd@lyctai.com">' + icon('email') + '<span>bd@lyctai.com</span></a></div>';
+      '<a data-chat-email title="' + t('Email the concierge', '发送咨询邮件') + '" aria-label="' + t('Email the concierge', '发送咨询邮件') + ' ' + email + '">' + icon('email') + '<span>' + email + '</span></a></div>';
 
     var summary = dialog.querySelector('textarea');
     var text = message(context);
     summary.value = text;
-    dialog.querySelector('[data-chat-email]').href = 'mailto:bd@lyctai.com?subject=' +
+    dialog.querySelector('[data-chat-email]').href = 'mailto:' + email + '?subject=' +
       encodeURIComponent(t('Ride enquiry', '用车咨询')) + '&body=' + encodeURIComponent(text);
 
     dialog.querySelector('[data-copy-trip]').addEventListener('click', async function () {
@@ -94,5 +95,5 @@
     summary.style.height = Math.min(summary.scrollHeight + 2, 176) + 'px';
   }
 
-  global.LyctBookingConcierge = { phone: phone, tel: tel, open: open, whatsAppUrl: whatsAppUrl, icon: icon };
+  global.LyctBookingConcierge = { phone: phone, tel: tel, email: email, open: open, whatsAppUrl: whatsAppUrl, icon: icon };
 })(window);
