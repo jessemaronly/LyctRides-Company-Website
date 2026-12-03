@@ -608,12 +608,17 @@ class BookingInteractions(unittest.TestCase):
         image = p.locator(".bk-stage-car")
         asset = self.base + "/assets/fleet/2026-12/han-l-"
         expect(image).to_have_js_property("currentSrc", asset + "960.webp")
-        image.evaluate("img => img.scrollIntoView({block: 'center'})")
+        image.evaluate("img => img.scrollIntoView({block: 'center', behavior: 'instant'})")
         box = image.bounding_box()
-        device.send("Input.synthesizePinchGesture", {
-            "x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2,
-            "scaleFactor": 2, "relativeSpeed": 300, "gestureSourceType": "touch"
-        })
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        for i, spread in enumerate(range(40, 77, 6)):
+            device.send("Input.dispatchTouchEvent", {
+                "type": "touchMove" if i else "touchStart",
+                "touchPoints": [{"id": 1, "x": x-spread, "y": y}, {"id": 2, "x": x+spread, "y": y}],
+            })
+            p.evaluate("() => new Promise(requestAnimationFrame)")
+        device.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        self.assertGreater(p.evaluate("visualViewport.scale"), 1.25)
         expect(image).to_have_js_property("currentSrc", asset + "1600.webp")
         expect(p.locator(".bk-stage")).to_have_attribute("data-stage-key", "COMFORT_SEDAN")
         self.assertEqual(files, [asset + "960.webp", asset + "1600.webp"])
@@ -678,13 +683,12 @@ class BookingInteractions(unittest.TestCase):
         p.locator('#bk-bname').fill("Test Assistant")
         p.locator('#bk-bphone').fill("００８５２ ５１２３ ４５６７")
         p.locator('#bk-pname').fill("Test Passenger")
-        p.locator('[data-f="passengerDial"]').select_option("international")
         p.locator('#bk-pphone').fill("1512345678")
         p.locator('#bk-flight').fill("LH731")
         for key in ("consentTerms", "consentPrivacy"):
             p.locator(f'[data-f="{key}"]').check()
         p.locator('#bk-submit-form [type=submit]').click()
-        expect(p.locator('[data-ferr="passengerPhone"]')).to_contain_text("country code")
+        expect(p.locator('[data-ferr="passengerPhone"]')).to_contain_text("11-digit")
         p.locator('#bk-pphone').fill("0049 151 234 5678")
         p.evaluate("""() => {
           const submit = LyctBookingApi.submit.bind(LyctBookingApi);
@@ -697,6 +701,115 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(sent["orderType"], "AIRPORT_PICKUP_INTL")
         self.assertEqual(sent["passenger"]["phone"], "+491512345678")
         self.assertEqual(sent["booker"]["phone"], "+85251234567")
+
+    def test_country_picker_search_keyboard_and_shared_dial_draft(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?mock=ok")
+        field = p.locator('[data-dial-picker="passenger"]')
+        toggle = field.locator('[data-dial-toggle]')
+        toggle.click()
+        search = field.get_by_role('combobox')
+        expect(field.get_by_role('option', name=re.compile(r'Other \('))).to_have_count(0)
+        for query in ("香港", "Hong Kong"):
+            search.fill(query)
+            expect(field.locator('[role=option][data-iso=HK]')).to_contain_text("Hong Kong, China")
+        search.press("ArrowDown")
+        search.press("Enter")
+        expect(toggle).to_contain_text("+852")
+        toggle.click()
+        search.fill("ca")
+        field.locator('[role=option][data-iso=CA]').click()
+        phone = p.locator('#bk-pphone')
+        phone.fill("+1 416 555 0100")
+        phone.blur()
+        expect(toggle).to_contain_text("CA")
+        p.reload()
+        expect(toggle).to_contain_text("CA")
+        toggle.click()
+        search.press("Escape")
+        expect(toggle).to_be_focused()
+        p.evaluate("localStorage.setItem('lyct-lang','zh-CN')")
+        p.reload()
+        toggle.click()
+        search.fill("Hong Kong")
+        expect(field.locator('[role=option][data-iso=HK]')).to_contain_text("中国香港")
+
+    def test_pasted_international_phone_submits_with_detected_code(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?mock=ok")
+        p.locator('#bk-pname').fill("Test Passenger")
+        p.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=self.base)
+        p.evaluate("navigator.clipboard.writeText('+44 20 7946 0958')")
+        p.locator('#bk-pphone').press("Control+v")
+        expect(p.locator('[data-dial-picker=passenger] [data-dial-toggle]')).to_contain_text("GB")
+        p.locator('#bk-flight').fill("BA123")
+        for key in ("consentTerms", "consentPrivacy"):
+            p.locator(f'[data-f="{key}"]').check()
+        p.evaluate("""() => {
+          const submit = LyctBookingApi.submit.bind(LyctBookingApi);
+          LyctBookingApi.submit = body => { window.sentPhone = body.passenger.phone; return submit(body); };
+        }""")
+        p.locator('#bk-submit-form [type=submit]').click()
+        expect(p.locator('.bk-confirmed')).to_be_visible(timeout=15000)
+        self.assertEqual(p.evaluate("window.sentPhone"), "+442079460958")
+
+    def test_country_search_survives_pending_quote(self):
+        p = self.page
+        def hold_quote(route):
+            response = route.fetch()
+            route.fulfill(response=response, body=response.text() + """
+              const quote = LyctBookingApi.quote.bind(LyctBookingApi);
+              LyctBookingApi.quote = async body => {
+                const pending = quote(body);
+                await new Promise(resolve => window.releaseQuote = resolve);
+                return pending;
+              };
+            """)
+        p.route("**/assets/booking/api.js*", hold_quote)
+        p.goto(self.base + "/booking.html?mock=ok")
+        p.wait_for_function("typeof releaseQuote === 'function'")
+        picker = p.locator('[data-dial-picker=passenger]')
+        picker.locator('[data-dial-toggle]').click()
+        search = picker.get_by_role('combobox')
+        search.fill("Hong Kong")
+        expect(picker.locator('[data-iso=HK]')).to_be_visible()
+        search.press("ArrowDown")
+        p.evaluate("releaseQuote()")
+        expect(p.locator('.bk-stage-car')).to_be_visible()
+        expect(search).to_be_focused()
+        expect(search).to_have_value("Hong Kong")
+        search.press("Enter")
+        expect(picker.locator('[data-dial-toggle]')).to_contain_text("+852")
+
+    def test_stepper_limits_keyboard_capacity_and_focus(self):
+        p = self.page
+        p.set_viewport_size({"width": 390, "height": 844})
+        p.goto(self.base + "/booking.html?mock=ok")
+        for field_id, minimum in [('bk-pax', 1), ('bk-lug', 0)]:
+            field = p.locator('#' + field_id)
+            dec = p.locator(f'[aria-controls={field_id}][data-count-step="-1"]')
+            inc = p.locator(f'[aria-controls={field_id}][data-count-step="1"]')
+            field.fill(str(minimum))
+            expect(dec).to_be_disabled()
+            inc.click()
+            expect(field).to_have_value(str(minimum + 1))
+            field.press("ArrowDown")
+            expect(dec).to_be_disabled()
+            field.fill("59")
+            field.press("ArrowUp")
+            expect(inc).to_be_disabled()
+            dec.click()
+            expect(field).to_have_value("59")
+            self.assertGreaterEqual(inc.bounding_box()["width"], 44)
+        p.locator('#bk-lug').fill("2")
+        p.locator('#bk-pax').fill("12")
+        expect(p.locator('.bk-cap-warn')).to_be_visible()
+        p.locator('#bk-pax').fill("2")
+        expect(p.locator('.bk-cap-note')).to_contain_text("4 passengers")
+        p.locator('#bk-pname').focus()
+        expect(p.locator('#bk-pname')).to_have_css("border-color", "rgb(11, 31, 58)")
+        expect(p.locator('.bk-stage-model')).to_have_text("BYD Han or similar")
+        expect(p.locator('.bk-info-chip').first).to_have_attribute("aria-label", "Up to 4 passengers")
 
     def test_mainland_phone_and_advisory_flight_validation(self):
         p = self.page

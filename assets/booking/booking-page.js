@@ -18,24 +18,16 @@
   var PROGRESS_KEY = 'lyct-booking-progress';
   var PROGRESS_MAX_AGE = 30 * 60 * 1000;
   var RESUMABLE_FIELDS = [
-    'bookingFor', 'flightScope', 'bookerName', 'bookerDial', 'bookerPhone', 'bookerEmail',
-    'passengerName', 'passengerDial', 'passengerPhone', 'passengerEmail',
+    'bookingFor', 'flightScope', 'bookerName', 'bookerDial', 'bookerIso', 'bookerExact', 'bookerPhone', 'bookerEmail',
+    'passengerName', 'passengerDial', 'passengerIso', 'passengerExact', 'passengerPhone', 'passengerEmail',
     'passengerCount', 'luggageCount', 'flightNo', 'note'
   ];
   var CONFIRMED_KEY = 'lyct-booking-confirmed';
   var USED_REQUEST_KEY = 'lyct-booking-used-request';
 
-  var DIAL_CODES = [
-    ['+86', '+86 CN'],
-    ['+852', '+852 HK'],
-    ['+853', '+853 MO'],
-    ['+886', '+886 TW'],
-    ['+1', '+1 US/CA'],
-    ['+44', '+44 UK'],
-    ['+65', '+65 SG'],
-    ['+81', '+81 JP'],
-    ['+82', '+82 KR'],
-  ];
+  // Drafts from the former nine-option select stored a calling code without a region.
+  var LEGACY_DIAL_REGIONS = { '+86':'CN', '+852':'HK', '+853':'MO', '+886':'TW',
+    '+1':'US', '+44':'GB', '+65':'SG', '+81':'JP', '+82':'KR' };
 
   var ORDER_TYPE_LABELS = {
     AIRPORT_PICKUP_DOMESTIC: ['Airport Pickup (Domestic)', '国内接机'],
@@ -90,17 +82,21 @@
     }
   }
 
-  function toE164(dial, raw) {
+  function toE164(dial, raw, exact) {
     var digits = String(raw || '').normalize('NFKC').trim().replace(/[\s().\-\u2010-\u2015]/g, '');
+    // An explicit international prefix has already been separated by the picker.
+    if (exact && /^\d+$/.test(digits)) return dial + digits;
     if (digits.indexOf('00') === 0) return '+' + digits.slice(2);
     if (digits.charAt(0) === '+') return digits;
-    if (!DIAL_CODES.some(function (c) { return c[0] === dial; })) return '';
+    if (!/^\+[1-9]\d*$/.test(dial)) return '';
     if (dial === '+86') return dial + digits.replace(/^0(?=10|[2-9])/, '');
+    // These numbering plans include an initial zero in the international subscriber number.
+    if (['+39','+225','+229','+241','+242','+378'].includes(dial)) return dial + digits;
     return dial + digits.replace(/^0/, '');
   }
 
-  function displayPhone(dial, raw) {
-    var number = toE164(dial, raw);
+  function displayPhone(dial, raw, exact) {
+    var number = toE164(dial, raw, exact);
     if (!/^\+861[3-9]\d{9}$/.test(number)) return raw;
     return (dial === '+86' ? '' : '+86 ') + number.slice(3).replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3');
   }
@@ -116,9 +112,7 @@
 
   function phoneError(dial, number) {
     if (number.startsWith('+86') || (!number.startsWith('+') && dial === '+86')) return t('Enter an 11-digit mobile number or a landline with area code.', '请输入 11 位手机号，或含区号的固话。');
-    return dial === 'international'
-      ? t('Start with + and your country code, then enter your number.', '请先输入 + 和国际区号，再输入号码。')
-      : t('Enter a valid phone number.', '请输入有效的手机号。');
+    return t('Enter a valid phone number.', '请输入有效的手机号。');
   }
 
   function loadDraft() {
@@ -193,6 +187,17 @@
   function vehiclePicture(slug, model, previousImage) {
     return '<picture><source type="image/webp" srcset="' + stageSrcset(slug, previousImage) + '" sizes="' + STAGE_SIZES + '">' +
       '<img class="bk-stage-car" width="960" height="576" draggable="false" src="/assets/fleet/2026-12/' + slug + '-960.png" alt="' + esc(model) + '"></picture>';
+  }
+
+  function countIcon(key) {
+    var shape = key === 'passengerCount'
+      ? '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'
+      : '<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M9 20v1m6-1v1"/>';
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' + shape + '</svg>';
+  }
+
+  function capacityIndicator(key, count, label) {
+    return '<span class="bk-info-chip" role="img" aria-label="' + esc(label) + '">' + countIcon(key) + esc(count) + '</span>';
   }
 
   function init() {
@@ -270,6 +275,9 @@
         RESUMABLE_FIELDS.forEach(function (key) {
           var value = progress.form[key];
           if (typeof value === 'string' || typeof value === 'number') state.form[key] = value;
+        });
+        ['bookerDial','passengerDial'].forEach(function (key) {
+          if (state.form[key] === 'international') state.form[key] = '+86';
         });
         preferredType = progress.vehicle;
       } else {
@@ -571,12 +579,12 @@
       var v = selectedVehicle() || state.vehicles[0];
       var isPending = v.status !== 'ok' || v.total == null;
       var stagePriceHtml = isPending
-        ? '<span class="bk-stage-price-val" style="font-size:22px;">' + esc(t('Manual quote', '需人工报价')) + '</span>'
-        : '<span class="bk-stage-price-lbl">' + esc(t('Estimated fare', '预估价')) + '</span>' +
+        ? '<span class="bk-stage-price-val bk-stage-price-manual">' + esc(t('Manual quote', '需人工报价')) + '</span>'
+        : '<span class="bk-stage-price-lbl">' + esc(t('Estimated', '预估价')) + '</span>' +
           '<span class="bk-stage-price-val">' + esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) + '</span>';
 
       var stage = STAGE[v.vehicleType];
-      var pictured = stage && t(stage[3], stage[4]);
+      var model = stage ? t(stage[3], stage[4]) : v.model;
       var groups = Array.from(new Set(state.vehicles.map(seatGroup)));
       var tiers = state.vehicles.filter(function (item) { return seatGroup(item) === seatGroup(v); });
       var lensHtml = groups.length > 1 ? '<div class="bk-lens-track" role="group" aria-label="' + esc(t('Vehicle size', '车型座位数')) + '">' +
@@ -598,7 +606,7 @@
 
       var tierPicker = '<div class="bk-tier-picker" role="group" aria-label="' +
         esc(t('Service class', '车型等级')) + '">' + tiers.map(function (item) {
-          var name = item.name.replace(/^\d+座\s*/, '').replace(/\s*\(\d+-Seat\)$/i, '');
+          var name = item.name.replace(/^\d+\s*(?:座|[- ]seats?)\s*/i, '').replace(/\s*\(\d+-Seat\)$/i, '');
           return '<button type="button" ' + (tiers.length === 1 ? 'disabled ' : '') + 'data-vehicle-select="' + esc(item.vehicleType) + '" aria-pressed="' +
             (v.vehicleType === item.vehicleType) + '">' + esc(name) + '</button>';
         }).join('') + '</div>';
@@ -609,19 +617,18 @@
           lensHtml +
           '<div class="bk-stage" role="region" tabindex="0" aria-label="' + esc(t('Vehicle gallery', '车型展台')) + '" data-stage-key="' + esc(v.vehicleType) + '">' +
             '<div class="bk-stage-car-wrap">' +
-              (stage ? vehiclePicture(stage[0], pictured, root.querySelector('.bk-stage-car')) :
+              (stage ? vehiclePicture(stage[0], model, root.querySelector('.bk-stage-car')) :
                 '<span>' + esc(v.model || v.name) + '</span>') +
             '</div>' +
-            (stage ? '<small class="bk-stage-example">' + esc(t('Pictured: ' + pictured, '图示车型：' + pictured)) + '</small>' : '') +
             arrowsHtml +
           '</div>' +
           tierPicker +
           '<div class="bk-stage-meta">' +
-            '<h2 class="ly-h2 bk-stage-title">' + esc(v.name) + '</h2>' +
-            '<p class="bk-stage-model">' + esc(v.model) + '</p>' +
+            '<h2 class="bk-stage-title">' + esc(v.name) + '</h2>' +
+            (model ? '<p class="bk-stage-model">' + esc(model + (stage ? t(' or similar', ' 或同级') : '')) + '</p>' : '') +
             '<div class="bk-stage-chips">' +
-              '<span class="bk-info-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> ' + esc(t('Up to ' + v.maxPassengers + ' passengers', '最多 ' + v.maxPassengers + ' 位乘客')) + '</span>' +
-              '<span class="bk-info-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg> ' + esc(t('Up to ' + v.maxLuggage + ' bags', '最多 ' + v.maxLuggage + ' 件行李')) + '</span>' +
+              capacityIndicator('passengerCount', v.maxPassengers, t('Up to ' + v.maxPassengers + ' passengers', '最多 ' + v.maxPassengers + ' 位乘客')) +
+              capacityIndicator('luggageCount', v.maxLuggage, t('Up to ' + v.maxLuggage + ' bags', '最多 ' + v.maxLuggage + ' 件行李')) +
             '</div>' +
             '<div class="bk-stage-price-row">' + stagePriceHtml + '</div>' +
             (isPending ? conciergeActions() : '') +
@@ -666,23 +673,51 @@
       return showroomHtml + breakdownHtml + includedHtml;
     }
 
-    function dialOptions(sel) {
-      return DIAL_CODES.map(function (c) {
-        return '<option value="' + c[0] + '"' + (c[0] === sel ? ' selected' : '') + '>' + c[1] + '</option>';
-      }).join('') + '<option value="international"' + (sel === 'international' ? ' selected' : '') + '>' +
-        esc(t('Other (+…)', '其他 (+…)')) + '</option>';
+    function phoneField(person, id) {
+      var dial = state.form[person + 'Dial'];
+      if (!/^\+[1-9]\d*$/.test(dial)) dial = '+86';
+      var iso = state.form[person + 'Iso'] || LEGACY_DIAL_REGIONS[dial] || '';
+      var value = state.form[person + 'Phone'];
+      var label = t('Country code', '国际区号');
+      var search = t('Search countries or calling codes', '搜索国家、地区或区号');
+      return '<div class="bk-phone-picker" data-dial-picker="' + person + '" data-exact="' + (state.form[person + 'Exact'] ? '1' : '0') + '" data-dial="' + esc(dial) + '" data-iso="' + esc(iso) + '">' +
+        '<button type="button" data-dial-toggle aria-expanded="false" aria-haspopup="dialog" aria-controls="' + id + '-panel" aria-label="' + esc(label + ', ' + iso + ' ' + dial) + '">' +
+          '<span class="bk-dial-iso">' + esc(iso) + '</span><span class="bk-dial-number">' + esc(dial) + '</span>' +
+          '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 4.5 3.5 3 3.5-3" stroke="currentColor" stroke-linecap="round"/></svg></button>' +
+        '<span class="bk-phone-divider" aria-hidden="true"></span><input id="' + id + '" autocomplete="section-' + person + ' tel" type="tel" value="' +
+          esc(displayPhone(dial, value, state.form[person + 'Exact'])) + '" data-f="' + person + 'Phone" placeholder="' + esc(dial === '+86' ? '138 0013 8000' : t('Phone number','电话号码')) + '" aria-required="true" aria-describedby="' + id + '-error">' +
+        '<div class="bk-dial-panel" data-dial-panel id="' + id + '-panel" role="dialog" aria-label="' + esc(label) + '" hidden>' +
+          '<input type="search" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="true" aria-autocomplete="list" aria-controls="' + id + '-codes" aria-label="' +
+          esc(search) + '" placeholder="' + esc(search) + '"><div role="listbox" id="' + id + '-codes" aria-label="' + esc(label) + '"></div><div role="status"></div>' +
+        '</div></div>';
+    }
+
+    function renderStepper(key, id, label, less, more, min) {
+      var value = state.form[key];
+      function button(step, name, disabled) {
+        return '<button type="button" data-count-step="' + step + '" aria-label="' + esc(name) + '" aria-controls="' + id + '"' +
+          (disabled ? ' disabled' : '') + '><span aria-hidden="true">' + (step < 0 ? '−' : '+') + '</span></button>';
+      }
+      return '<div class="ly-field"><label class="ly-field__label bk-count-label" for="' + id + '">' + countIcon(key) + esc(label) + '</label>' +
+        '<div class="bk-stepper">' + button(-1, less, Number(value) <= min) +
+          '<input id="' + id + '" type="number" inputmode="numeric" min="' + min + '" max="60" step="1" value="' + esc(value) +
+          '" data-f="' + key + '" aria-required="true" aria-describedby="bk-capacity-hint ' + id + '-error">' + button(1, more, Number(value) >= 60) +
+        '</div><span class="ly-field__error" id="' + id + '-error" data-ferr="' + key + '" aria-live="polite"></span></div>';
     }
 
     function capacityHint(v) {
       var passengers = Number(state.form.passengerCount);
       var bags = Number(state.form.luggageCount);
-      if (!v || !Number.isInteger(passengers) || !Number.isInteger(bags) || bags < 0 || passengers < 1 ||
-          passengers > 60 || bags > 60 || (passengers <= v.maxPassengers && bags <= v.maxLuggage)) return '';
+      if (!v) return '';
+      var message = t('This vehicle fits up to ' + v.maxPassengers + ' passengers and ' + v.maxLuggage + ' bags.',
+        '当前车型最多可乘 ' + v.maxPassengers + ' 人、放 ' + v.maxLuggage + ' 件行李。');
+      if (!Number.isInteger(passengers) || !Number.isInteger(bags) || bags < 0 || passengers < 1 ||
+          passengers > 60 || bags > 60 || (passengers <= v.maxPassengers && bags <= v.maxLuggage)) {
+        return '<p class="bk-cap-note">' + esc(message) + '</p>';
+      }
       var fits = state.vehicles.find(function (item) {
         return item.maxPassengers >= passengers && item.maxLuggage >= bags;
       });
-      var message = t('This vehicle fits up to ' + v.maxPassengers + ' passengers and ' + v.maxLuggage + ' bags.',
-        '当前车型最多可乘 ' + v.maxPassengers + ' 人、放 ' + v.maxLuggage + ' 件行李。');
       var action;
       if (fits) {
         var fare = fits.status === 'ok' && fits.total != null ?
@@ -736,7 +771,7 @@
           : t('The estimated fare has been updated to ' + global.LyctBookingFees.formatCurrency(state.priceModal.total, 'CNY') + '. Confirm to continue.', '预估价已更新为 ' + global.LyctBookingFees.formatCurrency(state.priceModal.total, 'CNY') + '，确认后重新提交。');
         priceModalHtml =
           '<dialog class="bk-modal bk-glass-panel" aria-label="' + esc(t('Fare updated', '价格更新提示')) + '">' +
-              '<h2 class="ly-h2" style="color:var(--lyct-navy);margin:0 0 12px;">' + esc(t('Estimated Fare Updated', '预估价已更新')) + '</h2>' +
+              '<h2 class="bk-form-title">' + esc(t('Estimated Fare Updated', '预估价已更新')) + '</h2>' +
               '<p style="margin:0 0 24px;color:var(--lyct-muted);">' + esc(modalMsg) + '</p>' +
               (isNowPending ? conciergeActions() : '') +
               '<div style="display:flex;gap:12px;justify-content:flex-end;">' +
@@ -771,18 +806,7 @@
 
           '<aside id="bk-form-panel" class="bk-col-form bk-sticky-col">' +
             '<div class="bk-glass-panel">' +
-              '<h2 class="ly-h2 bk-form-title">' + esc(t('Passenger details', '乘客信息')) + '</h2>' +
-
-              '<div class="bk-selected-head">' +
-                '<div>' +
-                  '<div data-current-name aria-live="polite" class="bk-selected-name">' + esc(v ? v.name : t('Select a vehicle', '请先选择车型')) + '</div>' +
-                  '<div data-current-model style="font-size:13px;color:var(--lyct-muted);">' + esc(v ? v.model : '') + '</div>' +
-                '</div>' +
-                '<div data-current-fare class="bk-selected-price">' +
-                  summaryFare(v) +
-                '</div>' +
-              '</div>' +
-              '<p class="bk-price-disclaimer">' + esc(t('Final price confirmed by our concierge. No online payment required.', '最终价格以客服确认为准，无需在线付款。')) + '</p>' +
+              '<h2 class="bk-form-title">' + esc(t('Passenger details', '乘客信息')) + '</h2>' +
 
               '<form id="bk-submit-form" novalidate>' +
                 '<div style="position:absolute;left:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">' +
@@ -821,11 +845,8 @@
                     '</div>' +
                     '<div class="ly-field" style="margin-bottom:12px;">' +
                       '<label class="ly-field__label" for="bk-bphone">' + esc(t('Booker Phone', '预订人手机号')) + '<span class="ly-field__req">*</span></label>' +
-                      '<div class="bk-phone-row">' +
-                        '<select class="ly-field__select bk-dial" data-f="bookerDial" aria-label="' + esc(t('Country code', '国际区号')) + '">' + dialOptions(state.form.bookerDial) + '</select>' +
-                        '<input id="bk-bphone" autocomplete="section-booker tel" class="ly-field__input" type="tel" value="' + esc(displayPhone(state.form.bookerDial, state.form.bookerPhone)) + '" data-f="bookerPhone" placeholder="' + esc(t('Number or +country code…', '本地号码或 +区号…')) + '" aria-required="true" />' +
-                      '</div>' +
-                      '<span class="ly-field__error" data-ferr="bookerPhone" aria-live="polite"></span>' +
+                      phoneField('booker', 'bk-bphone') +
+                      '<span class="ly-field__error" id="bk-bphone-error" data-ferr="bookerPhone" aria-live="polite"></span>' +
                     '</div>' +
                     '<div class="ly-field">' +
                       '<label class="ly-field__label" for="bk-bemail">' + esc(t('Booker Email (optional)', '预订人邮箱（选填）')) + '</label>' +
@@ -843,11 +864,8 @@
 
                 '<div class="ly-field" style="margin-bottom:12px;">' +
                   '<label class="ly-field__label" for="bk-pphone">' + esc(t('Phone Number', '手机号')) + '<span class="ly-field__req">*</span></label>' +
-                  '<div class="bk-phone-row">' +
-                    '<select class="ly-field__select bk-dial" data-f="passengerDial" aria-label="' + esc(t('Country code', '国际区号')) + '">' + dialOptions(state.form.passengerDial) + '</select>' +
-                    '<input id="bk-pphone" autocomplete="section-passenger tel" class="ly-field__input" type="tel" value="' + esc(displayPhone(state.form.passengerDial, state.form.passengerPhone)) + '" data-f="passengerPhone" placeholder="' + esc(t('Number or +country code…', '本地号码或 +区号…')) + '" aria-required="true" />' +
-                  '</div>' +
-                  '<span class="ly-field__error" data-ferr="passengerPhone" aria-live="polite"></span>' +
+                  phoneField('passenger', 'bk-pphone') +
+                  '<span class="ly-field__error" id="bk-pphone-error" data-ferr="passengerPhone" aria-live="polite"></span>' +
                 '</div>' +
 
                 '<div class="ly-field" style="margin-bottom:12px;">' +
@@ -857,18 +875,10 @@
                 '</div>' +
 
                 '<div class="bk-two-col" style="margin-bottom:12px;">' +
-                  '<div class="ly-field">' +
-                    '<label class="ly-field__label" for="bk-pax">' + esc(t('Passengers', '乘客人数')) + '<span class="ly-field__req">*</span></label>' +
-                    '<input id="bk-pax" class="ly-field__input" type="number" min="1" max="60" value="' + esc(state.form.passengerCount) + '" data-f="passengerCount" aria-required="true" />' +
-                    '<span class="ly-field__error" data-ferr="passengerCount" aria-live="polite"></span>' +
-                  '</div>' +
-                  '<div class="ly-field">' +
-                    '<label class="ly-field__label" for="bk-lug">' + esc(t('Luggage', '行李件数')) + '<span class="ly-field__req">*</span></label>' +
-                    '<input id="bk-lug" class="ly-field__input" type="number" min="0" max="60" value="' + esc(state.form.luggageCount) + '" data-f="luggageCount" aria-required="true" />' +
-                    '<span class="ly-field__error" data-ferr="luggageCount" aria-live="polite"></span>' +
-                  '</div>' +
+                  renderStepper('passengerCount', 'bk-pax', t('Passengers', '乘客'), t('Decrease passengers', '减少乘客'), t('Increase passengers', '增加乘客'), 1) +
+                  renderStepper('luggageCount', 'bk-lug', t('Luggage', '行李'), t('Decrease luggage', '减少行李'), t('Increase luggage', '增加行李'), 0) +
                 '</div>' +
-                '<div data-capacity-hint>' + capacityHint(v) + '</div>' +
+                '<div id="bk-capacity-hint" data-capacity-hint>' + capacityHint(v) + '</div>' +
 
                 (isAirport() ? (
                   '<div class="ly-field" style="margin-bottom:12px;">' +
@@ -899,6 +909,9 @@
 
                 (state.submitError ? '<div class="bk-submit-error" role="alert">' + state.submitError + conciergeActions(true) + '</div>' : '') +
 
+                '<div class="bk-submit-summary"><div><b data-current-name aria-live="polite">' + esc(v ? v.name : t('Select a vehicle', '请先选择车型')) + '</b>' +
+                  '<small>' + esc(t('Estimate · final price confirmed by our concierge · no online payment', '预估价 · 以客服确认为准 · 无需在线付款')) + '</small></div>' +
+                  '<strong data-current-fare>' + summaryFare(v) + '</strong></div>' +
                 '<button type="submit" class="ly-btn ly-btn--primary ly-btn--lg bk-cta-sweep" style="width:100%;margin-top:12px;"' +
                   (state.submitting || state.loading || Boolean(state.quoteError) || !v ? ' disabled' : '') +
                   (state.submitting ? ' aria-busy="true"' : '') + '>' +
@@ -969,10 +982,14 @@
       refreshConciergeLinks();
       gallery.querySelectorAll('details').forEach(function (el, i) { el.open = details[i]; });
       root.querySelectorAll('[data-current-name]').forEach(function (el) { el.textContent = vehicle.name; });
-      root.querySelector('[data-current-model]').textContent = vehicle.model || '';
       root.querySelectorAll('[data-current-fare]').forEach(function (el) { el.innerHTML = summaryFare(vehicle); });
       root.querySelector('[data-capacity-hint]').innerHTML = capacityHint(vehicle);
       bindShowroom();
+      var picker = gallery.querySelector('.bk-tier-picker');
+      var active = picker.querySelector('[aria-pressed="true"]');
+      if (active && picker.scrollWidth > picker.clientWidth) {
+        picker.scrollLeft += active.getBoundingClientRect().left - picker.getBoundingClientRect().left - (picker.clientWidth - active.offsetWidth) / 2;
+      }
       var target = root.querySelector(focusSelector);
       if (target) target.focus({ preventScroll: true });
     }
@@ -1045,6 +1062,16 @@
     }
 
     function bindDom() {
+      root.querySelectorAll('[data-dial-picker]').forEach(function (host) {
+        var person = host.dataset.dialPicker;
+        global.LyctPhonePicker.attach(host, function (iso, dial, phone, exact) {
+          state.form[person + 'Iso'] = iso;
+          state.form[person + 'Dial'] = dial;
+          state.form[person + 'Phone'] = phone;
+          state.form[person + 'Exact'] = exact ? 1 : 0;
+          saveProgress();
+        });
+      });
       root.querySelectorAll('[data-bk-modify]').forEach(function (modBtn) {
         modBtn.addEventListener('click', function () {
           state.modifyOpen = !state.modifyOpen;
@@ -1082,8 +1109,8 @@
             if (key === 'flightNo') {
               el.value = el.value.replace(/\s+/g, '').toUpperCase();
             } else {
-              var dial = state.form[key === 'bookerPhone' ? 'bookerDial' : 'passengerDial'];
-              el.value = displayPhone(dial, el.value);
+              var person = key === 'bookerPhone' ? 'booker' : 'passenger';
+              el.value = displayPhone(state.form[person + 'Dial'], el.value, state.form[person + 'Exact']);
             }
             state.form[key] = el.value;
             saveProgress();
@@ -1096,9 +1123,21 @@
           if (key === 'flightNo') root.querySelector('#bk-flight-hint').textContent = flightHint(el.value);
           if (RESUMABLE_FIELDS.includes(key)) saveProgress();
           if (key === 'passengerCount' || key === 'luggageCount') {
+            var buttons = el.parentElement.querySelectorAll('[data-count-step]');
+            buttons[0].disabled = Number(el.value) <= Number(el.min);
+            buttons[1].disabled = Number(el.value) >= Number(el.max);
             root.querySelector('[data-capacity-hint]').innerHTML = capacityHint(selectedVehicle());
             refreshConciergeLinks();
           }
+        });
+      });
+
+      root.querySelectorAll('[data-count-step]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var input = document.getElementById(button.getAttribute('aria-controls'));
+          if (button.dataset.countStep === '1') input.stepUp();
+          else input.stepDown();
+          input.dispatchEvent(new Event('input', { bubbles: true }));
         });
       });
 
@@ -1167,7 +1206,7 @@
       if (f.bookingFor === 'OTHER') {
         var bn = f.bookerName.trim();
         if (bn.length < 2 || bn.length > 50) { setFerr('bookerName', t('Enter 2–50 characters.', '请输入 2–50 字姓名。')); ok = false; }
-        var bp = toE164(f.bookerDial, f.bookerPhone);
+        var bp = toE164(f.bookerDial, f.bookerPhone, f.bookerExact);
         if (!isValidE164(bp)) { setFerr('bookerPhone', phoneError(f.bookerDial, bp)); ok = false; }
         if (f.bookerEmail.trim() && !isValidEmail(f.bookerEmail.trim())) { setFerr('bookerEmail', t('Invalid email format.', '邮箱格式不正确。')); ok = false; }
       }
@@ -1182,7 +1221,7 @@
       });
       var pn = f.passengerName.trim();
       if (pn.length < 2 || pn.length > 50) { setFerr('passengerName', t('Enter 2–50 characters.', '请输入 2–50 字姓名。')); ok = false; }
-      var pp = toE164(f.passengerDial, f.passengerPhone);
+      var pp = toE164(f.passengerDial, f.passengerPhone, f.passengerExact);
       if (!isValidE164(pp)) { setFerr('passengerPhone', phoneError(f.passengerDial, pp)); ok = false; }
       if (f.passengerEmail.trim() && !isValidEmail(f.passengerEmail.trim())) { setFerr('passengerEmail', t('Invalid email format.', '邮箱格式不正确。')); ok = false; }
       if (isAirport()) {
@@ -1213,12 +1252,12 @@
         // P1 contract: explicitly pass booker: null when bookingFor === 'SELF'
         booker: isOther ? {
           name: f.bookerName.trim(),
-          phone: toE164(f.bookerDial, f.bookerPhone),
+          phone: toE164(f.bookerDial, f.bookerPhone, f.bookerExact),
           email: f.bookerEmail.trim() || null,
         } : null,
         passenger: {
           name: f.passengerName.trim(),
-          phone: toE164(f.passengerDial, f.passengerPhone),
+          phone: toE164(f.passengerDial, f.passengerPhone, f.passengerExact),
           email: f.passengerEmail.trim() || null,
         },
         passengerCount: Number(f.passengerCount),
