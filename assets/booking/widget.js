@@ -139,7 +139,9 @@
 
   function legTimeHtml(date, time) {
     var clock = time || (date ? t('Select a time', '选择时间') : '');
-    return escHtml(formatDisplayDate(date)) + '<small>' + escHtml(clock) + '</small>';
+    var day = escHtml(formatDisplayDate(date));
+    return (date ? day : '<span data-empty-value>' + day + '</span>') +
+      (time ? '<small>' : '<small data-empty-value>') + escHtml(clock) + '</small>';
   }
 
   var CHEVRON_SVG = '<svg class="bw-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
@@ -147,6 +149,8 @@
   function mount(container, options) {
     options = options || {};
     var onPhoto = Boolean(options.onPhoto);
+    var photo = onPhoto && CSS.supports('background-image', 'filter(url(""), blur(1px))')
+      ? container.closest('.home-hero')?.querySelector('.home-hero__img') : null;
     var initial = options.initial || null;
     var rules = { minLeadHours: 2, suggestedLeadHours: 4 };
 
@@ -322,7 +326,7 @@
       return '<div class="bw-picker' + (airport ? ' bw-picker--airport' : '') + '" data-picker="' + role + '">' +
         '<button id="' + id + '" class="bw-picker-button" type="button" aria-expanded="false" aria-controls="' + id + '-panel" ' +
           'aria-label="' + escHtml(label + ' · ' + display) + '">' +
-          '<span>' + escHtml(display) + '</span>' + CHEVRON_SVG + '</button>' +
+          (selected ? '<span>' : '<span data-empty-value>') + escHtml(display) + '</span>' + CHEVRON_SVG + '</button>' +
         '<div class="bw-picker-panel" id="' + id + '-panel" hidden>' +
           '<input class="bw-picker-search" type="text" autocomplete="off" role="combobox" ' +
             'aria-label="' + escHtml(label) + '" aria-expanded="false" aria-autocomplete="list" aria-controls="' + id + '-list" ' +
@@ -359,6 +363,20 @@
       var y = upwards ? field.top - gap - panel.offsetHeight : field.bottom + gap;
       panel.style.setProperty('--bw-panel-x', (x - origin.left - parent.clientLeft) + 'px');
       panel.style.setProperty('--bw-panel-y', (y - origin.top - parent.clientTop) + 'px');
+      // Some WebKit compositors accept backdrop-filter but never paint the blur.
+      // Align a filtered copy of the already loaded photo with the panel's background.
+      if (photo && photo.naturalWidth && matchMedia('(min-width: 960px)').matches) {
+        var frame = photo.getBoundingClientRect();
+        var scale = Math.max(frame.width / photo.naturalWidth, frame.height / photo.naturalHeight);
+        var imageWidth = photo.naturalWidth * scale;
+        var imageHeight = photo.naturalHeight * scale;
+        var focus = getComputedStyle(photo).objectPosition.split(' ').map(parseFloat);
+        var imageX = frame.left + (frame.width - imageWidth) * focus[0] / 100;
+        var imageY = frame.top + (frame.height - imageHeight) * focus[1] / 100;
+        panel.style.setProperty('--bw-photo', 'url(' + JSON.stringify(photo.currentSrc) + ')');
+        panel.style.setProperty('--bw-photo-size', imageWidth + 'px ' + imageHeight + 'px');
+        panel.style.setProperty('--bw-photo-position', (imageX - x) + 'px ' + (imageY - y) + 'px');
+      }
     }
 
     function repositionChoices() {
@@ -701,6 +719,7 @@
             '</div>' +
           '</div>' +
           '<form class="' + barClass + '" novalidate>' +
+            (onPhoto ? '<span class="bw-rim-light" aria-hidden="true"></span>' : '') +
             (subBar || '<div class="bw-subrow" aria-hidden="true"></div>') +
             '<div class="bw-row">' +
               locCols +
@@ -1138,6 +1157,7 @@
     container.ownerDocument.addEventListener('pointerdown', dismissDrawer);
     container.ownerDocument.addEventListener('keydown', dismissDrawer);
     global.addEventListener('resize', repositionChoices);
+    if (photo) photo.addEventListener('load', repositionChoices);
     if (global.visualViewport) global.visualViewport.addEventListener('resize', repositionChoices);
 
     var mo = new MutationObserver(function () { render(); });
@@ -1152,6 +1172,7 @@
       container.ownerDocument.removeEventListener('pointerdown', dismissDrawer);
       container.ownerDocument.removeEventListener('keydown', dismissDrawer);
       global.removeEventListener('resize', repositionChoices);
+      if (photo) photo.removeEventListener('load', repositionChoices);
       if (global.visualViewport) global.visualViewport.removeEventListener('resize', repositionChoices);
 
     } };

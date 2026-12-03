@@ -565,8 +565,16 @@ html[lang^="zh"] .home-hero__title.ly-display {
   .home-hero__dock .bw-underline-ctrl { border-bottom-color: rgba(11,31,58,.30); }
   .home-hero__dock .bw-label,
   .home-hero__dock :is(.bw-input,.bw-trigger,.bw-picker-button) { text-shadow: 0 0 10px rgba(255,255,255,.55); }
+  .home-hero__dock :is(.bw-input,.bw-trigger,.bw-picker-button) {
+    color: var(--lyct-navy);
+    font-weight: 500;
+  }
   .home-hero__dock .bw-input::placeholder,
-  .home-hero__dock .bw-placeholder { color: rgba(11,23,37,.95); }
+  .home-hero__dock [data-empty-value] {
+    color: var(--lyct-ink);
+    font-weight: 400;
+    opacity: .94;
+  }
 }
 @media (min-width: 960px) and (max-height: 759px) {
   /* Keep the door and hands visible above the centered tabs on short laptop screens. */
@@ -640,11 +648,21 @@ html[lang^="zh"] .home-hero__title.ly-display {
   }
   .bw-glass-bar--light :is(.bw-picker-panel, .bw-address-results, .bw-drawer) {
     color: var(--lyct-ink); border: 1px solid rgba(255,255,255,.72); border-radius: 20px;
-    background: linear-gradient(180deg, rgba(255,255,255,.84), rgba(247,245,240,.76));
+    --bw-panel-tint: linear-gradient(180deg, rgba(255,255,255,.84), rgba(247,245,240,.76));
+    background: var(--bw-panel-tint);
     -webkit-backdrop-filter: blur(36px) saturate(180%); backdrop-filter: blur(36px) saturate(180%);
     box-shadow: 0 28px 64px -22px rgba(0,10,30,.50), inset 0 1px 0 rgba(255,255,255,.95);
   }
   .bw-glass-bar--light .bw-drawer { padding: 14px; }
+  @supports (background-image: filter(url(""), blur(1px))) {
+    .home-hero__dock :is(.bw-picker-panel, .bw-address-results, .bw-drawer) {
+      background-image: var(--bw-panel-tint), filter(var(--bw-photo, linear-gradient(transparent, transparent)), blur(36px) saturate(1.8));
+      background-size: auto, var(--bw-photo-size, auto);
+      background-position: center, var(--bw-photo-position, center);
+      background-origin: border-box;
+      background-repeat: no-repeat;
+    }
+  }
 }
 
 @keyframes bwDrawerIn {
@@ -1628,15 +1646,24 @@ html[lang^="zh"] .home-sec__label {
   50% { box-shadow: 0 8px 20px -8px rgba(11,31,58,.65), 0 0 0 6px rgba(200,164,74,.22); }
 }
 .home-hero__dock .bw-submit-btn::after { content: none; animation: none; }
+.bw-rim-light { display: none; }
 @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
-  .home-enter .bw-glass-bar::after {
-    content: "";
+  /* Filter the masked child's outline so the mask doesn't clip the outer glow. */
+  .home-enter .bw-rim-light {
+    display: block;
     position: absolute;
     inset: -1px;
-    padding: 2px;
     border-radius: inherit;
     pointer-events: none;
     z-index: 2;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px rgba(232,206,140,.55));
+  }
+  .home-enter .bw-rim-light::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
     opacity: 0;
     background: linear-gradient(100deg, transparent 38%, white 47%, #f0d696 50%, white 53%, transparent 62%) no-repeat;
     background-size: 300% 100%;
