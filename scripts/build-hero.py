@@ -8,11 +8,11 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTER = ROOT / "brand/2026/photos/hero-guest-752c80b9.png"
+MASTER = ROOT / "brand/2026/photos/hero-guest-53ce19a5.png"
 # Bump when encoder settings or crops change; the CDN caches these filenames.
-EXPORT_VERSION = "hq1"
+EXPORT_VERSION = "sr1"
 OPTIONS = {
-    "avif": {"quality": 65, "speed": 5, "subsampling": "4:4:4"},
+    "avif": {"quality": 66, "speed": 5, "subsampling": "4:4:4"},
     "webp": {"quality": 85, "method": 6},
     "jpg": {"quality": 88, "optimize": True, "progressive": True, "subsampling": "4:4:4"},
 }
@@ -25,8 +25,9 @@ def widths(native_width, targets):
 def encode(image, extension, profile, portrait):
     options = OPTIONS[extension].copy()
     fmt = "JPEG" if extension == "jpg" else extension.upper()
-    if extension == "avif" and (portrait or image.width > 1966):
-        options["quality"] = 62
+    if extension == "avif" and portrait:
+        # Higher-density phones display more encoded pixels in the same space.
+        options.update(quality=45 if image.width >= 1170 else 55, speed=1, subsampling="4:2:0")
     output = io.BytesIO()
     image.save(output, fmt, icc_profile=profile, **options)
     return output.getvalue()
@@ -48,7 +49,7 @@ def main():
     portrait = image.crop((left, 0, left + portrait_width, image.height))
     for suffix, art, targets in [
         ("", image, (1280, 1920, 2880, 3840)),
-        ("-portrait", portrait, (560, 896, 1600)),
+        ("-portrait", portrait, (560, 896, 1170, 1440)),
     ]:
         for width in widths(art.width, targets):
             height = round(art.height * width / art.width)
