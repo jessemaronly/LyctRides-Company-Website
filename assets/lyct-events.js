@@ -5,7 +5,7 @@
  * www.lyctai.com/contact.html 开头的页面」——跟的是浏览联系页，不是真的提交表单。
  * 结果是后台显示有转化、实际零询盘。本文件负责上报真实的转化动作。
  *
- * 依赖：全站 <head> 里已装的 gtag.js（AW-18319511179）。本文件不重复加载 gtag。
+ * 依赖：广告统计单独同意后，由公共脚本 ad-consent.js 加载 gtag。
  * 若 gtag 未就绪（广告拦截插件、脚本加载失败），所有函数静默降级，不影响页面功能。
  */
 (function (window, document) {
@@ -50,6 +50,7 @@
    * @param {object} [params] 附加参数（value/currency/transaction_id 等）
    */
   function report(key, params) {
+    if (!window.LyctAdConsent || !window.LyctAdConsent.granted()) return;
     params = params || {};
     pushDataLayer('lyct_' + key, params);
 

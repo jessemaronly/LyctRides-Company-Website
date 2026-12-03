@@ -122,8 +122,11 @@
   }
 
   function loadDraft() {
-    var stored = null;
-    try { stored = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) {}
+    var stored = global.LyctBookingEntryDraft;
+    delete global.LyctBookingEntryDraft;
+    if (!stored) {
+      try { stored = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) {}
+    }
     if (stored && stored.orderType && stored.useTime && stored.origin) {
       return stored;
     }
@@ -318,12 +321,15 @@
     }
     if (!state.confirmed && !state.requestAlreadyUsed) fetchToken();
 
-    function ensureTokenReady() {
-      var p = (!state.formToken && tokenPromise) ? tokenPromise : (!state.formToken ? fetchToken() : Promise.resolve(state.formToken));
-      return p.then(function (tok) {
+    function currentToken() {
+      return (tokenPromise || fetchToken()).then(function (tok) {
         if (!tok) return fetchToken();
         return tok;
-      }).then(function (tok) {
+      });
+    }
+
+    function ensureTokenReady() {
+      return currentToken().then(function (tok) {
         if (!tok) return '';
         var waitMs = Math.max(0, MIN_TOKEN_AGE_MS - (Date.now() - tokenReceivedAt));
         if (waitMs <= 0) return tok;
@@ -435,7 +441,15 @@
         returnTime: state.draft.returnTime || null,
         lang: isZh() ? 'cn' : 'en',
       };
-      global.LyctBookingApi.quote(payload)
+      function requestWithToken(token) {
+        if (!token) throw new Error('Unable to obtain a quote token');
+        return global.LyctBookingApi.quote(Object.assign({}, payload, { formToken: token }));
+      }
+      currentToken().then(requestWithToken)
+        .catch(function (err) {
+          if (seq !== quoteSeq || err.code !== 'FORM_TOKEN_INVALID') throw err;
+          return fetchToken().then(requestWithToken);
+        })
         .then(function (res) {
           if (seq !== quoteSeq) return; // Discard stale response
           state.loading = false;
@@ -684,6 +698,10 @@
     }
 
     function render() {
+      var active = document.activeElement;
+      var editing = root.contains(active) && active.matches('input[data-f],textarea[data-f],select[data-f]');
+      var selection = editing && active.selectionStart != null
+        ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null;
       if (formObserver) formObserver.disconnect();
       var oldHost = document.getElementById('bk-modify-host');
       if (editor && (!state.modifyOpen || state.confirmed || state.submitting)) {
@@ -868,9 +886,10 @@
 
                 '<div class="bk-consent">' +
                   '<label class="bk-check">' +
-                    '<input type="checkbox" data-f="consentTerms"' + (state.form.consentTerms ? ' checked' : '') + ' />' +
+                    '<input type="checkbox" data-f="consentTerms" aria-describedby="bk-liability-notice"' + (state.form.consentTerms ? ' checked' : '') + ' />' +
                     '<span>' + esc(t('I agree to the ', '我已阅读并同意')) + '<a href="/terms.html" target="_blank" rel="noopener">' + esc(t('Terms of Service', '《用户协议》')) + '</a></span>' +
                   '</label>' +
+                  '<strong id="bk-liability-notice"><a href="/terms.html#liability" target="_blank" rel="noopener">' + esc(t('Please read Section 6 on liability before agreeing.', '同意前请特别注意《用户协议》第六节免责与责任限制条款。')) + '</a></strong>' +
                   '<label class="bk-check">' +
                     '<input type="checkbox" data-f="consentPrivacy"' + (state.form.consentPrivacy ? ' checked' : '') + ' />' +
                     '<span>' + esc(t('I agree to the ', '我已阅读并同意')) + '<a href="/privacy.html" target="_blank" rel="noopener">' + esc(t('Privacy Policy', '《隐私政策》')) + '</a></span>' +
@@ -928,6 +947,13 @@
         });
       }
       bindDom();
+      if (editing) {
+        var field = root.querySelector('[data-f="' + active.dataset.f + '"]');
+        if (field && !field.disabled) {
+          field.focus({ preventScroll: true });
+          if (selection) field.setSelectionRange.apply(field, selection);
+        }
+      }
     }
 
     function selectVehicle(type, focusSelector) {
@@ -1302,7 +1328,7 @@
             var hrs = (err.payload && err.payload.minLeadHours) || state.minLeadHours;
             state.submitError = esc(t('Pickup time must be at least ' + hrs + ' hours from now.', '用车时间至少需提前 ' + hrs + ' 小时。'));
           } else if (err && err.status === 400 && err.code === 'TOO_MANY_PENDING') {
-            state.submitError = esc(t('This phone number already has pending requests. Our concierge will contact you shortly.', '该手机号已有待确认的预约，客服会尽快联系您。'));
+            state.submitError = esc(t('The booking limit has been reached. Contact our concierge to check an existing request or arrange another ride.', '已达到预约数量上限，请联系客服查询已有预约或安排其他行程。'));
           } else if (err && err.status === 400 && err.code === 'CAPACITY_EXCEEDED') {
             state.submitError = esc(t('Choose a larger vehicle for your passengers and luggage.', '当前车型容纳不下乘客或行李，请改选更大的车型。'));
           } else if (err && err.status === 400) {
