@@ -23,6 +23,7 @@
     'passengerCount', 'luggageCount', 'flightNo', 'note'
   ];
   var CONFIRMED_KEY = 'lyct-booking-confirmed';
+  var USED_REQUEST_KEY = 'lyct-booking-used-request';
   var CONSENT_VERSION = '2026-12';
 
   var DIAL_CODES = [
@@ -182,8 +183,13 @@
     LUXURY_MPV_7: ['alphard', 7, '#E3C68C'],
     EXECUTIVE_BUS_19: ['coaster', 19, '#8FA8B5']
   };
+  var STAGE_ORDER = Object.values(STAGE);
   STAGE.EXECUTIVE_MPV_7 = STAGE.PREMIUM_MPV_7;
   STAGE.MINIBUS_19 = STAGE.EXECUTIVE_BUS_19;
+  function stageRank(vehicle) {
+    var rank = STAGE_ORDER.indexOf(STAGE[vehicle.vehicleType]);
+    return rank < 0 ? STAGE_ORDER.length : rank;
+  }
   function seatGroup(vehicle) {
     return STAGE[vehicle.vehicleType] ? STAGE[vehicle.vehicleType][1] : 0;
   }
@@ -192,9 +198,17 @@
     var root = document.getElementById('booking-app');
     if (!root) return;
 
-    var draft = loadDraftFromUrlAndSession();
+    var query = new URLSearchParams(global.location.search);
+    var directSimulator = query.has('mock') && global.LyctBookingApi.getMockMode();
+    var startNew = !query.has('t') && global.location.hash !== '#confirmed' && !directSimulator;
+    var draft = startNew ? null : loadDraftFromUrlAndSession();
     if (!draft) {
-      global.location.replace(global.location.hash === '#confirmed' ? '/trip.html' : '/index.html#home-booking-widget');
+      if (global.location.hash === '#confirmed') {
+        global.location.replace('/trip.html');
+        return;
+      }
+      root.replaceChildren(document.getElementById('bk-entry-template').content.cloneNode(true));
+      global.LyctBookingWidget.mount(root.querySelector('[data-bk-entry-widget]'));
       return;
     }
     var state = {
@@ -211,6 +225,7 @@
       formToken: '',
       clientRequestId: requestIdFor(draft, false),
       submitting: false,
+      requestAlreadyUsed: false,
       submitError: null,
       priceModal: null, // { status, total }
       confirmed: null,
@@ -251,6 +266,7 @@
       } catch (_) {}
     }
     try {
+      state.requestAlreadyUsed = sessionStorage.getItem(USED_REQUEST_KEY) === state.clientRequestId;
       var progress = JSON.parse(sessionStorage.getItem(PROGRESS_KEY) || 'null');
       if (progress && progress.requestId === state.clientRequestId && progress.expires > Date.now() && progress.form) {
         RESUMABLE_FIELDS.forEach(function (key) {
@@ -304,7 +320,7 @@
         });
       return tokenPromise;
     }
-    fetchToken();
+    if (!state.confirmed && !state.requestAlreadyUsed) fetchToken();
 
     function ensureTokenReady() {
       var p = (!state.formToken && tokenPromise) ? tokenPromise : (!state.formToken ? fetchToken() : Promise.resolve(state.formToken));
@@ -445,7 +461,9 @@
           state.loading = false;
           state.minLeadHours = (res && res.minLeadHours) || 2;
           state.estimatedKm = res ? res.estimatedKm : null;
-          state.vehicles = (res && Array.isArray(res.vehicles)) ? res.vehicles : [];
+          state.vehicles = (res && Array.isArray(res.vehicles)) ? res.vehicles.slice().sort(function (a, b) {
+            return stageRank(a) - stageRank(b);
+          }) : [];
           state.supportsTripView = res && res.supportsTripView === true;
           if (preferredType && state.vehicles.some(function (v) { return v.vehicleType === preferredType; })) {
             state.selectedType = preferredType;
@@ -453,10 +471,6 @@
             state.selectedType = state.vehicles[0] ? state.vehicles[0].vehicleType : null;
           }
           if (state.selectedType) preferredType = state.selectedType;
-          var order = Object.keys(STAGE);
-          state.vehicles.sort(function (a, b) {
-            return order.indexOf(a.vehicleType) - order.indexOf(b.vehicleType);
-          });
           render();
         })
         .catch(function (err) {
@@ -563,7 +577,7 @@
           '<span class="bk-stage-price-val">' + esc(global.LyctBookingFees.formatCurrency(v.total, v.currency)) + '</span>';
 
       var stage = STAGE[v.vehicleType];
-      var groups = Array.from(new Set(state.vehicles.map(seatGroup))).sort(function (a, b) { return a - b; });
+      var groups = Array.from(new Set(state.vehicles.map(seatGroup)));
       var tiers = state.vehicles.filter(function (item) { return seatGroup(item) === seatGroup(v); });
       var lensHtml = groups.length > 1 ? '<div class="bk-lens-track" role="group" aria-label="' + esc(t('Vehicle size', '车型座位数')) + '">' +
         groups.map(function (seats) {
@@ -694,6 +708,16 @@
       }
       if (state.confirmed) {
         renderConfirmed();
+        return;
+      }
+      if (state.requestAlreadyUsed) {
+        var help = global.LyctBookingConcierge.whatsAppUrl({message: t('Hello, could you help me find my booking?', '您好，请帮我找回预约。')});
+        root.innerHTML = '<section class="bk-confirmed ly-card">' +
+          '<h1 class="ly-h1" tabindex="-1">' + esc(t('We may already have your request', '您的预约可能已提交')) + '</h1>' +
+          '<p class="bk-confirmed__lead">' + esc(t('Check My trips for your reference. If you can’t find it, our concierge can help.', '请到「我的行程」查看预约编号。若未找到，客服可以帮您核实。')) + '</p>' +
+          '<div class="bk-confirmed__actions"><a class="ly-btn ly-btn--primary" href="/trip.html">' + esc(t('View my trips', '查看我的行程')) + '</a>' +
+          '<a class="ly-btn ly-btn--secondary" href="' + esc(help) + '" target="_blank" rel="noopener noreferrer">' + global.LyctBookingConcierge.icon('whatsapp') + esc(t('Find my booking', '联系客服找回')) + '</a></div>' +
+          '<a class="ly-link-more" href="/booking.html">' + esc(t('Start a different booking', '预订其他行程')) + '</a></section>';
         return;
       }
 
@@ -924,11 +948,12 @@
 
     function selectVehicle(type, focusSelector) {
       if (state.submitting || state.priceModal || !type || type === state.selectedType) return;
+      var vehicle = state.vehicles.find(function (item) { return item.vehicleType === type; });
+      if (!vehicle) return;
       var details = Array.from(root.querySelectorAll('[data-bk-vehicles] details')).map(function (el) { return el.open; });
       state.selectedType = type;
       preferredType = type;
       saveProgress();
-      var vehicle = selectedVehicle();
       var gallery = root.querySelector('[data-bk-vehicles]');
       gallery.innerHTML = renderVehicleShowcase();
       refreshConciergeLinks();
@@ -1166,7 +1191,7 @@
     }
 
     function submitBooking() {
-      if (state.submitting || state.loading || state.quoteError) return;
+      if (state.submitting || state.loading || state.quoteError || state.requestAlreadyUsed) return;
       if (!validateForm()) {
         var error = root.querySelector('[data-ferr]:not(:empty)');
         var field = error && root.querySelector('[data-f="' + (error.dataset.ferr === 'consent' ? 'consentTerms' : error.dataset.ferr) + '"]');
@@ -1232,6 +1257,14 @@
           render();
         })
         .catch(function (err) {
+          if (err && err.status === 409 && err.code === 'REQUEST_ALREADY_USED') {
+            state.submitting = false;
+            state.requestAlreadyUsed = true;
+            try { sessionStorage.setItem(USED_REQUEST_KEY, state.clientRequestId); } catch (_) {}
+            render();
+            root.querySelector('h1').focus();
+            return;
+          }
           // 409 PRICE_CHANGED (bidirectional)
           if (err && err.status === 409 && err.code === 'PRICE_CHANGED') {
             state.submitting = false;
@@ -1261,7 +1294,7 @@
 
     var mo = new MutationObserver(function () {
       if (state.submitting) return;
-      if (state.confirmed) render();
+      if (state.confirmed || state.requestAlreadyUsed) render();
       else loadQuote();
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
@@ -1269,7 +1302,7 @@
       if (event.persisted) global.location.reload();
     });
 
-    if (state.confirmed) render();
+    if (state.confirmed || state.requestAlreadyUsed) render();
     else loadQuote();
   }
 

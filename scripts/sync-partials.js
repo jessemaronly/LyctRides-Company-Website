@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Sync partials/nav.html and partials/footer.html into all 22 site pages.
+ * Sync partials/nav.html and partials/footer.html into the published site pages below.
  * Idempotent: running twice produces zero diff.
  * Usage: node scripts/sync-partials.js
  */
@@ -11,10 +11,11 @@ const ROOT = path.resolve(__dirname, '..');
 const NAV_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'nav.html'), 'utf8').trim();
 const FOOTER_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'footer.html'), 'utf8').trim();
 
-// 22 site pages and their data-page values (only pages with desktop nav items highlight)
+// Published pages and their data-page values (only pages with desktop nav items highlight)
 const PAGES = [
   ['index.html', 'home', true],
   ['booking.html', 'booking', false],
+  ['brand-preview.html', 'services', false],
   ['services.html', 'services', false],
   ['vehicles.html', 'vehicles', false],
   ['enterprise.html', 'enterprise', false],
@@ -81,7 +82,7 @@ for (const [relPath, pageKey, overHero] of PAGES) {
 
   // 4. Ensure brand-nav.js is loaded once before </body>
   if (!html.includes('/assets/brand-nav.js')) {
-    html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261130"></script>\n</body>`);
+    html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261203nav1"></script>\n</body>`);
   }
 
   if (html !== orig) {

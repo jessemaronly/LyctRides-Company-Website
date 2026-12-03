@@ -6,6 +6,8 @@
   try { lang = localStorage.getItem('lyct-lang') || lang; } catch (_) {}
   var zh = /^(zh|cn)/i.test(lang);
   var sequence = 0, trip = null, phase = 'list';
+  var refreshingToken = null, lastRequestAt = 0, refreshFailed = false;
+  var FOREGROUND_REFRESH_INTERVAL = 8000;
   var cities = new Map();
   var serviceNames = {
     AIRPORT_PICKUP_DOMESTIC: ['Domestic airport pickup', '国内接机'], AIRPORT_PICKUP_INTL: ['International airport pickup', '国际接机'],
@@ -29,6 +31,9 @@
     IN_PROGRESS: ['Ride in progress', '行程进行中'], COMPLETED: ['Ride completed', '行程已完成'], CANCELLED: ['Ride cancelled', '行程已取消']
   };
   function t(en, cn) { return zh ? cn : en; }
+  function refreshMessage() {
+    return refreshFailed ? t('Couldn’t refresh. Showing the last available trip details.', '未能刷新，当前显示上次查询的行程。') : '';
+  }
   function node(tag, value, cls) {
     var el = document.createElement(tag);
     if (value != null) el.textContent = value;
@@ -133,7 +138,9 @@
       var state = (trip.order && orderStates[trip.order.state]) || states[trip.state];
       var top = node('div', null, 'trip-topline');
       top.append(node('div', trip.bookingNo, 'trip-ref'), shareActions());
-      root.append(top, node('h1', state ? state[zh ? 1 : 0] : t('Trip details', '行程详情')));
+      var feedback = node('p', refreshMessage(), 'trip-feedback');
+      feedback.dataset.refreshMessage = ''; feedback.setAttribute('role', 'status');
+      root.append(top, feedback, node('h1', state ? state[zh ? 1 : 0] : t('Trip details', '行程详情')));
       var dl = node('dl');
       row(dl, t('Pickup', '用车时间'), date(trip.useTime));
       row(dl, t('Return', '返程时间'), date(trip.returnTime));
@@ -167,35 +174,60 @@
     }
   }
   async function load() {
-    var token = location.hash.slice(1), current = ++sequence;
+    var token = location.hash.slice(1);
+    if (token && refreshingToken === token) return;
+    var current = ++sequence;
+    refreshingToken = null;
     var refreshing = phase === 'detail' && trip && trip.viewToken === token;
     if (refreshing) root.setAttribute('aria-busy', 'true');
     else {
+      refreshFailed = false;
       trip = null;
       phase = !token ? 'list' : links.valid(token) ? 'loading' : 'missing';
       render();
       if (phase !== 'loading') return;
     }
+    refreshingToken = token;
+    lastRequestAt = Date.now();
     try {
       var res = await fetch('/api/public/website-bookings/trip', {method:'POST', credentials:'omit', cache:'no-store',
         headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewToken:token})});
       if (current !== sequence) return;
-      if (!res.ok) { phase = res.status === 404 || res.status === 410 ? 'missing' : 'error'; }
+      if (res.status === 404 || res.status === 410) {
+        trip = null; refreshFailed = false; phase = 'missing';
+      }
       else {
+        if (!res.ok) throw new Error('Trip lookup unavailable');
         var data = await res.json();
         if (current !== sequence) return;
         if (!data || !data.bookingNo || !data.state) throw new Error('Unexpected response');
-        trip = Object.assign({}, data, {viewToken:token}); phase = 'detail';
+        trip = Object.assign({}, data, {viewToken:token}); refreshFailed = false; phase = 'detail';
       }
-    } catch (_) { if (current !== sequence) return; phase = 'error'; }
+    } catch (_) {
+      if (current !== sequence) return;
+      if (refreshing) {
+        refreshFailed = true;
+        root.querySelector('[data-refresh-message]').textContent = refreshMessage();
+        return;
+      }
+      phase = 'error';
+    } finally {
+      if (current === sequence) {
+        refreshingToken = null;
+        root.setAttribute('aria-busy', 'false');
+      }
+    }
     render();
+  }
+  function refreshWhenVisible() {
+    if (!document.hidden && links.valid(location.hash.slice(1)) && Date.now() - lastRequestAt >= FOREGROUND_REFRESH_INTERVAL) load();
   }
   document.getElementById('trip-language').onclick = function () {
     zh = !zh; try { localStorage.setItem('lyct-lang', zh ? 'zh-CN' : 'en'); } catch (_) {} render();
   };
   window.addEventListener('hashchange', load);
-  window.addEventListener('pageshow', function (event) { if (event.persisted) load(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && links.valid(location.hash.slice(1))) load(); });
+  window.addEventListener('pageshow', function (event) { if (event.persisted) refreshWhenVisible(); });
+  document.addEventListener('visibilitychange', refreshWhenVisible);
   window.LyctBookingWidget.cityDirectory().then(function (result) { cities = result; if (phase === 'detail') render(); });
   load();
 })();

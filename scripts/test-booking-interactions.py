@@ -50,6 +50,21 @@ class BookingInteractions(unittest.TestCase):
         expect(dest).to_be_focused()
         expect(p.locator('.bw-address-results:visible')).to_have_count(0)
 
+    def test_booking_navigation_starts_a_new_itinerary(self):
+        p = self.page
+        p.goto(self.base + "/")
+        p.locator('header a[data-nav-key="booking"]').click()
+        expect(p.get_by_role("heading", name="Book a ride")).to_be_visible()
+        self.assertEqual(urlsplit(p.url).path, "/booking.html")
+        p.locator('[data-tab="charter"]').click()
+        p.locator('[data-addr-input="origin"]').fill("Station pickup")
+        p.locator('.bw-submit-btn').click()
+        p.wait_for_url("**/booking.html?t=**")
+        self.assertEqual(parse_qs(urlsplit(p.url).query)["o"], ["Station pickup"])
+        p.locator('header a[data-nav-key="booking"]').click()
+        expect(p.get_by_role("heading", name="Book a ride")).to_be_visible()
+        expect(p.locator('#bk-submit-form')).to_have_count(0)
+
     def test_private_trip_refresh_reads_new_status_and_handles_expiry(self):
         p = self.page
         token = "A" * 64
@@ -82,7 +97,7 @@ class BookingInteractions(unittest.TestCase):
         self.assertNotIn(token, message)
         p.get_by_role("button", name="Save trip on this device").click()
         expect(p.get_by_role("status").filter(has_text="Saved on this device")).to_be_visible()
-        p.get_by_role("button", name="Refresh status").click()
+        p.get_by_role("button", name="Refresh status").press("Enter")
         expect(p.get_by_role("heading", name="Dispatch confirmed")).to_be_visible()
         expect(p.get_by_role("button", name="Refresh status")).to_be_focused()
         expect(p.locator("dl")).to_contain_text("TRIP-TEST")
@@ -228,7 +243,7 @@ class BookingInteractions(unittest.TestCase):
     def check_submission(self, mode):
         p = self.page
         p.goto(self.base + "/booking.html?mock=" + mode)
-        p.locator('[data-vehicle-select]').first.wait_for()
+        p.locator('.bk-tier-picker [data-vehicle-select=ELITE_SEDAN_5]').click()
         p.locator('#bk-pname').fill("Test Rider")
         p.locator('#bk-pphone').fill("13800000000")
         p.locator('#bk-flight').fill("CX123")
@@ -311,10 +326,28 @@ class BookingInteractions(unittest.TestCase):
         expect(returning).to_contain_text("14:00")
         outbound.click()
         p.locator('[data-pick-date$="-20"]').click()
-        p.locator('[data-pick-time="10:00"]').click()
+        # The old return must disappear even if the passenger keeps the pickup time.
+        p.keyboard.press("Escape")
         expect(returning).to_contain_text("Select a date")
         returning.click()
-        expect(p.locator('[data-pick-date$="-21"]')).to_be_enabled()
+        p.locator('[data-pick-date$="-21"]').click()
+        p.locator('[data-pick-time="09:00"]').click()
+        returning.click()
+        p.locator('[data-pick-date$="-20"]').click()
+        p.keyboard.press("Escape")
+        expect(returning).to_contain_text("20,")
+        expect(returning).to_contain_text("Select a time")
+        expect(returning).not_to_contain_text("09:00")
+        # An incomplete return on an earlier day must also be cleared on departure edits.
+        outbound.click()
+        p.locator('[data-pick-date$="-21"]').click()
+        p.keyboard.press("Escape")
+        expect(returning).to_contain_text("Select a date")
+        returning.click()
+        p.locator('[data-pick-date$="-21"]').click()
+        expect(p.locator('[data-pick-time="10:00"]')).to_be_disabled()
+        p.locator('[data-pick-time="10:15"]').click()
+        expect(returning).to_contain_text("10:15")
 
     def test_manual_quote_concierge_keeps_private_details_in_the_form(self):
         p = self.page
@@ -347,6 +380,100 @@ class BookingInteractions(unittest.TestCase):
         p.keyboard.press('Escape')
         expect(other).to_be_focused()
         expect(p.locator('#bk-pname')).to_have_value("Private Passenger")
+
+
+    def test_default_and_unknown_vehicle_follow_showroom_order(self):
+        p = self.page
+        errors = []
+        p.on('pageerror', lambda error: errors.append(str(error)))
+        vehicles = [
+            {'vehicleType': kind, 'name': name, 'model': name, 'maxPassengers': 3,
+             'maxLuggage': 2, 'total': 300, 'currency': 'CNY', 'status': 'ok'}
+            for kind, name in [('NEW_CLASS', 'New class'), ('ELITE_SEDAN_5', 'Elite'), ('COMFORT_SEDAN', 'Comfort')]
+        ]
+        p.route('**/website-bookings/quote', lambda route: route.fulfill(json={'vehicles': vehicles}))
+        p.goto(self.base + '/booking.html?t=CITY_TRIP&at=2027-01-02T10:00:00%2B08:00&o=Test&oc=广州&d=Test')
+        stage = p.locator('.bk-stage')
+        expect(stage).to_have_attribute('data-stage-key', 'COMFORT_SEDAN')
+        self.assertEqual(p.locator('[data-seat-group]').all_text_contents(), ['5 seats', 'Other'])
+        stale = p.locator('.bk-tier-picker [data-vehicle-select="ELITE_SEDAN_5"]')
+        stale.evaluate("el => { el.dataset.vehicleSelect = 'REMOVED'; el.click(); }")
+        expect(stage).to_have_attribute('data-stage-key', 'COMFORT_SEDAN')
+        for kind in ['ELITE_SEDAN_5', 'NEW_CLASS', 'COMFORT_SEDAN']:
+            p.locator('[data-stage-nav="1"]').click()
+            expect(stage).to_have_attribute('data-stage-key', kind)
+        self.assertEqual(errors, [])
+
+    def test_already_used_request_offers_recovery_without_resubmission(self):
+        p = self.page
+        p.goto(self.base + '/booking.html?mock=ok')
+        p.locator('#bk-pname').fill('Test Passenger')
+        p.locator('#bk-pphone').fill('13800000000')
+        p.locator('#bk-flight').fill('CX123')
+        for field in ('consentTerms', 'consentPrivacy'):
+            p.locator(f'[data-f={field}]').check()
+        p.evaluate("""() => {
+            LyctBookingApi.submit = async () => { throw new LyctBookingApi.ApiError(409, {code: 'REQUEST_ALREADY_USED'}); };
+        }""")
+        p.locator('#bk-submit-form [type=submit]').click()
+        heading = p.get_by_role('heading', name='We may already have your request')
+        expect(heading).to_be_focused(timeout=8000)
+        expect(p.locator('#bk-submit-form')).to_have_count(0)
+        expect(p.get_by_role('link', name='Start a different booking')).to_have_attribute('href', '/booking.html')
+        p.reload()
+        expect(heading).to_be_visible()
+        expect(p.locator('#bk-submit-form')).to_have_count(0)
+        target = urlsplit(p.get_by_role('link', name='Find my booking').get_attribute('href'))
+        self.assertEqual((target.hostname, target.path), ('wa.me', '/8615822918415'))
+        self.assertNotIn('Test Passenger', target.query)
+        p.get_by_role('link', name='View my trips').click()
+        expect(p.get_by_role('link', name='Contact us on WhatsApp')).to_be_visible()
+
+    def test_trip_refresh_keeps_loaded_details_and_limits_foreground_requests(self):
+        p = self.page
+        p.clock.install()
+        responses = [200, 429, 503, 0, 200, 410]
+        requests = []
+
+        def respond(route):
+            status = responses.pop(0)
+            requests.append(status)
+            if status == 200:
+                route.fulfill(json={'bookingNo': 'WEB-RETRY', 'state': 'CONVERTED',
+                                    'order': {'state': 'ASSIGNED', 'publicNo': 'TRIP-RETRY'}})
+            elif status:
+                route.fulfill(status=status, json={})
+            else:
+                route.abort('internetdisconnected')
+
+        p.route('**/website-bookings/trip', respond)
+        p.goto(self.base + '/trip.html#' + 'B' * 64)
+        expect(p.locator('dl')).to_contain_text('TRIP-RETRY')
+        foreground = "document.dispatchEvent(new Event('visibilitychange'))"
+        p.evaluate(foreground)
+        p.clock.fast_forward(5000)
+        p.evaluate(foreground)
+        self.assertEqual(requests, [200])
+        p.clock.fast_forward(4000)
+        with p.expect_response('**/website-bookings/trip'):
+            p.evaluate(foreground)
+        stale = p.get_by_role('status').filter(has_text='Couldn’t refresh')
+        expect(stale).to_be_visible()
+        refresh = p.get_by_role('button', name='Refresh status')
+        for status in (503, 0):
+            with p.expect_request('**/website-bookings/trip'):
+                refresh.press('Enter')
+            expect(p.locator('#trip-content')).to_have_attribute('aria-busy', 'false')
+            expect(stale).to_be_visible()
+            expect(p.locator('dl')).to_contain_text('TRIP-RETRY')
+            expect(refresh).to_be_focused()
+            self.assertEqual(requests[-1], status)
+        refresh.click()
+        expect(stale).to_have_count(0)
+        refresh.click()
+        expect(p.get_by_role('heading', name='Trip link unavailable')).to_be_visible()
+        expect(p.get_by_text('TRIP-RETRY')).to_have_count(0)
+        self.assertEqual(requests, [200, 429, 503, 0, 200, 410])
 
 
 if __name__ == "__main__":

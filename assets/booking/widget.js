@@ -138,7 +138,8 @@
   }
 
   function legTimeHtml(date, time) {
-    return escHtml(formatDisplayDate(date)) + '<small>' + escHtml(time) + '</small>';
+    var clock = time || (date ? t('Select a time', '选择时间') : '');
+    return escHtml(formatDisplayDate(date)) + '<small>' + escHtml(clock) + '</small>';
   }
 
   var CHEVRON_SVG = '<svg class="bw-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
@@ -212,8 +213,15 @@
     var timeEdited = false;
     var returnEdited = Boolean(initial && initial.returnTime);
     function suggestReturn() {
-      if (returnEdited) return;
-      var next = bjPartsFromEpoch(epochFromBj(state.date, state.time) + 24 * 3600 * 1000);
+      var departure = epochFromBj(state.date, state.time);
+      if (returnEdited) {
+        if (state.returnDate && (state.returnDate < state.date || epochFromBj(state.returnDate, state.returnTime) <= departure)) {
+          state.returnDate = '';
+          state.returnTime = '';
+        }
+        return;
+      }
+      var next = bjPartsFromEpoch(departure + 24 * 3600 * 1000);
       state.returnDate = next.date;
       state.returnTime = next.time;
     }
@@ -679,10 +687,9 @@
             fbHtml +
           '</form>' +
           '<p class="home-hero__subcaption bw-help-line' + (onPhoto ? '' : ' bw-help-line--light') + '">' +
-            (onPhoto ? '<span class="bw-advance-note">' + escHtml(t('Reserve ahead · confirmed by our concierge', '提前预约 · 客服确认后安排车辆')) + '</span>' : '') +
             '<a class="bw-quote-action" data-bw-quote target="_blank" rel="noopener noreferrer" title="' + escHtml(t('Get a quote on WhatsApp', '在 WhatsApp 咨询人工报价')) + '" aria-label="' + escHtml(t('Get a quote on WhatsApp', '在 WhatsApp 咨询人工报价')) + '" href="' + escHtml(whatsAppQuoteUrl()) + '">' +
               global.LyctBookingConcierge.icon('whatsapp') + escHtml(t('Ask for a quote', '人工询价')) + '</a>' +
-            (onPhoto ? '<a class="bw-trips-action" href="/trip.html" title="' + escHtml(t('My trips', '我的行程')) + '">' +
+            (typeof options.onSubmit !== 'function' ? '<a class="bw-trips-action" href="/trip.html" title="' + escHtml(t('My trips', '我的行程')) + '">' +
               global.LyctBookingConcierge.icon('trips') + escHtml(t('My trips', '我的行程')) + '</a>' : '') + '</p>' +
         '</div>';
 
@@ -834,6 +841,7 @@
           if (target === 'rdate') {
             returnEdited = true;
             state.returnDate = ds;
+            if (epochFromBj(ds, state.returnTime) <= epochFromBj(state.date, state.time)) state.returnTime = '';
             state.openPanel = 'rtime';
           } else {
             state.date = ds;
@@ -854,10 +862,6 @@
           else {
             state.time = ts;
             suggestReturn();
-            if (returnEdited && epochFromBj(state.returnDate, state.returnTime) <= epochFromBj(state.date, state.time)) {
-              state.returnDate = '';
-              state.returnTime = '';
-            }
             updateSoftLeadHint();
           }
           state.openPanel = null;
@@ -1111,8 +1115,8 @@
       mo.disconnect();
       clearTimeout(suggestTimer);
       if (suggestController) suggestController.abort();
-      document.removeEventListener('pointerdown', dismissDrawer);
-      document.removeEventListener('keydown', dismissDrawer);
+      container.ownerDocument.removeEventListener('pointerdown', dismissDrawer);
+      container.ownerDocument.removeEventListener('keydown', dismissDrawer);
 
     } };
   }
