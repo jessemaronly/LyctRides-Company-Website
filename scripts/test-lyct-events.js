@@ -27,12 +27,13 @@ function makeEnv() {
     },
     _fire: (ev, target) => (listeners[ev] || []).forEach((fn) => fn({ target })),
   };
-  const win = { document: doc, dataLayer: [], gtagCalls: [] };
+  const win = { document: doc, dataLayer: [], gtagCalls: [], LyctAdConsent: { granted: () => true } };
   win.gtag = function () {
     win.gtagCalls.push([...arguments]);
   };
   return { win, doc };
 }
+
 
 const run = (src, win, doc) => new Function('window', 'document', src)(win, doc);
 const link = (href) => ({ closest: () => ({ getAttribute: () => href }) });
@@ -123,6 +124,29 @@ console.log('\n[5] gtag 被广告拦截插件屏蔽 — 必须静默降级');
   check('dataLayer 仍记录（日后可接 GA4/GTM 补数）', win.dataLayer.some((e) => e.event === 'lyct_leadForm'));
 }
 
+console.log('\n[6] reportBookingSubmit — 空 label 只推 dataLayer；填 label 后报 conversion');
+{
+  const { win, doc } = makeEnv();
+  run(withLabel('bookingSubmit', ''), win, doc);
+  win.LyctTracking.reportBookingSubmit({ bookingNo: 'WEB202611300001' });
+  check('空 label 时 dataLayer 记录 lyct_bookingSubmit', win.dataLayer.some((e) => e.event === 'lyct_bookingSubmit' && e.transaction_id === 'WEB202611300001'));
+  check('空 label 时不调用 gtag', win.gtagCalls.length === 0);
+
+  const env2 = makeEnv();
+  run(withLabel('bookingSubmit', 'BOOKING_LBL'), env2.win, env2.doc);
+  env2.win.LyctTracking.reportBookingSubmit({ bookingNo: 'WEB202611300002' });
+  const payload = env2.win.gtagCalls[0] && env2.win.gtagCalls[0][2];
+  check('填 label 后调用 gtag conversion', env2.win.gtagCalls.length === 1 && env2.win.gtagCalls[0][1] === 'conversion');
+  check('send_to 与 transaction_id 正确', payload && payload.send_to === 'AW-18319511179/BOOKING_LBL' && payload.transaction_id === 'WEB202611300002');
+}
+
+{
+  const { win, doc } = makeEnv();
+  win.LyctAdConsent.granted = () => false;
+  run(withLabel('leadForm', 'LABEL'), win, doc);
+  win.LyctTracking.reportLeadForm({ leadNo: 'TEST' });
+  check('未同意时不排队、不上报转化', win.gtagCalls.length === 0 && win.dataLayer.length === 0);
+}
 console.log('\n' + '='.repeat(46));
 console.log(`结果: ${pass} 通过 / ${fail} 失败`);
 process.exit(fail === 0 ? 0 : 1);

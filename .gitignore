@@ -7,3 +7,7 @@
 
 # Isolated worktrees for in-progress feature branches
 .worktrees/
+
+# Local build tooling dependencies
+node_modules/
+

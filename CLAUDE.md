@@ -43,14 +43,19 @@ nginx 对静态资源分两档缓存（2026-07-21 起）：
 
 ### 技术栈
 
-- 纯静态站：HTML + Tailwind CDN + vanilla JS（无构建步骤）
+- 纯静态站：HTML + Tailwind + vanilla JS，服务器上不构建（2026 改版起 Tailwind 预编译成静态 CSS 提交进仓库，见 W1 施工单）
 - 本地预览：`python3 -m http.server 8787`
-- 字体栈：Albert Sans · JetBrains Mono · Noto Sans SC · Noto Serif SC · Crimson Pro
-- 颜色：仅 `#0A0A0A`（黑） + `#FAFAF7`（暖白）。无第三色
+- 字体（2026 品牌版，用户 2026-11-30 选方案 B）：标题英文 Cormorant Garamond、中文思源宋体；正文和界面英文 Albert Sans、中文系统黑体；全部自托管，不加载 Google Fonts
+- 颜色（2026 品牌版）：海军蓝 `#0B1F3A`、深夜蓝 `#000A1E`、米白 `#F5F3EE` 为主，金 `#C8A44A` 只做点缀。完整规则见 `DESIGN-TOKENS.md`
 
 ### 设计系统单一来源
 
-读 `/Users/jz/WorkPlace/lyctai-website/DESIGN-TOKENS.md` —— 所有 CSS class（`.ios-pill` / `.nav-glass-pill` / `.hero-signature` / `.nav-pill-active` 等）的权威定义在这里。新组件要跟随同一套 token。
+读仓库根目录 [`DESIGN-TOKENS.md`](DESIGN-TOKENS.md)（2026-11-30 品牌版，方向是 Blacklane 预订体验 + Apple 式克制）。颜色、字体、间距、组件、logo 用法都以它为准；品牌原件在 `brand/2026/`。
+
+### 2026 改版与官网预订（进行中）
+
+需求与施工单：[`docs/superpowers/specs/2026-11-30-brand-refresh-booking.md`](docs/superpowers/specs/2026-11-30-brand-refresh-booking.md)。
+分工（用户 2026-11-30 拍板）：**Claude 只做规划和验收，不写产品代码**；施工派给 Codex 和 Antigravity（aty），Cursor 额度用完暂停。施工的一方不审自己的代码。
 
 ### 双语机制
 
@@ -66,7 +71,7 @@ nginx 对静态资源分两档缓存（2026-07-21 起）：
 
 ### Forms Backend
 
-相对路径同源（生产走 Cloudflare Tunnel）：
+官网经公司 ECS 提供服务，表单调用同源相对路径。公网核验与主机核验状态见 [INFRA.md](INFRA.md)。
 
 - `POST /api/public/leads` — contact form
 - `POST /api/public/careers/apply` — careers form
@@ -88,9 +93,11 @@ API 后端在 `~/WorkPlace/lyctrides-platform/apps/api`。
 
 ## 🚫 不要做的事
 
-- ❌ 引入第三种主色（仅 `#0A0A0A` + `#FAFAF7`）
+- ❌ 使用 `DESIGN-TOKENS.md` 以外的颜色（旧的 `#0A0A0A` / `#FAFAF7` / `#C6A45C` 停用）；金色不做文字底色、不做按钮
 - ❌ 使用「零担」物流术语（公司不做物流；零担 = on-demand order，单次出行）
-- ❌ 把品牌名写成 LYCT-RIDES / Lyctrides / Photon-Year（**只**写 LyctRides 驼峰）
+- ❌ 品牌名写错：英文**只**写 `Lyctrides`（2026 品牌版，不再写 LyctRides / LYCT-RIDES / Photon-Year），中文**只**写「光年出行」。**例外**：公司法定英文名 `LyctRides Car Service Co., Ltd.` 在版权、协议、隐私政策里保持原样，不改
+- ❌ 用 CSS 滤镜给 logo 换色，或用普通字体打出 logo 文字（用 `brand/2026/` 里对应配色的文件）
+- ❌ 覆盖同名图片或字体文件（30 天强缓存，内容变了就换文件名）
 - ❌ 在生产服务器上手动改文件（永远 git push → deploy.sh，保 git 是单一可信源）
 
 ---

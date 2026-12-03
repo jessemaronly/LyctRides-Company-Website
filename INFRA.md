@@ -4,53 +4,21 @@
 >
 > **任何 Claude / 工程师在 LyctRides 项目里干活前，必须先读这一份。**
 >
-> 最后核对日期：2026-05-16（生产分支 `main`，nginx 直 serve git checkout）
+> 公网入口核对日期：2026-12-03。官网生产分支为 `main`，服务器目录和服务信息沿用上次主机记录。
 
 ---
 
 ## 1. 一图看完
 
 ```
-┌───────────────────────────────────────────────────────────────────────┐
-│                            INTERNET                                    │
-└──────────────────────────────────┬────────────────────────────────────┘
-                                   │
-                          DNS: Cloudflare CDN
-                                   │
-                                   ▼
-                      ┌──────────────────────────┐
-                      │  Cloudflare Tunnel       │
-                      │  lyctai-prod             │
-                      │  cffed891-7950-4424-…   │
-                      │  Status: HEALTHY         │
-                      └─────────────┬────────────┘
-                                    │
-                                    ▼
-              ┌─────────────────────────────────────────────┐
-              │  Aliyun ECS · 8.166.115.148                  │
-              │  Hostname: iZ7xvfr8c1nkdddev18bhdZ           │
-              │  SSH alias: lyctrides                        │
-              │  Key: ~/.ssh/lyctrides_deploy                │
-              │                                              │
-              │  Process: cloudflared (PID varies)           │
-              │  ─────────────────────────────────           │
-              │  路由按 hostname 分流：                       │
-              │                                              │
-              │  lyctai.com    → 静态文件                     │
-              │                  /var/www/lyctai-website/     │
-              │                  (nginx direct serve git ckt) │
-              │                                              │
-              │  lyctrides.com → localhost:3000               │
-              │                  systemd: lyctrides-web       │
-              │                  /root/lyctrides-platform/    │
-              │                  apps/web (Next.js v16.2.4)   │
-              │                                              │
-              │  /api/*        → localhost:3001（推测）        │
-              │                  systemd: lyctrides-api       │
-              │                  /root/lyctrides-platform/    │
-              │                  apps/api (NestJS)            │
-              └─────────────────────────────────────────────┘
+访客 → www.lyctai.com → 公司阿里云 ECS（8.166.115.148）
+                         ├─ 官网静态页面
+                         └─ 同源 /api/public/* → 平台 API
 ```
+
+2026-12-03 在云开发环境查询 IPv4，`lyctai.com`、`www.lyctai.com` 和 `www.lyctrides.com` 均返回上述 ECS 地址。HTTPS 实测裸官网域名最终到达 www 首页并返回 HTML 200，同源招聘 API 返回 JSON 200。结果与公司确认的官网直连方式一致。
+
+本次环境没有生产 SSH 身份。当前 nginx 生效配置、证书路径、真实客户端 IP 传递及 `cloudflared` 运行状态须在 ECS 上只读核验，公网响应无法证明这些细节。
 
 ---
 
@@ -69,7 +37,7 @@
 
 | Repo | 地址 | 用途 |
 |---|---|---|
-| 官网静态站 | `https://github.com/jessemaronly/LyctRides-Company-Website` | jolly 分支 = 生产；main 分支 = 旧/废 |
+| 官网静态站 | `https://github.com/jessemaronly/LyctRides-Company-Website` | 生产分支为 `main` |
 | 后台 + API + iOS | （在 `lyctrides-platform/` 目录） | 后台 SaaS + REST API |
 
 ---
@@ -104,31 +72,20 @@ ssh lyctrides
 ### 关键 systemd 服务
 
 ```bash
-systemctl status cloudflared        # Cloudflare Tunnel 守护
 systemctl status nginx              # nginx 反代 + 静态 serve
 systemctl status lyctrides-web      # Next.js 后台前端 (localhost:3000)
 systemctl status lyctrides-api      # NestJS API (localhost:3001)
 ```
 
-### nginx 路由表
+### 公网路由与主机复核
 
-| location | 实际行为 |
+| 入口 | 2026-12-03 公网结果 |
 |---|---|
-| `lyctai.com` / `www.lyctai.com` | `root /var/www/lyctai-website` 静态 serve |
-| `lyctrides.com` / `www.lyctrides.com` | `proxy_pass http://127.0.0.1:3001`（注：proxy 到 API 端口；实际 Next.js 是 :3000，但 nginx 经 :3001 转 — 当前可工作就保留观察） |
-| `*/api/*` | `proxy_pass http://127.0.0.1:3001` |
+| lyctai.com / www.lyctai.com | 最终到达 www.lyctai.com/ |
+| www.lyctai.com/api/public/careers | 返回招聘 JSON |
+| www.lyctrides.com | 最终到达平台 /launch 页面 |
 
-### Cloudflare Tunnel 配置
-
-- 名称：`lyctai-prod`
-- Tunnel ID：`cffed891-7950-4424-88bf-ae1c23e596ad`
-- Connector ID：`90d29212-57d4-4e21-a46c-27b2c5515903`
-- Public hostnames（已确认）：
-  - `lyctai.com/*` → `http://localhost:80`
-  - `www.lyctai.com/*` → `http://localhost:80`
-  - Catch-all: 404
-- **lyctrides.com 不在这个 Tunnel** —— 它走另外的方式接入（推测 Cloudflare DNS 直 proxy 到 ECS IP）
-- 管理：dashboard → Zero Trust → Networks → Tunnels → `lyctai-prod` → **Published application routes** tab
+在已授权的生产 SSH 会话中，运行 `nginx -T` 查看上述域名的监听、证书、静态目录和 API 上游。用 `systemctl is-active cloudflared` 核实旧连接程序是否运行。若仍在运行，由维护人核对其他路由依赖后决定其处置。2026 年 5 月记录的 Tunnel 路由只反映当时部署。
 
 ---
 
@@ -138,7 +95,7 @@ systemctl status lyctrides-api      # NestJS API (localhost:3001)
 
 ```bash
 # ─── 本地 ───
-cd ~/WorkPlace/lyctai-website-jolly
+cd ~/WorkPlace/lyctai-website
 # ... 改代码 ...
 git add <具体文件>
 git commit -m "feat(xxx): ..."
@@ -152,7 +109,7 @@ ssh lyctrides
 # cd /var/www/lyctai-website && git pull --ff-only origin main
 ```
 
-`deploy-website.sh` 会自动 curl 本地 + 线上 title 对比，**不一致时提示去 Cloudflare 清缓存**。Cloudflare 清缓存路径：dashboard → 选 lyctai.com → Caching → Configuration → Purge Everything。
+`deploy-website.sh` 比较本机和公网标题。旧脚本的缓存提示来自历史部署，当前检查应对照生产提交、域名跳转及响应内容。
 
 ### 回滚（如果新版有问题）
 
@@ -163,10 +120,9 @@ git log --oneline | head -5      # 看历史
 git reset --hard <good-commit>   # 回滚到之前 commit
 ```
 
-### 清 Cloudflare 边缘缓存（重要内容更新后）
+### 核对静态资源更新
 
-- Cloudflare dashboard → Caching → Configuration → Purge Cache
-- 选 "Purge Everything" 或单条 URL
+先核对生产 checkout 的提交号，再请求 www 官网和带版本号的静态资源，比较实际内容与响应缓存头。长期缓存的图片发布时使用新文件名。
 
 ### 改后台 / API
 
@@ -185,7 +141,6 @@ systemctl restart lyctrides-web   # Next.js 要重启才生效
 ### ⚠️ 已废弃，不要用
 
 - `lyctai-website-repo/deploy.sh` —— 指向已删除的 `NEW-Lyctai.com` 同步源，**整个文件作废**
-- main 分支的任何"部署"指引 —— 全过时
 
 ---
 
@@ -219,12 +174,12 @@ Step 7 后只保留一个工作目录，详见 §2 末尾。
 
 | 症状 | 检查 |
 |---|---|
-| `lyctai.com` 打不开 | `ssh lyctrides && systemctl status cloudflared` |
-| `lyctai.com` 内容不是最新 | 在服务器跑 `cd /root/lyctai-website && git log -1` 看是否 ≥ b2d7bd8；不是的话 `git pull` |
+| `lyctai.com` 打不开 | 核对 DNS 解析、HTTPS 跳转和 nginx 状态 |
+| `lyctai.com` 内容不是最新 | 在服务器跑 `cd /var/www/lyctai-website && git log -1` 与待发布提交比对；不是的话 `git pull` |
 | `lyctrides.com` 打不开 | `ssh lyctrides && systemctl status lyctrides-web` |
 | 后台 API 不响应 | `ssh lyctrides && systemctl status lyctrides-api && journalctl -u lyctrides-api -n 50` |
 | 表单提交失败 | 检查浏览器 console，看是 CORS（生产应同源）还是 API 500 |
-| Cloudflare cache 没刷新 | dashboard purge OR URL 加 `?v=<timestamp>` |
+| 静态资源仍旧 | 核对页面实际引用、资源版本及浏览器缓存头 |
 
 ---
 
@@ -233,7 +188,7 @@ Step 7 后只保留一个工作目录，详见 §2 末尾。
 `lyctai.com` 的新闻和招聘页有两层加载策略：
 
 1. **优先** `/api/public/news` / `/api/public/careers` —— 后台数据库实时（在 `lyctrides-platform/apps/api`）
-2. **失败 fallback** `/data/news.json` / `/data/careers.json` —— 静态 JSON（在 `lyctai-website-jolly/data/`）
+2. **失败 fallback** `/data/news.json` / `/data/careers.json` —— 静态 JSON（位于官网仓库 `data/`）
 
 意味着：
 - 后台管理新闻 / 招聘 → 写 DB → API 返回 → 网站自动显示
@@ -255,6 +210,4 @@ Step 7 后只保留一个工作目录，详见 §2 末尾。
 
 | 来源 | 错误 | 真相（本文档已修正） |
 |---|---|---|
-| 旧 CLAUDE.md | "Tunnel host 不是 8.166.115.148" | **就是** 8.166.115.148（同一台 Aliyun ECS 上有 cloudflared + nginx + Next.js + API） |
-| 旧 CLAUDE.md | "用户不记得 Tunnel host 在哪" | 这份文档已锁定 |
 | 旧 CLAUDE.md | 指向 `deploy.sh` | 那个脚本已废，不要跑 |
