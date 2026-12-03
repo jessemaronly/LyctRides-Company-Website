@@ -98,10 +98,15 @@
     // 3. Language switch (shared localStorage key: lyct-lang)
     var langBtns = document.querySelectorAll('[data-ly-lang-toggle]');
     langBtns.forEach(function (btn) {
+      function updateLabel() {
+        btn.setAttribute('aria-label', document.documentElement.lang.startsWith('zh') ? '切换到英文' : 'Switch to Chinese');
+      }
+      updateLabel();
       btn.addEventListener('click', function () {
         var cur = document.documentElement.lang || 'en';
         var next = cur.indexOf('zh') === 0 ? 'en' : 'zh-CN';
         document.documentElement.lang = next;
+        updateLabel();
         try { localStorage.setItem('lyct-lang', next); } catch (e) {}
       });
     });
