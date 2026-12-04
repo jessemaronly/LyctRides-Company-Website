@@ -1182,6 +1182,12 @@ class BookingInteractions(unittest.TestCase):
         expect(p.locator('.bk-top-pills')).to_contain_text('2027年1月2日 · 18:45')
         p.locator('[data-bk-modify]').first.click()
         expect(p.locator('[data-open-panel=date]')).to_have_text('1月2日')
+        p.locator('[data-open-panel=time]').click()
+        legacy_time = p.locator('[data-pick-time="18:45"]')
+        expect(legacy_time).to_have_text("18:45")
+        expect(legacy_time).to_be_focused()
+        legacy_time.click()
+        expect(p.locator('[data-open-panel=time]')).to_have_text("18:45")
         token = 'Y' * 64
         p.route('**/website-bookings/trip', lambda route: route.fulfill(json={
             'bookingNo': 'WEB-YEAR', 'state': 'QUOTED_PENDING', 'useTime': pickup, 'originCity': '广州',
@@ -1410,6 +1416,35 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(body['flightNo'], 'CHARTERFLIGHT')
         self.assertEqual(body['consent']['version'], '2026-12')
 
+    def test_date_and_time_picker_offers_ten_minute_steps_in_one_column(self):
+        p = self.page
+        p.clock.set_fixed_time(datetime(2026, 12, 4, 0, tzinfo=timezone.utc))
+        p.goto(self.base + "/?mock=ok")
+        p.locator('[data-open-panel=date]').click()
+        expect(p.locator('[data-pick-date="2026-12-03"]')).to_be_disabled()
+        p.locator('[data-pick-date="2026-12-10"]').click()
+        options = p.locator('[data-pick-time]')
+        self.assertEqual(options.count(), 144)
+        choice = p.locator('[data-pick-time="16:40"]')
+        expect(choice).to_have_text("04:40 PM")
+        first = choice.bounding_box()
+        following = p.locator('[data-pick-time="16:50"]').bounding_box()
+        self.assertEqual(first['x'], following['x'])
+        self.assertGreaterEqual(following['y'], first['y'] + first['height'] - 1)
+        choice.click()
+        trigger = p.locator('[data-open-panel=time]')
+        expect(trigger).to_contain_text("4:40 PM")
+        trigger.click()
+        expect(choice).to_be_focused()
+        expect(choice).to_be_in_viewport()
+        p.keyboard.press("ArrowDown")
+        expect(p.locator('[data-pick-time="16:50"]')).to_be_focused()
+        p.keyboard.press("Enter")
+        expect(trigger).to_contain_text("4:50 PM")
+        trigger.click()
+        p.keyboard.press("Escape")
+        expect(trigger).to_be_focused()
+
     def test_round_trip_dates_follow_outbound_until_return_is_selected(self):
         p = self.page
         p.goto(self.base + "/?mock=ok")
@@ -1453,8 +1488,9 @@ class BookingInteractions(unittest.TestCase):
         returning.click()
         p.locator('[data-pick-date$="-21"]').click()
         expect(p.locator('[data-pick-time="10:00"]')).to_be_disabled()
-        p.locator('[data-pick-time="10:15"]').click()
-        expect(returning).to_contain_text("10:15")
+        expect(p.locator('[data-pick-time="10:10"]')).to_be_disabled()
+        p.locator('[data-pick-time="10:20"]').click()
+        expect(returning).to_contain_text("10:20")
 
     def test_manual_quote_concierge_keeps_private_details_in_the_form(self):
         p = self.page

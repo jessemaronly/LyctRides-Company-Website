@@ -14,6 +14,7 @@
 
   var DRAFT_KEY = 'lyct-booking-draft';
   var BJ_OFFSET_MS = 8 * 3600 * 1000;
+  var TIME_STEP_MINUTES = 10;
   var HOT_CITIES = ['广州', '深圳', '上海', '北京', '香港', '澳门', '杭州', '成都', '南京', '苏州', '重庆', '西安', '厦门', '三亚', '武汉', '天津', '珠海', '佛山', '东莞'];
   // Conventional English names and ambiguous romanizations in the source directory.
   var CITY_NAMES_EN = {
@@ -116,7 +117,7 @@
 
   function defaultBjDateTime(hoursAhead) {
     var ms = Date.now() + hoursAhead * 3600 * 1000;
-    var step = 15 * 60 * 1000;
+    var step = TIME_STEP_MINUTES * 60 * 1000;
     ms = Math.ceil(ms / step) * step;
     return bjPartsFromEpoch(ms);
   }
@@ -129,10 +130,11 @@
     return MONTHS_EN[p[1] - 1].slice(0, 3) + ' ' + p[2] + ', ' + p[0];
   }
 
-  function formatDisplayTime(time) {
+  function formatDisplayTime(time, padHour) {
     if (!time || isZh()) return time;
     var hour = Number(time.slice(0, 2));
-    return (hour % 12 || 12) + time.slice(2) + (hour >= 12 ? ' PM' : ' AM');
+    var clockHour = String(hour % 12 || 12);
+    return (padHour ? clockHour.padStart(2, '0') : clockHour) + time.slice(2) + (hour >= 12 ? ' PM' : ' AM');
   }
 
   function isHongKong(city) {
@@ -284,7 +286,7 @@
           var timeButton = container.querySelector('[data-open-panel="time"]');
           if (dateButton && timeButton) {
             dateButton.textContent = formatDisplayDate(next.date);
-            timeButton.textContent = next.time;
+            timeButton.textContent = formatDisplayTime(next.time);
           } else if (dateButton) {
             dateButton.innerHTML = legTimeHtml(state.date, state.time);
             var returnButton = container.querySelector('[data-open-panel="rdate"]');
@@ -292,6 +294,11 @@
           }
           var quoteLink = container.querySelector('[data-bw-quote]');
           if (quoteLink) quoteLink.href = quoteChannel().url;
+        } else if (state.openPanel) {
+          var drawer = container.querySelector('.bw-drawer');
+          var refocus = drawer && drawer.contains(document.activeElement);
+          render();
+          if (refocus) focusDrawer();
         }
       }).catch(function () {});
     }
@@ -398,7 +405,22 @@
 
     function repositionChoices() {
       var drawer = container.querySelector('.bw-drawer');
-      if (drawer) positionChoices(drawer, panelTrigger(state.openPanel));
+      if (drawer && innerWidth >= 640) {
+        var hero = container.closest('.home-hero');
+        if (hero && innerWidth >= 960) {
+          var copy = hero.querySelector('.home-hero__copy');
+          if (copy) {
+            var copyEnd = copy.getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
+            hero.style.setProperty('--bw-copy-end', (copyEnd + 12) + 'px');
+          }
+        }
+        var row = drawer.parentElement.getBoundingClientRect();
+        var field = panelTrigger(state.openPanel).parentElement.getBoundingClientRect();
+        var width = drawer.offsetWidth;
+        var start = state.openPanel.endsWith('time') ? field.right - width : field.left;
+        var offset = Math.max(0, Math.min(start - row.left, row.width - width));
+        drawer.style.setProperty('--bw-drawer-offset', offset + 'px');
+      }
       container.querySelectorAll('.bw-picker-panel:not([hidden]), .bw-address-results:not([hidden])').forEach(function (panel) {
         positionChoices(panel, panel.previousElementSibling);
       });
@@ -544,9 +566,7 @@
 
     function renderCalendarDrawer(targetKey) {
       var selectedDate = targetKey === 'rdate' ? state.returnDate : state.date;
-      var minDateStr = targetKey === 'rdate'
-        ? (state.date || bjPartsFromEpoch(Date.now() + rules.minLeadHours * 3600 * 1000).date)
-        : bjPartsFromEpoch(Date.now() + rules.minLeadHours * 3600 * 1000).date;
+      var minDateStr = bjPartsFromEpoch(earliestTime(targetKey === 'rdate')).date;
 
       var y = state.calYear;
       var m = state.calMonth;
@@ -564,18 +584,19 @@
         var sel = ds === selectedDate;
         cells.push(
           '<button type="button" class="bw-cal__day' + (sel ? ' is-selected' : '') + '" ' +
-            'data-pick-date="' + ds + '" data-date-target="' + targetKey + '"' +
+            'data-pick-date="' + ds + '" data-date-target="' + targetKey + '" aria-pressed="' + sel +
+            '" aria-label="' + escHtml(formatDisplayDate(ds)) + '"' +
             (disabled ? ' disabled' : '') + '>' + day + '</button>'
         );
       }
 
       return (
-        '<div class="bw-drawer" role="dialog" aria-label="' + escHtml(t('Select date', '选择日期')) + '">' +
+        '<div class="bw-drawer bw-drawer--date" id="' + uid + '-date-time" role="dialog" aria-label="' + escHtml(t('Select date', '选择日期')) + '" tabindex="-1">' +
           '<div class="bw-cal">' +
             '<div class="bw-cal__head">' +
-              '<button type="button" class="bw-cal__nav" data-cal-prev aria-label="' + escHtml(t('Previous month', '上个月')) + '">‹</button>' +
-              '<span class="bw-cal__month">' + escHtml(monthLabel) + '</span>' +
-              '<button type="button" class="bw-cal__nav" data-cal-next aria-label="' + escHtml(t('Next month', '下个月')) + '">›</button>' +
+              '<button type="button" class="bw-cal__nav" data-cal-prev aria-label="' + escHtml(t('Previous month', '上个月')) + '">' + CHEVRON_SVG + '</button>' +
+              '<span class="bw-cal__month" aria-live="polite">' + escHtml(monthLabel) + '</span>' +
+              '<button type="button" class="bw-cal__nav" data-cal-next aria-label="' + escHtml(t('Next month', '下个月')) + '">' + CHEVRON_SVG + '</button>' +
             '</div>' +
             '<div class="bw-cal__grid">' + cells.join('') + '</div>' +
           '</div>' +
@@ -583,12 +604,16 @@
       );
     }
 
+    function earliestTime(isReturn) {
+      return isReturn
+        ? epochFromBj(state.date, state.time) + 15 * 60 * 1000
+        : Date.now() + rules.minLeadHours * 3600 * 1000;
+    }
+
     function renderTimeDrawer(targetKey) {
       var dateStr = targetKey === 'rtime' ? state.returnDate : state.date;
       var selectedTime = targetKey === 'rtime' ? state.returnTime : state.time;
-      var minMs = targetKey === 'rtime'
-        ? (epochFromBj(state.date, state.time) + 15 * 60 * 1000)
-        : (Date.now() + rules.minLeadHours * 3600 * 1000);
+      var minMs = earliestTime(targetKey === 'rtime');
       var pad = function (n) { return String(n).padStart(2, '0'); };
       var pickupCity = state.origin.city;
       if (state.tab === 'airport' && state.airportDir === 'pickup') {
@@ -596,29 +621,31 @@
         if (airport) pickupCity = airport.city;
       }
       var timeCity = targetKey === 'rtime' ? state.dest.city : pickupCity;
-      var slots = [];
-      for (var h = 0; h < 24; h++) {
-        for (var mm = 0; mm < 60; mm += 15) {
-          var ts = pad(h) + ':' + pad(mm);
-          var slotMs = epochFromBj(dateStr, ts);
-          var disabled = Number.isFinite(slotMs) && slotMs < minMs;
-          var sel = ts === selectedTime;
-          slots.push(
-            '<button type="button" class="bw-time-slot' + (sel ? ' is-selected' : '') + '" ' +
-              'data-pick-time="' + ts + '" data-time-target="' + targetKey + '"' +
-              (disabled ? ' disabled' : '') + '>' + formatDisplayTime(ts) + '</button>'
-          );
-        }
+      var times = [];
+      for (var minutes = 0; minutes < 24 * 60; minutes += TIME_STEP_MINUTES) {
+        times.push(pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60));
       }
+      if (selectedTime && !times.includes(selectedTime)) {
+        times.push(selectedTime);
+        times.sort();
+      }
+      function isAvailable(ts) { return !dateStr || epochFromBj(dateStr, ts) >= minMs; }
+      var tabStop = selectedTime && isAvailable(selectedTime) ? selectedTime : times.find(isAvailable);
+      var slots = times.map(function (ts) {
+        var disabled = !isAvailable(ts);
+        var selected = ts === selectedTime;
+        return '<button type="button" class="bw-time-slot' + (selected ? ' is-selected' : '') + '" ' +
+          'data-pick-time="' + ts + '" data-time-target="' + targetKey + '" aria-pressed="' + selected +
+          '" tabindex="' + (ts === tabStop ? '0' : '-1') + '"' + (disabled ? ' disabled' : '') +
+          '>' + formatDisplayTime(ts, true) + '</button>';
+      });
       return (
-        '<div class="bw-drawer" role="dialog" aria-label="' + escHtml(t('Select time', '选择时间')) + '">' +
-          '<div class="bw-time-panel">' +
-            '<div class="bw-time-head">' +
-              '<span>' + escHtml(timeZoneLabel(timeCity) + ' (GMT+8)') + '</span>' +
-              '<span>' + escHtml(formatDisplayDate(dateStr)) + '</span>' +
-            '</div>' +
-            '<div class="bw-time-grid">' + slots.join('') + '</div>' +
+        '<div class="bw-drawer bw-drawer--time" id="' + uid + '-date-time" role="dialog" aria-label="' + escHtml(t('Select time', '选择时间')) + '" tabindex="-1">' +
+          '<div class="bw-time-head">' +
+            '<span>' + escHtml(timeZoneLabel(timeCity) + ' (GMT+8)') + '</span>' +
+            '<span>' + escHtml(formatDisplayDate(dateStr)) + '</span>' +
           '</div>' +
+          '<div class="bw-time-list">' + slots.join('') + '</div>' +
         '</div>'
       );
     }
@@ -697,37 +724,27 @@
         ? t('Arrival time', '落地时间')
         : t('Pickup time', '用车时间');
 
-      var dateCol =
-        '<div class="bw-col">' +
-          '<span class="bw-label">' + escHtml(t('Date', '日期')) + '</span>' +
-          '<div class="bw-underline-ctrl' + (state.openPanel === 'date' ? ' is-open' : '') + '">' +
-            '<button type="button" class="bw-trigger" data-open-panel="date" aria-expanded="' + (state.openPanel === 'date') + '">' +
-              escHtml(formatDisplayDate(state.date)) +
-            '</button>' +
+      function dateTimeColumn(label, panel, value, leg) {
+        var active = state.openPanel === panel ||
+          (leg && state.openPanel === (panel === 'rdate' ? 'rtime' : 'time'));
+        return '<div class="bw-col">' +
+          '<span class="bw-label" id="' + uid + '-' + panel + '-label">' + escHtml(label) + '</span>' +
+          '<div class="bw-underline-ctrl' + (active ? ' is-open' : '') + '">' +
+            '<button type="button" id="' + uid + '-' + panel + '" class="bw-trigger' + (leg ? ' bw-leg-time' : '') +
+              '" data-open-panel="' + panel + '" aria-expanded="' + active + '" aria-haspopup="dialog" aria-labelledby="' +
+              uid + '-' + panel + '-label ' + uid + '-' + panel + '"' +
+              (active ? ' aria-controls="' + uid + '-date-time"' : '') + '>' + value + '</button>' +
             CHEVRON_SVG +
           '</div>' +
         '</div>';
-
-      var timeCol =
-        '<div class="bw-col bw-col--last-field">' +
-          '<span class="bw-label">' + escHtml(timeLabel) + '</span>' +
-          '<div class="bw-underline-ctrl' + (state.openPanel === 'time' ? ' is-open' : '') + '">' +
-            '<button type="button" class="bw-trigger" data-open-panel="time" aria-expanded="' + (state.openPanel === 'time') + '">' +
-              escHtml(formatDisplayTime(state.time)) +
-            '</button>' +
-            CHEVRON_SVG +
-          '</div>' +
-        '</div>';
-
-      if (isIntercity && state.direction === 'ROUND_TRIP') {
-        function legColumn(label, panel, date, time) {
-          return '<div class="bw-col"><span class="bw-label">' + escHtml(label) +
-            '</span><div class="bw-underline-ctrl"><button type="button" class="bw-trigger bw-leg-time" data-open-panel="' + panel + '">' +
-            legTimeHtml(date, time) + '</button>' + CHEVRON_SVG + '</div></div>';
-        }
-        dateCol = legColumn(t('Outbound', '去程'), 'date', state.date, state.time);
-        timeCol = legColumn(t('Return', '返程'), 'rdate', state.returnDate, state.returnTime);
       }
+      var roundTrip = isIntercity && state.direction === 'ROUND_TRIP';
+      var dateCol = roundTrip
+        ? dateTimeColumn(t('Outbound', '去程'), 'date', legTimeHtml(state.date, state.time), true)
+        : dateTimeColumn(t('Date', '日期'), 'date', escHtml(formatDisplayDate(state.date)));
+      var timeCol = roundTrip
+        ? dateTimeColumn(t('Return', '返程'), 'rdate', legTimeHtml(state.returnDate, state.returnTime), true)
+        : dateTimeColumn(timeLabel, 'time', escHtml(formatDisplayTime(state.time)));
 
       var drawerHtml = '';
       if (state.openPanel === 'date' || state.openPanel === 'rdate') drawerHtml = renderCalendarDrawer(state.openPanel);
@@ -756,14 +773,13 @@
               locCols +
               dateCol +
               timeCol +
+              drawerHtml +
               '<div class="bw-submit-col">' +
                 '<button type="submit" class="ly-btn ly-btn--primary bw-submit-btn">' +
                   escHtml(options.submitLabel || t('View options', '选择车型')) +
                 '</button>' +
               '</div>' +
             '</div>' +
-
-            drawerHtml +
             fbHtml +
           '</form>' +
           '<p class="home-hero__subcaption bw-help-line' + (onPhoto ? '' : ' bw-help-line--light') + '">' +
@@ -821,11 +837,16 @@
     function focusDrawer() {
       var drawer = container.querySelector('.bw-drawer');
       if (!drawer) return;
-      var choice = drawer.querySelector('.is-selected:not(:disabled)') ||
-        drawer.querySelector('[data-pick-date]:not(:disabled), [data-pick-time]:not(:disabled)');
-      if (choice) choice.focus({ preventScroll: true });
-      if (innerWidth < 960) drawer.scrollIntoView({ block: 'nearest' });
-      if (choice && choice.hasAttribute('data-pick-time')) choice.scrollIntoView({ block: 'nearest' });
+      var list = drawer.querySelector('.bw-time-list');
+      var choice = list
+        ? list.querySelector('[tabindex="0"]')
+        : drawer.querySelector('.is-selected:not(:disabled)') ||
+          drawer.querySelector('[data-pick-date]:not(:disabled)') || drawer.querySelector('[data-cal-next]');
+      (choice || drawer).focus({ preventScroll: true });
+      if (list && choice) {
+        list.scrollTop = choice.offsetTop - (list.clientHeight - choice.offsetHeight) / 2 + 12;
+      }
+      drawer.scrollIntoView({ block: 'nearest' });
     }
 
     function bindEvents() {
@@ -890,7 +911,7 @@
         btn.addEventListener('click', function () {
           timeEdited = true;
           var p = btn.getAttribute('data-open-panel');
-          state.openPanel = state.openPanel === p ? null : p;
+          state.openPanel = btn.getAttribute('aria-expanded') === 'true' ? null : p;
           if (p === 'date' || p === 'rdate') {
             var ds = p === 'rdate' && state.returnDate >= state.date ? state.returnDate : state.date;
             if (ds) {
@@ -937,6 +958,24 @@
           render();
           focusDrawer();
         });
+      });
+
+      var timeList = container.querySelector('.bw-time-list');
+      if (timeList) timeList.addEventListener('keydown', function (e) {
+        var choices = Array.from(timeList.querySelectorAll('[data-pick-time]:not(:disabled)'));
+        var index = choices.indexOf(e.target);
+        if (index < 0) return;
+        var next;
+        if (e.key === 'ArrowDown') next = Math.min(index + 1, choices.length - 1);
+        else if (e.key === 'ArrowUp') next = Math.max(index - 1, 0);
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = choices.length - 1;
+        else return;
+        e.preventDefault();
+        choices[index].tabIndex = -1;
+        choices[next].tabIndex = 0;
+        choices[next].focus({ preventScroll: true });
+        choices[next].scrollIntoView({ block: 'nearest' });
       });
 
       container.querySelectorAll('[data-pick-time]').forEach(function (btn) {
@@ -1274,20 +1313,23 @@
     function dismissDrawer(e) {
       if (!state.openPanel) return;
       if (e.type === 'keydown' && e.key !== 'Escape') return;
-      if (e.type === 'pointerdown' && container.contains(e.target) && e.target.closest('.bw-drawer, [data-open-panel]')) return;
+      if (e.type === 'click' && e.composedPath().includes(container) &&
+          e.target.closest('.bw-drawer, [data-open-panel]')) return;
       var panel = state.openPanel;
       state.openPanel = null;
-      // Keep the element about to receive the click in the DOM.
+      // Leave the fields intact so the clicked control keeps focus.
       var drawer = container.querySelector('.bw-drawer');
       if (drawer) drawer.remove();
       var trigger = panelTrigger(panel);
       if (trigger) {
         trigger.setAttribute('aria-expanded', 'false');
+        trigger.removeAttribute('aria-controls');
         trigger.parentElement.classList.remove('is-open');
         if (e.type === 'keydown') trigger.focus();
       }
+      repositionChoices();
     }
-    container.ownerDocument.addEventListener('pointerdown', dismissDrawer);
+    container.ownerDocument.addEventListener('click', dismissDrawer);
     container.ownerDocument.addEventListener('keydown', dismissDrawer);
     global.addEventListener('resize', repositionChoices);
     if (global.visualViewport) global.visualViewport.addEventListener('resize', repositionChoices);
@@ -1301,7 +1343,7 @@
       mo.disconnect();
       clearTimeout(suggestTimer);
       if (suggestController) suggestController.abort();
-      container.ownerDocument.removeEventListener('pointerdown', dismissDrawer);
+      container.ownerDocument.removeEventListener('click', dismissDrawer);
       container.ownerDocument.removeEventListener('keydown', dismissDrawer);
       global.removeEventListener('resize', repositionChoices);
       if (global.visualViewport) global.visualViewport.removeEventListener('resize', repositionChoices);
