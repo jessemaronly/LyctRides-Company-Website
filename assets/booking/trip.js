@@ -185,7 +185,7 @@
         node('p', t('Only share this private link with people who need to see this trip.', '请仅将专属链接分享给需要查看本次行程的人。'), 'trip-note'));
     }
     if (phase !== 'list') root.append(link(t('My trips on this device', '本机行程'), '/trip.html', 'trip-link'));
-    else root.append(link(t('Book a ride', '预约用车'), '/index.html#home-booking-widget', 'trip-link'));
+    else root.append(link(t('Book a ride', '预约用车'), t('/book.html', '/zh-cn/book.html'), 'trip-link'));
     if (previous) {
       var focusTarget = Array.from(root.querySelectorAll('[data-trip-action]')).find(function (el) { return el.dataset.tripAction === previous; });
       if (focusTarget) focusTarget.focus({preventScroll:true});

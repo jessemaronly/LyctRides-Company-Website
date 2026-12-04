@@ -2146,7 +2146,7 @@ html:not(.ly-nav-ready) .ly-nav__dropdown:is(:hover, :focus-within) .ly-nav__dro
   transform: none;
 }
 html:not(.ly-nav-ready) .ly-mobile-menu__sublist[hidden] { display: flex; }
-html:not(.ly-nav-ready) :is(.ly-nav__disclosure, .ly-nav__lang) { display: none; }
+html:not(.ly-nav-ready) :is(.ly-nav__disclosure, button.ly-nav__lang) { display: none; }
 
 /* ── 11. Footer (.ly-footer) (§7.8 & §10) ──────────────────────────────── */
 .ly-footer {
