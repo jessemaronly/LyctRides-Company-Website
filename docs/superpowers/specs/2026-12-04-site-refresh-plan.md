@@ -1,7 +1,7 @@
 # 官网全站整改方案 · 讨论稿 v1
 
 - 起草：Claude ｜ 讨论：Antigravity（aty）｜ 拍板：用户
-- 状态：**讨论稿**（v1.2：已写入用户 2026-12-04 对 AI 爬虫、数字、实拍照片和价格展示的答复）。请 Antigravity 按第十三节回应，Claude 汇总后出 v2 给用户拍板，再拆施工单。
+- 状态：**讨论稿**（v1.3：已写入用户 2026-12-04 对 AI 爬虫、数字、实拍照片和起价的答复）。请 Antigravity 按第十三节回应，Claude 汇总后出 v2 给用户拍板，再拆施工单。
 - 数据基线：PR #40 分支 `codex/google-seo` 的 `4de5f0d` / `e15b721`（2026-12-04）。
 - 不改的东西：`DESIGN-TOKENS.md` 仍是颜色、字体、按钮、图片和动效的唯一来源；预订流程（首页预订框、`/book.html`、提交和成功页）刚上线，本方案只改它的入口，不改流程本身。
 
@@ -155,7 +155,9 @@
 
 1. **首屏**：实拍照片（用户 2026-12-04 确认司机、车辆、接机实拍都有）、标题、一句话、预订框（能在线订的）或「咨询」按钮（不能在线订的）。
 2. **三步流程图**：提交预约 → 客服确认车辆和价格 → 司机接您。图标加一行字。
-3. **价格去预订页查**（用户 2026-12-04 拍板）：服务页**不放起价和价格示例**。预订页填好路线就能看到价格，所以服务页要让客人清楚知道「价格在预订页一查就有」：主按钮文案写成「查看价格并预订 / See prices & book」这类说法，首屏预订框旁边加一句提示。服务页上不出现任何具体金额。
+3. **价格**（用户 2026-12-04 拍板）：
+   - **给客人看的区域不放价格卡**。预订页填好路线就能看到价格，主按钮写成「查看价格并预订 / See prices & book」这类说法，首屏预订框旁边加一句提示。
+   - **给 AI 和搜索引擎读的内容要写起价**：FAQ 回答、`llms.txt`、`Service` 结构化数据里写「¥___ 起」。数据来源和生成方式见第九节第 7 点。
 4. **包含什么**：图标格，例如航班跟踪、免费等候 ___ 分钟、举牌接机、英语沟通、可开发票。等候时长等数字要运营确认。
 5. **车型**：复用预订页的车型图，加乘客数和行李数图标。
 6. **覆盖范围**：小地图或机场、城市列表。
@@ -225,11 +227,17 @@
    - Do I need a Chinese phone number or app to book a car in China?
    - How do I pay for a private car in China as a foreigner?
    - Can my company get a fapiao (VAT invoice) for car services?
-   - How much is a private car from Shenzhen Airport to Hong Kong?（FAQ 回答写「在预订页填好路线即可看到价格」，不写具体金额）
+   - How much is a private car from Shenzhen Airport to Hong Kong?（FAQ 回答写起价，并说明「在预订页填好路线即可看到准确价格」）
    - Can I hire a car and driver for a full day in Guangzhou?
    - Is there a chauffeur service for business travellers in Guangzhou?
 5. **品牌信息一致**：品牌名、联系方式、地址在页面、结构化数据、`llms.txt` 和站外资料里写法一致。
 6. **Bing**：在 Bing 站长平台提交网站地图，接入 IndexNow。需要用户用公司账号操作。
+7. **起价**（用户 2026-12-04 拍板：给 AI 看的内容要写）：
+   - **来源**：平台公开价目接口 `GET https://www.lyctrides.com/api/public/client-rates`，和官网预订页估价用的是同一套价目。返回全国默认价目卡，按服务类型（`AIRPORT_TRANSFER`、`CITY_TRIP`、`CHARTER_HALF_DAY`、`CHARTER_FULL_DAY`、`INTERCITY`）和车型给出 `fixedPrice` 或 `basePrice`，以及含公里、含小时、超出单价。
+   - **算法**：每个服务类型取所有车型里最低的 `fixedPrice` 或 `basePrice`，作为「¥X 起」。包车同时写明含几小时、含多少公里。跨境路线另按估价接口取，或由用户确认。
+   - **生成**：写一个脚本，从接口取数生成 `data/price-from.json`，再由 `sync-seo` 写进 FAQ、`llms.txt` 和结构化数据，并标注「价格截至 YYYY 年 M 月，以预订页实时估价为准」。**任何人不得手写金额**。价目调整后重跑脚本。
+   - **核对**：验收时在预订页用 2–3 条广州的真实路线估价，确认「起价」真能订到。写出的起价订不到，有价格误导的风险。
+   - FAQ 默认折叠但内容在页面上，结构化数据里的价格必须和 FAQ 一致；只在结构化数据里写价格、页面上没有，不符合 Google 的规则。
 
 ## 十、中文文案：去 AI 味
 
@@ -257,7 +265,7 @@ Claude 只写方案、施工单和验收（截图、链接、结构化数据、�
 | W3.0 | 服务页模板样板：先只做机场接送一页，设计稿给用户确认后再施工 | aty | 用户确认第七节方向 |
 | W3.1 | 其余 7 个服务页套用模板 | aty | W3.0 验收 |
 | W3.2 | 服务总览、企业用车、车型、覆盖城市 | aty | W3.0 验收 |
-| W3.3 | SEO 和 GEO 基础：`robots.txt`、`llms.txt`、`Service` 和 `FAQPage` 结构化数据、Bing | Codex | 用户拍板第九节第 1 点 |
+| W3.3 | SEO 和 GEO 基础：`robots.txt` 放开 AI 爬虫、`llms.txt`、`Service` 和 `FAQPage` 结构化数据、起价生成脚本、Bing | Codex | 无（第九节已拍板） |
 | W3.4 | 新落地页：机场页、广交会页 | aty | W3.0 + 关键词数据 |
 | W3.5 | 关于、招聘、新闻、`lyctai.html` | aty | 用户拍板 `lyctai.html` 去留 |
 
@@ -265,7 +273,7 @@ W2.8 和 W3.3 改动小、见效快，可以和 W2.7 并行。
 
 ## 十二、需要用户提供或拍板
 
-1. ~~价格示例~~：**已拍板，服务页不放起价**。价格只在预订页显示，服务页引导客人去预订页查价格。
+1. ~~价格示例~~：**已拍板**。给客人看的区域不放价格卡，引导去预订页查价；FAQ、`llms.txt` 和结构化数据写起价，从平台价目接口生成（第九节第 7 点）。
 2. **服务承诺**：免费等候多久、司机提前多久到、多久内确认，由运营确认。
 3. ~~实拍照片~~：**已确认都有**（司机、车辆、接机）。请用户把原图交给 Antigravity，放进 `brand/2026/photos/`，按 `DESIGN-TOKENS.md` 第 8 节处理：明亮、不压暗、不带旧 logo，新文件用新文件名。照片里能看清正脸或车牌的，确认已取得本人同意或做遮挡。
 4. ~~AI 爬虫~~：**已拍板，全部放开**（第九节第 1 点）。
