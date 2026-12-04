@@ -93,6 +93,7 @@ API 后端在 `~/WorkPlace/lyctrides-platform/apps/api`。
 
 ## 🚫 不要做的事
 
+- ❌ 把 Netlify 当作部署或预览来源：Netlify 早已停用（用户 2026-12-04 再次强调），PR 上 netlify[bot] 的评论和检查与官网无关，不要汇报，也不要据此判断上线状态。生产只看 ECS 与 lyctai.com
 - ❌ 使用 `DESIGN-TOKENS.md` 以外的颜色（旧的 `#0A0A0A` / `#FAFAF7` / `#C6A45C` 停用）；金色不做文字底色、不做按钮
 - ❌ 使用「零担」物流术语（公司不做物流；零担 = on-demand order，单次出行）
 - ❌ 品牌名写错：英文**只**写 `Lyctrides`（2026 品牌版，不再写 LyctRides / LYCT-RIDES / Photon-Year），中文**只**写「光年出行」。**例外**：公司法定英文名 `LyctRides Car Service Co., Ltd.` 在版权、协议、隐私政策里保持原样，不改
