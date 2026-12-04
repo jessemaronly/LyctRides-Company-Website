@@ -1,0 +1,1347 @@
+[
+  {
+    "engine": "chromium",
+    "q": "Harbour City",
+    "city": "香港",
+    "first": {
+      "ms": 552,
+      "names": [
+        "VIVAIA HARBOUR CITY",
+        "Harbour City Hogan",
+        "海港城(南门)",
+        "海港城海运大厦露天广场",
+        "海港城(东2门)"
+      ]
+    },
+    "final": [
+      "VIVAIA HARBOUR CITY",
+      "Harbour City Hogan",
+      "海港城(南门)",
+      "HARBOUR CITY",
+      "海港城海运大厦露天广场"
+    ],
+    "captured": 3852
+  },
+  {
+    "engine": "chromium",
+    "q": "IFC Mall",
+    "city": "香港",
+    "first": {
+      "ms": 422,
+      "names": [
+        "Apple ifc mall",
+        "香港ifc商场二期停车场",
+        "香港ifc商场"
+      ]
+    },
+    "final": [
+      "Apple ifc mall",
+      "香港ifc商场二期停车场",
+      "香港ifc商场",
+      "IFC Mall",
+      "IFC Mall (Hong Kong Station)"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "chromium",
+    "q": "Hong Kong Convention and Exhibition Centre",
+    "city": "香港",
+    "first": {
+      "ms": 351,
+      "names": [
+        "香港会议展览中心博览道地下停车场",
+        "香港会议展览中心(港湾道入口)",
+        "香港会议展览中心新翼",
+        "香港会议展览中心",
+        "香港会议展览中心演讲厅"
+      ]
+    },
+    "final": [
+      "香港会议展览中心博览道地下停车场",
+      "香港会议展览中心(港湾道入口)",
+      "香港会议展览中心新翼",
+      "Hong Kong Convention and Exhibition Centre",
+      "香港会议展览中心"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "chromium",
+    "q": "The Peninsula Hong Kong",
+    "city": "香港",
+    "first": {
+      "ms": 295,
+      "names": [
+        "THE PENINSULA HONG KONG"
+      ]
+    },
+    "final": [
+      "The Peninsula Hong Kong Hotel fountain",
+      "香港半岛酒店",
+      "半岛酒店(公交站)",
+      "THE PENINSULA HONG KONG",
+      "半岛酒店,弥敦道(公交站)"
+    ],
+    "captured": 3852
+  },
+  {
+    "engine": "chromium",
+    "q": "Kai Tak Cruise Terminal",
+    "city": "香港",
+    "first": {
+      "ms": 222,
+      "names": [
+        "启德邮轮码头",
+        "Kai Tak Cruise Terminal Car Park 2",
+        "Kai Tak Cruise Terminal Car Park 1",
+        "启德邮轮码头公园",
+        "Kai Tak Cruise Terminal Immigration"
+      ]
+    },
+    "final": [
+      "启德邮轮码头",
+      "Kai Tak Cruise Terminal Car Park 2",
+      "Kai Tak Cruise Terminal Car Park 1",
+      "Kai Tak Cruise Terminal",
+      "启德邮轮码头公园"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "chromium",
+    "q": "Rosewood Hong Kong",
+    "city": "香港",
+    "first": {
+      "ms": 442,
+      "names": [
+        "ROSEWOOD HONG KONG",
+        "Rosewood Hong Kong (Other Name)",
+        "CARLYLE & CO."
+      ]
+    },
+    "final": [
+      "香港瑰丽酒店",
+      "ROSEWOOD HONG KONG",
+      "Rosewood Hong Kong (Other Name)",
+      "CARLYLE & CO."
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "chromium",
+    "q": "Hong Kong West Kowloon Station",
+    "city": "香港",
+    "first": {
+      "ms": 298,
+      "names": [
+        "Hong Kong West Kowloon Station Redemption Centre",
+        "Hong Kong West Kowloon Station Car Park",
+        "香港西九龙站",
+        "香港西九龙站停车场"
+      ]
+    },
+    "final": [
+      "Hong Kong West Kowloon Station Redemption Centre",
+      "Hong Kong West Kowloon Station Car Park",
+      "Hong Kong West Kowloon Station",
+      "Hong Kong West Kowloon Station",
+      "香港西九龙站停车场"
+    ],
+    "captured": 3852
+  },
+  {
+    "engine": "chromium",
+    "q": "Pacific Place",
+    "city": "香港",
+    "first": {
+      "ms": 434,
+      "names": [
+        "太古广场停车场",
+        "太古广场3座",
+        "太古广场2座",
+        "太古广场",
+        "Miu Miu Pacific Place"
+      ]
+    },
+    "final": [
+      "太古广场停车场",
+      "太古广场3座",
+      "太古广场2座",
+      "One Pacific Place",
+      "PACIFIC PLACE"
+    ],
+    "captured": 3852
+  },
+  {
+    "engine": "chromium",
+    "q": "1 Austin Road West",
+    "city": "香港",
+    "first": {
+      "ms": 294,
+      "names": [
+        "柯士甸道西(公交站)",
+        "擎天半岛",
+        "君临天下",
+        "漾日居",
+        "圆方"
+      ]
+    },
+    "final": [
+      "柯士甸道西(公交站)",
+      "SORRENTO",
+      "君临天下",
+      "Automated External Defibrillators - Elements , Union Square , 1 Austin Road West , Kowloon Station , Kowloon",
+      "The Waterfront"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "chromium",
+    "q": "3 Canton Road Tsim Sha Tsui",
+    "city": "香港",
+    "first": {
+      "ms": 322,
+      "names": [
+        "万星威-尖沙咀海运大厦",
+        "S CULTURE-尖沙咀3",
+        "Maison Francis Kurkdjian-Canton Road",
+        "南京路",
+        "Kenzo Home-Lane Crawford Canton Road"
+      ]
+    },
+    "final": [
+      "万星威-尖沙咀海运大厦",
+      "S CULTURE-尖沙咀3",
+      "Maison Francis Kurkdjian-Canton Road",
+      "THE MARCO POLO HONGKONG HOTEL",
+      "南京路"
+    ],
+    "captured": 3852
+  },
+  {
+    "engine": "chromium",
+    "q": "Canton Tower",
+    "city": "广州",
+    "first": {
+      "ms": 261,
+      "names": [
+        "广州塔",
+        "广州塔(地铁站)",
+        "广州塔广场Canton Tower Plaza(北门)",
+        "广州塔(西登塔入口)",
+        "广州塔-西广场"
+      ]
+    },
+    "final": [
+      "广州塔",
+      "广州塔(地铁站)",
+      "广州塔广场Canton Tower Plaza(北门)",
+      "广州塔(西登塔入口)",
+      "广州塔-西广场"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Canton Fair Complex",
+    "city": "广州",
+    "first": {
+      "ms": 206,
+      "names": [
+        "广交会展馆A区",
+        "CantonFairComplexAreaB13hall",
+        "广交会大厦",
+        "广交会展馆D区",
+        "CantonFairComplexAreaB-10Pavilion"
+      ]
+    },
+    "final": [
+      "广交会展馆A区",
+      "CantonFairComplexAreaB13hall",
+      "广交会大厦",
+      "广交会展馆D区",
+      "CantonFairComplexAreaB-10Pavilion"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Four Seasons Guangzhou",
+    "city": "广州",
+    "first": {
+      "ms": 289,
+      "names": [
+        "广州四季酒店",
+        "JEAN锦恩母婴护理中心(国金中心店)",
+        "广州四季酒店·CATCH佰鲜汇·现代法餐",
+        "广州四季酒店·中庭ATRIUM",
+        "广州四季酒店·Caffe Mondo意珍(广州四季酒店)"
+      ]
+    },
+    "final": [
+      "广州四季酒店",
+      "JEAN锦恩母婴护理中心(国金中心店)",
+      "广州四季酒店·CATCH佰鲜汇·现代法餐",
+      "广州四季酒店·中庭ATRIUM",
+      "广州四季酒店·Caffe Mondo意珍(广州四季酒店)"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Guangzhou South Railway Station",
+    "city": "广州",
+    "first": {
+      "ms": 349,
+      "names": [
+        "Guangzhou South Railway Station",
+        "广州南站(地铁站)",
+        "广州南站(西进站口)",
+        "广州南站(东进站口)",
+        "广州南站P1快速接送区"
+      ]
+    },
+    "final": [
+      "Guangzhou South Railway Station",
+      "广州南站(地铁站)",
+      "广州南站(西进站口)",
+      "广州南站(东进站口)",
+      "广州南站P1快速接送区"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "chromium",
+    "q": "Shenzhen Bay Port",
+    "city": "深圳",
+    "first": {
+      "ms": 383,
+      "names": [
+        "深圳湾口岸",
+        "深圳湾口岸(地铁站)",
+        "深圳湾口岸(出境)",
+        "深圳湾口岸(公交站)",
+        "深圳湾口岸社会停车场(D停车场)"
+      ]
+    },
+    "final": [
+      "深圳湾口岸",
+      "深圳湾口岸(地铁站)",
+      "深圳湾口岸(出境)",
+      "深圳湾口岸(公交站)",
+      "深圳湾口岸社会停车场(D停车场)"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Futian Railway Station",
+    "city": "深圳",
+    "first": {
+      "ms": 202,
+      "names": [
+        "福田站",
+        "福田站(15进站口)",
+        "福田高铁站(公交站)",
+        "福田站(6进站口)(暂停营业)",
+        "福田站(7进站口)"
+      ]
+    },
+    "final": [
+      "福田站",
+      "福田站(15进站口)",
+      "福田高铁站(公交站)",
+      "福田站(6进站口)(暂停营业)",
+      "福田站(7进站口)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "chromium",
+    "q": "Ping An Finance Center",
+    "city": "深圳",
+    "first": {
+      "ms": 364,
+      "names": [
+        "平安金融中心",
+        "平安金融中心南塔(南门)",
+        "平安金融中心西广场",
+        "平安金融中心南塔S508栋",
+        "平安金融中心B座"
+      ]
+    },
+    "final": [
+      "平安金融中心",
+      "平安金融中心南塔(南门)",
+      "平安金融中心西广场",
+      "平安金融中心南塔S508栋",
+      "平安金融中心B座"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Shenzhen Convention and Exhibition Center",
+    "city": "深圳",
+    "first": {
+      "ms": 421,
+      "names": [
+        "深圳国际会展中心(南区2号门)",
+        "深圳国际会展中心(3号门)",
+        "深圳沙井国际会展中心亚朵酒店",
+        "深圳国际会展中心公厕",
+        "深圳坪山燕子湖国际会展中心南广场(南门)"
+      ]
+    },
+    "final": [
+      "深圳国际会展中心(南区2号门)",
+      "深圳国际会展中心(3号门)",
+      "深圳沙井国际会展中心亚朵酒店",
+      "深圳国际会展中心公厕",
+      "深圳坪山燕子湖国际会展中心南广场(南门)"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Shanghai Pudong Airport Terminal 2",
+    "city": "上海",
+    "first": {
+      "ms": 449,
+      "names": [
+        "上海浦东国际机场S2卫星厅",
+        "上海浦东国际机场2号航站楼",
+        "上海浦东国际机场2号航站楼(国际、港澳台出发26号口)",
+        "上海浦东国际机场2号航站楼(国际港澳台出发)",
+        "上海浦东国际机场2号航站楼(国内出发)"
+      ]
+    },
+    "final": [
+      "上海浦东国际机场S2卫星厅",
+      "上海浦东国际机场2号航站楼",
+      "上海浦东国际机场2号航站楼(国际、港澳台出发26号口)",
+      "上海浦东国际机场2号航站楼(国际港澳台出发)",
+      "上海浦东国际机场2号航站楼(国内出发)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "chromium",
+    "q": "The Bund",
+    "city": "上海",
+    "first": {
+      "ms": 387,
+      "names": [
+        "外滩",
+        "TheBund",
+        "外滩-观景平台",
+        "外滩",
+        "外滩-观景大道"
+      ]
+    },
+    "final": [
+      "外滩",
+      "TheBund",
+      "外滩-观景平台",
+      "外滩",
+      "外滩-观景大道"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Shanghai Hongqiao Railway Station",
+    "city": "上海",
+    "first": {
+      "ms": 359,
+      "names": [
+        "上海虹桥站",
+        "上海虹桥站(北进站口)",
+        "上海虹桥站(南进站口)",
+        "上海虹桥站(北出站口)",
+        "上海虹桥站南出发层"
+      ]
+    },
+    "final": [
+      "上海虹桥站",
+      "上海虹桥站(北进站口)",
+      "上海虹桥站(南进站口)",
+      "上海虹桥站(北出站口)",
+      "上海虹桥站南出发层"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Peninsula Shanghai",
+    "city": "上海",
+    "first": {
+      "ms": 415,
+      "names": [
+        "上海半岛酒店",
+        "TAKIYA SHANGHAI(半岛酒店店)",
+        "RUE AGTHONIS(上海半岛精品店)",
+        "HARRY WINSTON(上海半岛酒店专门店)",
+        "半岛精品廊(上海圆明园路步行街店)"
+      ]
+    },
+    "final": [
+      "上海半岛酒店",
+      "TAKIYA SHANGHAI(半岛酒店店)",
+      "RUE AGTHONIS(上海半岛精品店)",
+      "HARRY WINSTON(上海半岛酒店专门店)",
+      "半岛精品廊(上海圆明园路步行街店)"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Beijing Capital Airport Terminal 3",
+    "city": "北京",
+    "first": {
+      "ms": 583,
+      "names": [
+        "北京首都国际机场3号航站楼",
+        "Burberry(北京首都国际机场T3E店)",
+        "Ferragamo(北京首都国际机场T3E店)",
+        "北京首都机场希尔顿酒店",
+        "尹三豆汁(北京首都国际机场T3C店)"
+      ]
+    },
+    "final": [
+      "北京首都国际机场3号航站楼",
+      "Burberry(北京首都国际机场T3E店)",
+      "Ferragamo(北京首都国际机场T3E店)",
+      "北京首都机场希尔顿酒店",
+      "尹三豆汁(北京首都国际机场T3C店)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "chromium",
+    "q": "China World Trade Center",
+    "city": "北京",
+    "first": {
+      "ms": 209,
+      "names": [
+        "中国国际贸易中心",
+        "中国国际贸易中心(三期b阶段)",
+        "中国国际贸易中心写字楼2座(东1门)",
+        "中国国际贸易中心(三期b阶段)地下停车场",
+        "国贸大厦3期3号楼"
+      ]
+    },
+    "final": [
+      "中国国际贸易中心",
+      "中国国际贸易中心(三期b阶段)",
+      "中国国际贸易中心写字楼2座(东1门)",
+      "中国国际贸易中心(三期b阶段)地下停车场",
+      "国贸大厦3期3号楼"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "chromium",
+    "q": "Hengqin Port",
+    "city": "珠海",
+    "first": {
+      "ms": 334,
+      "names": [
+        "珠海横琴口岸",
+        "HengqinPort",
+        "横琴口岸出境车道",
+        "横琴口岸(公交站)",
+        "横琴口岸东(公交站)"
+      ]
+    },
+    "final": [
+      "珠海横琴口岸",
+      "HengqinPort",
+      "横琴口岸出境车道",
+      "横琴口岸(公交站)",
+      "横琴口岸东(公交站)"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Zhuhai Hong Kong-Macao Bridge Port",
+    "city": "珠海",
+    "first": {
+      "ms": 371,
+      "names": [
+        "港珠澳大桥码头",
+        "港珠澳大桥珠海公路口岸派出所",
+        "珠海机场港珠澳大桥城市候机楼"
+      ]
+    },
+    "final": [
+      "港珠澳大桥码头",
+      "港珠澳大桥珠海公路口岸派出所",
+      "珠海机场港珠澳大桥城市候机楼"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Venetian Macao",
+    "city": "澳门",
+    "first": {
+      "ms": 343,
+      "names": [
+        "Venetian Macao Food Court",
+        "浪琴澳门威尼斯人专卖店",
+        "Samsonite(威尼斯人购物中心)"
+      ]
+    },
+    "final": [
+      "Venetian Macao Food Court",
+      "浪琴澳门威尼斯人专卖店",
+      "Samsonite(威尼斯人购物中心)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "chromium",
+    "q": "Galaxy Macau",
+    "city": "澳门",
+    "first": {
+      "ms": 209,
+      "names": [
+        "澳门银河莱佛士Raffles At Galaxy Macau",
+        "澳门银河钻石大堂",
+        "澳门银河综艺馆(D闸)",
+        "澳门银河酒店东翼广场",
+        "澳门银河综艺馆(A闸)"
+      ]
+    },
+    "final": [
+      "澳门银河莱佛士Raffles At Galaxy Macau",
+      "澳门银河钻石大堂",
+      "澳门银河综艺馆(D闸)",
+      "澳门银河酒店东翼广场",
+      "澳门银河综艺馆(A闸)"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "chromium",
+    "q": "Macau Ferry Terminal",
+    "city": "澳门",
+    "first": {
+      "ms": 530,
+      "names": [
+        "Outer Harbour Ferry Terminal",
+        "Macau Maritime Ferry Terminal Post Office",
+        "New Yaohan",
+        "Terminal Marítimo de Passageiros do Porto Exterior",
+        "Taipa Ferry Terminal"
+      ]
+    },
+    "final": [
+      "Outer Harbour Ferry Terminal",
+      "Macau Maritime Ferry Terminal Post Office",
+      "New Yaohan",
+      "Terminal Marítimo de Passageiros do Porto Exterior",
+      "Taipa Ferry Terminal"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "chromium",
+    "q": "Macau International Airport",
+    "city": "澳门",
+    "first": {
+      "ms": 347,
+      "names": [
+        "澳门国际机场航站楼",
+        "澳门国际机场航站楼(出发)",
+        "澳门国际机场航站楼(到达)",
+        "澳门国际机场",
+        "澳门国际机场(出入口)"
+      ]
+    },
+    "final": [
+      "澳门国际机场航站楼",
+      "澳门国际机场航站楼(出发)",
+      "澳门国际机场航站楼(到达)",
+      "澳门国际机场",
+      "澳门国际机场(出入口)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Harbour City",
+    "city": "香港",
+    "first": {
+      "ms": 172,
+      "names": [
+        "VIVAIA HARBOUR CITY",
+        "Harbour City Hogan",
+        "海港城(南门)",
+        "海港城海运大厦露天广场",
+        "海港城(东2门)"
+      ]
+    },
+    "final": [
+      "VIVAIA HARBOUR CITY",
+      "Harbour City Hogan",
+      "海港城(南门)",
+      "HARBOUR CITY",
+      "海港城海运大厦露天广场"
+    ],
+    "captured": 3852
+  },
+  {
+    "engine": "webkit",
+    "q": "IFC Mall",
+    "city": "香港",
+    "first": {
+      "ms": 171,
+      "names": [
+        "Apple ifc mall",
+        "香港ifc商场二期停车场",
+        "香港ifc商场"
+      ]
+    },
+    "final": [
+      "Apple ifc mall",
+      "香港ifc商场二期停车场",
+      "香港ifc商场",
+      "IFC Mall",
+      "IFC Mall (Hong Kong Station)"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "webkit",
+    "q": "Hong Kong Convention and Exhibition Centre",
+    "city": "香港",
+    "first": {
+      "ms": 169,
+      "names": [
+        "香港会议展览中心博览道地下停车场",
+        "香港会议展览中心(港湾道入口)",
+        "香港会议展览中心新翼",
+        "香港会议展览中心",
+        "香港会议展览中心演讲厅"
+      ]
+    },
+    "final": [
+      "香港会议展览中心博览道地下停车场",
+      "香港会议展览中心(港湾道入口)",
+      "香港会议展览中心新翼",
+      "Hong Kong Convention and Exhibition Centre",
+      "香港会议展览中心"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "webkit",
+    "q": "The Peninsula Hong Kong",
+    "city": "香港",
+    "first": {
+      "ms": 168,
+      "names": [
+        "The Peninsula Hong Kong Hotel fountain",
+        "香港半岛酒店",
+        "半岛酒店(公交站)",
+        "半岛酒店,弥敦道(公交站)"
+      ]
+    },
+    "final": [
+      "The Peninsula Hong Kong Hotel fountain",
+      "香港半岛酒店",
+      "半岛酒店(公交站)",
+      "THE PENINSULA HONG KONG",
+      "半岛酒店,弥敦道(公交站)"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "webkit",
+    "q": "Kai Tak Cruise Terminal",
+    "city": "香港",
+    "first": {
+      "ms": 168,
+      "names": [
+        "启德邮轮码头",
+        "Kai Tak Cruise Terminal Car Park 2",
+        "Kai Tak Cruise Terminal Car Park 1",
+        "启德邮轮码头公园",
+        "Kai Tak Cruise Terminal Immigration"
+      ]
+    },
+    "final": [
+      "启德邮轮码头",
+      "Kai Tak Cruise Terminal Car Park 2",
+      "Kai Tak Cruise Terminal Car Park 1",
+      "Kai Tak Cruise Terminal",
+      "启德邮轮码头公园"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "webkit",
+    "q": "Rosewood Hong Kong",
+    "city": "香港",
+    "first": {
+      "ms": 171,
+      "names": [
+        "香港瑰丽酒店"
+      ]
+    },
+    "final": [
+      "香港瑰丽酒店",
+      "ROSEWOOD HONG KONG",
+      "Rosewood Hong Kong (Other Name)",
+      "CARLYLE & CO."
+    ],
+    "captured": 3850
+  },
+  {
+    "engine": "webkit",
+    "q": "Hong Kong West Kowloon Station",
+    "city": "香港",
+    "first": {
+      "ms": 168,
+      "names": [
+        "Hong Kong West Kowloon Station Redemption Centre",
+        "Hong Kong West Kowloon Station Car Park",
+        "香港西九龙站",
+        "香港西九龙站停车场"
+      ]
+    },
+    "final": [
+      "Hong Kong West Kowloon Station Redemption Centre",
+      "Hong Kong West Kowloon Station Car Park",
+      "Hong Kong West Kowloon Station",
+      "Hong Kong West Kowloon Station",
+      "香港西九龙站停车场"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "webkit",
+    "q": "Pacific Place",
+    "city": "香港",
+    "first": {
+      "ms": 244,
+      "names": [
+        "太古广场停车场",
+        "太古广场3座",
+        "太古广场2座",
+        "太古广场",
+        "Miu Miu Pacific Place"
+      ]
+    },
+    "final": [
+      "太古广场停车场",
+      "太古广场3座",
+      "太古广场2座",
+      "One Pacific Place",
+      "PACIFIC PLACE"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "webkit",
+    "q": "1 Austin Road West",
+    "city": "香港",
+    "first": {
+      "ms": 178,
+      "names": [
+        "柯士甸道西(公交站)",
+        "擎天半岛",
+        "君临天下",
+        "漾日居",
+        "圆方"
+      ]
+    },
+    "final": [
+      "柯士甸道西(公交站)",
+      "SORRENTO",
+      "君临天下",
+      "Automated External Defibrillators - Elements , Union Square , 1 Austin Road West , Kowloon Station , Kowloon",
+      "The Waterfront"
+    ],
+    "captured": 3851
+  },
+  {
+    "engine": "webkit",
+    "q": "3 Canton Road Tsim Sha Tsui",
+    "city": "香港",
+    "first": {
+      "ms": 189,
+      "names": [
+        "万星威-尖沙咀海运大厦",
+        "S CULTURE-尖沙咀3",
+        "Maison Francis Kurkdjian-Canton Road",
+        "THE MARCO POLO HONGKONG HOTEL",
+        "南京路"
+      ]
+    },
+    "final": [
+      "万星威-尖沙咀海运大厦",
+      "S CULTURE-尖沙咀3",
+      "Maison Francis Kurkdjian-Canton Road",
+      "THE MARCO POLO HONGKONG HOTEL",
+      "南京路"
+    ],
+    "captured": 3852
+  },
+  {
+    "engine": "webkit",
+    "q": "Canton Tower",
+    "city": "广州",
+    "first": {
+      "ms": 178,
+      "names": [
+        "广州塔",
+        "广州塔(地铁站)",
+        "广州塔广场Canton Tower Plaza(北门)",
+        "广州塔(西登塔入口)",
+        "广州塔-西广场"
+      ]
+    },
+    "final": [
+      "广州塔",
+      "广州塔(地铁站)",
+      "广州塔广场Canton Tower Plaza(北门)",
+      "广州塔(西登塔入口)",
+      "广州塔-西广场"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Canton Fair Complex",
+    "city": "广州",
+    "first": {
+      "ms": 178,
+      "names": [
+        "广交会展馆A区",
+        "CantonFairComplexAreaB13hall",
+        "广交会大厦",
+        "广交会展馆D区",
+        "CantonFairComplexAreaB-10Pavilion"
+      ]
+    },
+    "final": [
+      "广交会展馆A区",
+      "CantonFairComplexAreaB13hall",
+      "广交会大厦",
+      "广交会展馆D区",
+      "CantonFairComplexAreaB-10Pavilion"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "webkit",
+    "q": "Four Seasons Guangzhou",
+    "city": "广州",
+    "first": {
+      "ms": 177,
+      "names": [
+        "广州四季酒店",
+        "JEAN锦恩母婴护理中心(国金中心店)",
+        "广州四季酒店·CATCH佰鲜汇·现代法餐",
+        "广州四季酒店·中庭ATRIUM",
+        "广州四季酒店·Caffe Mondo意珍(广州四季酒店)"
+      ]
+    },
+    "final": [
+      "广州四季酒店",
+      "JEAN锦恩母婴护理中心(国金中心店)",
+      "广州四季酒店·CATCH佰鲜汇·现代法餐",
+      "广州四季酒店·中庭ATRIUM",
+      "广州四季酒店·Caffe Mondo意珍(广州四季酒店)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Guangzhou South Railway Station",
+    "city": "广州",
+    "first": {
+      "ms": 181,
+      "names": [
+        "Guangzhou South Railway Station",
+        "广州南站(地铁站)",
+        "广州南站(西进站口)",
+        "广州南站(东进站口)",
+        "广州南站P1快速接送区"
+      ]
+    },
+    "final": [
+      "Guangzhou South Railway Station",
+      "广州南站(地铁站)",
+      "广州南站(西进站口)",
+      "广州南站(东进站口)",
+      "广州南站P1快速接送区"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Shenzhen Bay Port",
+    "city": "深圳",
+    "first": {
+      "ms": 167,
+      "names": [
+        "深圳湾口岸",
+        "深圳湾口岸(地铁站)",
+        "深圳湾口岸(出境)",
+        "深圳湾口岸(公交站)",
+        "深圳湾口岸社会停车场(D停车场)"
+      ]
+    },
+    "final": [
+      "深圳湾口岸",
+      "深圳湾口岸(地铁站)",
+      "深圳湾口岸(出境)",
+      "深圳湾口岸(公交站)",
+      "深圳湾口岸社会停车场(D停车场)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Futian Railway Station",
+    "city": "深圳",
+    "first": {
+      "ms": 255,
+      "names": [
+        "福田站",
+        "福田站(15进站口)",
+        "福田高铁站(公交站)",
+        "福田站(6进站口)(暂停营业)",
+        "福田站(7进站口)"
+      ]
+    },
+    "final": [
+      "福田站",
+      "福田站(15进站口)",
+      "福田高铁站(公交站)",
+      "福田站(6进站口)(暂停营业)",
+      "福田站(7进站口)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Ping An Finance Center",
+    "city": "深圳",
+    "first": {
+      "ms": 207,
+      "names": [
+        "平安金融中心",
+        "平安金融中心南塔(南门)",
+        "平安金融中心西广场",
+        "平安金融中心南塔S508栋",
+        "平安金融中心B座"
+      ]
+    },
+    "final": [
+      "平安金融中心",
+      "平安金融中心南塔(南门)",
+      "平安金融中心西广场",
+      "平安金融中心南塔S508栋",
+      "平安金融中心B座"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Shenzhen Convention and Exhibition Center",
+    "city": "深圳",
+    "first": {
+      "ms": 168,
+      "names": [
+        "深圳国际会展中心(南区2号门)",
+        "深圳国际会展中心(3号门)",
+        "深圳沙井国际会展中心亚朵酒店",
+        "深圳国际会展中心公厕",
+        "深圳坪山燕子湖国际会展中心南广场(南门)"
+      ]
+    },
+    "final": [
+      "深圳国际会展中心(南区2号门)",
+      "深圳国际会展中心(3号门)",
+      "深圳沙井国际会展中心亚朵酒店",
+      "深圳国际会展中心公厕",
+      "深圳坪山燕子湖国际会展中心南广场(南门)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Shanghai Pudong Airport Terminal 2",
+    "city": "上海",
+    "first": {
+      "ms": 170,
+      "names": [
+        "上海浦东国际机场S2卫星厅",
+        "上海浦东国际机场2号航站楼",
+        "上海浦东国际机场2号航站楼(国际、港澳台出发26号口)",
+        "上海浦东国际机场2号航站楼(国际港澳台出发)",
+        "上海浦东国际机场2号航站楼(国内出发)"
+      ]
+    },
+    "final": [
+      "上海浦东国际机场S2卫星厅",
+      "上海浦东国际机场2号航站楼",
+      "上海浦东国际机场2号航站楼(国际、港澳台出发26号口)",
+      "上海浦东国际机场2号航站楼(国际港澳台出发)",
+      "上海浦东国际机场2号航站楼(国内出发)"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "webkit",
+    "q": "The Bund",
+    "city": "上海",
+    "first": {
+      "ms": 170,
+      "names": [
+        "外滩",
+        "TheBund",
+        "外滩-观景平台",
+        "外滩",
+        "外滩-观景大道"
+      ]
+    },
+    "final": [
+      "外滩",
+      "TheBund",
+      "外滩-观景平台",
+      "外滩",
+      "外滩-观景大道"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Shanghai Hongqiao Railway Station",
+    "city": "上海",
+    "first": {
+      "ms": 170,
+      "names": [
+        "上海虹桥站",
+        "上海虹桥站(北进站口)",
+        "上海虹桥站(南进站口)",
+        "上海虹桥站(北出站口)",
+        "上海虹桥站南出发层"
+      ]
+    },
+    "final": [
+      "上海虹桥站",
+      "上海虹桥站(北进站口)",
+      "上海虹桥站(南进站口)",
+      "上海虹桥站(北出站口)",
+      "上海虹桥站南出发层"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Peninsula Shanghai",
+    "city": "上海",
+    "first": {
+      "ms": 169,
+      "names": [
+        "上海半岛酒店",
+        "TAKIYA SHANGHAI(半岛酒店店)",
+        "RUE AGTHONIS(上海半岛精品店)",
+        "HARRY WINSTON(上海半岛酒店专门店)",
+        "半岛精品廊(上海圆明园路步行街店)"
+      ]
+    },
+    "final": [
+      "上海半岛酒店",
+      "TAKIYA SHANGHAI(半岛酒店店)",
+      "RUE AGTHONIS(上海半岛精品店)",
+      "HARRY WINSTON(上海半岛酒店专门店)",
+      "半岛精品廊(上海圆明园路步行街店)"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "webkit",
+    "q": "Beijing Capital Airport Terminal 3",
+    "city": "北京",
+    "first": {
+      "ms": 169,
+      "names": [
+        "北京首都国际机场3号航站楼",
+        "Burberry(北京首都国际机场T3E店)",
+        "Ferragamo(北京首都国际机场T3E店)",
+        "北京首都机场希尔顿酒店",
+        "尹三豆汁(北京首都国际机场T3C店)"
+      ]
+    },
+    "final": [
+      "北京首都国际机场3号航站楼",
+      "Burberry(北京首都国际机场T3E店)",
+      "Ferragamo(北京首都国际机场T3E店)",
+      "北京首都机场希尔顿酒店",
+      "尹三豆汁(北京首都国际机场T3C店)"
+    ],
+    "captured": 2150
+  },
+  {
+    "engine": "webkit",
+    "q": "China World Trade Center",
+    "city": "北京",
+    "first": {
+      "ms": 258,
+      "names": [
+        "中国国际贸易中心",
+        "中国国际贸易中心(三期b阶段)",
+        "中国国际贸易中心写字楼2座(东1门)",
+        "中国国际贸易中心(三期b阶段)地下停车场",
+        "国贸大厦3期3号楼"
+      ]
+    },
+    "final": [
+      "中国国际贸易中心",
+      "中国国际贸易中心(三期b阶段)",
+      "中国国际贸易中心写字楼2座(东1门)",
+      "中国国际贸易中心(三期b阶段)地下停车场",
+      "国贸大厦3期3号楼"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "webkit",
+    "q": "Hengqin Port",
+    "city": "珠海",
+    "first": {
+      "ms": 180,
+      "names": [
+        "珠海横琴口岸",
+        "HengqinPort",
+        "横琴口岸出境车道",
+        "横琴口岸(公交站)",
+        "横琴口岸东(公交站)"
+      ]
+    },
+    "final": [
+      "珠海横琴口岸",
+      "HengqinPort",
+      "横琴口岸出境车道",
+      "横琴口岸(公交站)",
+      "横琴口岸东(公交站)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Zhuhai Hong Kong-Macao Bridge Port",
+    "city": "珠海",
+    "first": {
+      "ms": 175,
+      "names": [
+        "港珠澳大桥码头",
+        "港珠澳大桥珠海公路口岸派出所",
+        "珠海机场港珠澳大桥城市候机楼"
+      ]
+    },
+    "final": [
+      "港珠澳大桥码头",
+      "港珠澳大桥珠海公路口岸派出所",
+      "珠海机场港珠澳大桥城市候机楼"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Venetian Macao",
+    "city": "澳门",
+    "first": {
+      "ms": 178,
+      "names": [
+        "Venetian Macao Food Court",
+        "浪琴澳门威尼斯人专卖店",
+        "Samsonite(威尼斯人购物中心)"
+      ]
+    },
+    "final": [
+      "Venetian Macao Food Court",
+      "浪琴澳门威尼斯人专卖店",
+      "Samsonite(威尼斯人购物中心)"
+    ],
+    "captured": 2151
+  },
+  {
+    "engine": "webkit",
+    "q": "Galaxy Macau",
+    "city": "澳门",
+    "first": {
+      "ms": 182,
+      "names": [
+        "澳门银河莱佛士Raffles At Galaxy Macau",
+        "澳门银河钻石大堂",
+        "澳门银河综艺馆(D闸)",
+        "澳门银河酒店东翼广场",
+        "澳门银河综艺馆(A闸)"
+      ]
+    },
+    "final": [
+      "澳门银河莱佛士Raffles At Galaxy Macau",
+      "澳门银河钻石大堂",
+      "澳门银河综艺馆(D闸)",
+      "澳门银河酒店东翼广场",
+      "澳门银河综艺馆(A闸)"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "webkit",
+    "q": "Macau Ferry Terminal",
+    "city": "澳门",
+    "first": {
+      "ms": 177,
+      "names": [
+        "Outer Harbour Ferry Terminal",
+        "Macau Maritime Ferry Terminal Post Office",
+        "New Yaohan",
+        "Terminal Marítimo de Passageiros do Porto Exterior",
+        "Taipa Ferry Terminal"
+      ]
+    },
+    "final": [
+      "Outer Harbour Ferry Terminal",
+      "Macau Maritime Ferry Terminal Post Office",
+      "New Yaohan",
+      "Terminal Marítimo de Passageiros do Porto Exterior",
+      "Taipa Ferry Terminal"
+    ],
+    "captured": 2152
+  },
+  {
+    "engine": "webkit",
+    "q": "Macau International Airport",
+    "city": "澳门",
+    "first": {
+      "ms": 176,
+      "names": [
+        "澳门国际机场航站楼",
+        "澳门国际机场航站楼(出发)",
+        "澳门国际机场航站楼(到达)",
+        "澳门国际机场",
+        "澳门国际机场(出入口)"
+      ]
+    },
+    "final": [
+      "澳门国际机场航站楼",
+      "澳门国际机场航站楼(出发)",
+      "澳门国际机场航站楼(到达)",
+      "澳门国际机场",
+      "澳门国际机场(出入口)"
+    ],
+    "captured": 2152
+  }
+]
