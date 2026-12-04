@@ -10,8 +10,8 @@
 - [Intercity and cross-border rides](https://www.lyctai.com/services/citytocity.html): Door-to-door journeys, including Hong Kong and Macau crossings.
 - [Airport and high-speed rail concierge](https://www.lyctai.com/services/airport-rail.html): Enquire about meet-and-greet, luggage assistance and bilingual escort.
 - [Long-term charter](https://www.lyctai.com/services/longterm.html): Enquire about annual car service for recurring travel.
-- [Business and event transportation](https://www.lyctai.com/services/events.html): Enquire about transport coordination for trade shows, conferences and roadshows.
-- [Private jet and travel concierge](https://www.lyctai.com/services/privatejet.html): Enquire about private jet arrangements and onward travel coordination.
+- [Business and event transportation](https://www.lyctai.com/services/events.html): Enquire about cars and chauffeurs for trade shows, conferences and roadshows.
+- [Private jet and travel concierge](https://www.lyctai.com/services/privatejet.html): Enquire about private jet bookings and travel concierge services.
 
 ## Prices
 

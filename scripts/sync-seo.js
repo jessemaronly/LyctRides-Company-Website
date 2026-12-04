@@ -196,7 +196,6 @@ function renderLlms() {
     CITY_TRIP: 'City rides',
     CHARTER_HALF_DAY: 'Half-day charter',
     CHARTER_FULL_DAY: 'Full-day charter',
-    INTERCITY: 'Domestic intercity rides',
   };
   const lines = Object.entries(labels).flatMap(([type, label]) => {
     const price = prices.services[type];

@@ -25,10 +25,6 @@
       "vehicleType": "COMFORT_SEDAN",
       "includedKm": 100,
       "includedHours": 8
-    },
-    "INTERCITY": {
-      "from": 200,
-      "vehicleType": "COMFORT_SEDAN"
     }
   }
 }

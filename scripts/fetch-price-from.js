@@ -6,7 +6,6 @@ const { randomUUID } = require('node:crypto');
 const productionSource = 'https://www.lyctrides.com/api/public/client-rates';
 const priceFile = path.resolve(__dirname, '../data/price-from.json');
 const requiredServices = ['AIRPORT_TRANSFER', 'CITY_TRIP', 'CHARTER_HALF_DAY', 'CHARTER_FULL_DAY'];
-const serviceTypes = [...requiredServices, 'INTERCITY'];
 const inclusionFields = ['includedKm', 'includedHours'];
 
 function numberFrom(value) {
@@ -30,7 +29,7 @@ function validatePriceData(data) {
     if (!Object.hasOwn(data.services, serviceType)) throw new Error(`Missing price for ${serviceType}.`);
   }
   for (const [serviceType, rate] of Object.entries(data.services)) {
-    if (!serviceTypes.includes(serviceType) || !Number.isSafeInteger(rate?.from) || rate.from <= 0 ||
+    if (!requiredServices.includes(serviceType) || !Number.isSafeInteger(rate?.from) || rate.from <= 0 ||
         typeof rate.vehicleType !== 'string' || !rate.vehicleType.trim()) {
       throw new Error(`Invalid starting price or vehicle for ${serviceType}.`);
     }
@@ -48,22 +47,17 @@ function validatePriceData(data) {
 
 function startingPrices(items) {
   const services = {};
-  for (const serviceType of serviceTypes) {
+  for (const serviceType of requiredServices) {
     let lowest;
     for (const item of items) {
       if (item?.serviceType !== serviceType) continue;
       const amount = numberFrom(item.fixedPrice ?? item.basePrice);
       if (!Number.isFinite(amount) || amount <= 0) {
-        if (serviceType === 'INTERCITY') continue;
         throw new Error(`Invalid price for ${serviceType} (${item.vehicleType}).`);
       }
       if (!lowest || amount < lowest.amount) lowest = { amount, item };
     }
-    if (!lowest) {
-      if (serviceType !== 'INTERCITY') throw new Error(`Missing price for ${serviceType}.`);
-      console.warn('No valid INTERCITY price. Omitting this optional service.');
-      continue;
-    }
+    if (!lowest) throw new Error(`Missing price for ${serviceType}.`);
     const { amount, item } = lowest;
     const rate = { from: Math.ceil(amount), vehicleType: item.vehicleType };
     for (const field of inclusionFields) {
