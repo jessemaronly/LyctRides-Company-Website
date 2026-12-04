@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-04 | 文案改写 W2.7 | 全站文案去平台化与去 AI 味、服务页预订按钮、品牌名统一 Lyctrides
+
+按 W2.7 施工单在 `aty/w2.7-site-copy` 分支完成全站 21 页正文、`partials/`、`scripts/seo-pages.json`、`scripts/sync-seo.js`、`data/*.json` 及 `DESIGN-TOKENS.md` 改写：去掉平台/中间商/调度/供应商口吻，清除 AI 味空洞词（0 命中、破折号 `——` 共 1 处），车内备品统一收敛为瓶装水与充电线（不写纸巾），中文统一称「司机」「客服」，英文品牌名统一为 `Lyctrides`（法定名 `LyctRides Car Service Co., Ltd.` 与 JSON-LD `alternateName` 原样保留）；8 个服务页及 `enterprise.html` 补齐首屏与底部主按钮链接（`airport-rail.html` 不指向预订页）；保留全部既有业务数字且每页中英文字数均不超改前。新增对照说明 `docs/superpowers/specs/2026-12-04-W2.7-copy-redline.md`。记录：Antigravity。
+
 ## 2026-12-04 | 官网发布 | PR #40 · 434cb94 | 上线中英文公开预订页和 SEO 更新
 
 发布脚本将生产更新到 `434cb94`。56 项预约浏览器回归、18 项埋点测试与 SEO 检查通过。公网 56 个地址与发布文件一致，站点地图含 48 个网址。桌面和手机均验证双语预订页切换时保留已填写地址，选车和私密行程页保留 `noindex`。记录：Codex。
