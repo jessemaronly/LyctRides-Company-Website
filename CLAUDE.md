@@ -93,6 +93,7 @@ API 后端在 `~/WorkPlace/lyctrides-platform/apps/api`。
 
 ## 🚫 不要做的事
 
+- ❌ 改首页 `index.html` 的正文文案：首页文案用户已确认（2026-12-04 重申「首页不要再动了」）。施工单不得把首页正文列入范围，除非用户明确要求。全站共用的导航、页脚模板和用户定的品牌名拼写 `Lyctrides` 不受此限
 - ❌ 把 Netlify 当作部署或预览来源：Netlify 早已停用（用户 2026-12-04 再次强调），PR 上 netlify[bot] 的评论和检查与官网无关，不要汇报，也不要据此判断上线状态。生产只看 ECS 与 lyctai.com
 - ❌ 使用 `DESIGN-TOKENS.md` 以外的颜色（旧的 `#0A0A0A` / `#FAFAF7` / `#C6A45C` 停用）；金色不做文字底色、不做按钮
 - ❌ 使用「零担」物流术语（公司不做物流；零担 = on-demand order，单次出行）
