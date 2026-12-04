@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-04 | 官网发布 | PR #40 · 434cb94 | 上线中英文公开预订页和 SEO 更新
+
+发布脚本将生产更新到 `434cb94`。56 项预约浏览器回归、18 项埋点测试与 SEO 检查通过。公网 56 个地址与发布文件一致，站点地图含 48 个网址。桌面和手机均验证双语预订页切换时保留已填写地址，选车和私密行程页保留 `noindex`。记录：Codex。
+
 ## 2026-12-04 | 法律文案 W2.6 | 用户协议、隐私政策与预约须知改为中性措辞
 
 按 W2.6 施工单重写 `terms.html`、`privacy.html`、`contact.html`、`holding.html`、`services.html` 及 `scripts/seo-pages.json` 中的否定限定与平台/中间商表述，在 `terms.html` 加回整段加粗的第六节「责任与不可抗力」（`#liability`），同步更新 `zh-cn/` 静态页与 `scripts/test-booking-interactions.py` 断言。版本保持 `2026-12.2`。记录：Antigravity。
