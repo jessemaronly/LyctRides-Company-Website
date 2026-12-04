@@ -687,8 +687,8 @@
               capacityIndicator('passengerCount', v.maxPassengers, t('Up to ' + v.maxPassengers + ' passengers', '最多 ' + v.maxPassengers + ' 位乘客')) +
               capacityIndicator('luggageCount', v.maxLuggage, t('Up to ' + v.maxLuggage + ' bags', '最多 ' + v.maxLuggage + ' 件行李')) +
             '</div>' +
-            '<div class="bk-stage-price-row">' + stagePriceHtml +
-              (isPending ? '' : fxHtml(v.total, v.currency)) + '</div>' +
+            '<div class="bk-stage-price-row">' + stagePriceHtml + '</div>' +
+            (isPending ? '' : fxHtml(v.total, v.currency)) +
             (isPending ? conciergeActions() : '') +
           '</div>' +
         '</div>';

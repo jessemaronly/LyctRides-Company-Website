@@ -1796,3 +1796,5 @@ html[lang^="zh"] .home-sec__label {
   font-size: .8rem;
   line-height: 1.5;
 }
+
+.bk-stage-meta .bk-fx-estimate { text-align: end; }
