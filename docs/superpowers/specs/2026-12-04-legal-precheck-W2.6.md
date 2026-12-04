@@ -117,6 +117,18 @@
 - 施工方只跑了 `test_booking_mail_and_consent_links` 一条，结果通过。法律页的断言（新责任条款标题有且只有一个）就在这一条里。
 - W2.6 的两个提交没有改预约代码。但 PR #40 之前的提交改过 `book.html`、`assets/booking/booking-page.js`、`assets/booking/trip.js`，所以**合并前要完整跑一次** `python3 scripts/test-booking-interactions.py`，全部通过才合并。
 
+### 完整测试结果（2026-12-04）
+
+施工方和 Claude 各在 `acb012b` 上完整跑了一遍 `python3 scripts/test-booking-interactions.py`（共 56 条）。Claude 另在 `main`（`b28e7b0`）上跑了一遍做对照。
+
+| 测试 | 施工方 | Claude · #40 | Claude · main | 判断 |
+|---|---|---|---|---|
+| `test_booking_navigation_starts_a_new_itinerary` | 失败 | 失败 | 通过 | **#40 引起，测试过时**。#40 把导航「预订」改为指向公开页 `/book.html`，测试还在等 `/booking.html`。把这两处网址改对后，整条测试通过，功能正常 |
+| `test_mobile_keyboard_keeps_address_suggestions_and_concierge_reachable` | 英文失败 | 中英文都失败 | 中英文都失败 | **`main` 上本来就失败**，不是 #40 引起的。#39 当天加的测试，卡在第一步：模拟弹出键盘后，地址框不在可见区域内。是测试环境问题还是真机问题，另行核查 |
+| `test_stepper_limits_keyboard_capacity_and_focus` | 报错 | 通过 | 通过 | 施工方机器上偶发，Claude 复现不出来 |
+
+结论：#40 合并前只需要把导航测试里的两处网址改成 `/book.html`，再完整跑一遍。剩下的移动端键盘测试不挡 #40，单独跟进。
+
 ### 新发现 · NICE-TO-HAVE（不挡合并）
 
 隐私政策第四节的括号里还写着「我们委托的合作伙伴」，英文是 "our entrusted partners"。
