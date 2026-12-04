@@ -812,7 +812,11 @@ class BookingInteractions(unittest.TestCase):
             {"name": "Du Hsiao Yueh(Tsim Sha Tsui)", "city": "香港", "lat": 22.292194, "lng": 114.171311},
             {"name": "Another shop", "city": "香港", "lat": 22.292392, "lng": 114.171392},
         ]}))
-        p.route("**/api/public/client-rates/hong-kong-address-suggestions?*", lambda route: route.fulfill(json={"places": [hotel]}))
+        p.route("**/api/public/client-rates/hong-kong-address-suggestions?*", lambda route: route.fulfill(json={"places": [
+            {"name": "Another hotel", "nameEn": "Another hotel", "address": "彌敦道3號",
+             "city": "香港", "lat": 22.2949, "lng": 114.1786},
+            hotel
+        ]}))
         p.goto(self.base + "/?mock=off")
         p.locator('[data-tab=city]').click()
         picker = p.locator('[data-picker=origin]')
@@ -822,9 +826,10 @@ class BookingInteractions(unittest.TestCase):
         search = p.locator('[data-addr-input=origin]')
         search.fill("3 Canton Road Tsim Sha Tsui")
         results = p.locator('.bw-address-results:visible [role=option]')
-        expect(results).to_have_count(7)
+        expect(results).to_have_count(8)
         expect(results.first).to_contain_text(shop["name"])
         expect(results.nth(3)).to_contain_text(hotel["nameEn"])
+        expect(results.nth(7)).to_contain_text("Another hotel")
         results.nth(3).click()
         expect(search).to_have_value(hotel["nameEn"])
         expect(p.locator('.bw-driver-address')).to_contain_text(hotel["address"])

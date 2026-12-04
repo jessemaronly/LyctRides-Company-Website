@@ -89,19 +89,17 @@
 
   function matchesQuery(place, query) {
     var name = normalize(place.nameEn);
-    var key = normalize(query).replace(/^the/, '');
+    var key = normalize(query.replace(/^the\s+/i, ''));
     if (key.length >= 5 && name.includes(key)) return true;
-    var house = query.trim().match(/^(\d+)\s+(\p{Script=Latin}[^,]*)/u);
-    if (!house || !place.nameEn) return false;
-    if (place.addressEn) {
-      var street = house[2].toLowerCase().match(/\p{L}+/gu).slice(0, 2).join(' ');
-      var address = ' ' + place.addressEn.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
-      return address.includes(' ' + house[1] + ' ' + street + ' ');
+    if (!place.addressEn) return false;
+
+    function words(value) {
+      return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .replace(/\brd\b/g, 'road').replace(/\bst\b/g, 'street').replace(/\bave\b/g, 'avenue').trim();
     }
-    // Some HK datasets provide only a Chinese street address. Match the street number,
-    // never the shop number or the first half of a street-number range.
-    var number = String(place.address || '').match(/[街路道巷里徑径]\s*(\d+)[號号]/);
-    return Boolean(number && number[1] === house[1]);
+
+    var houseAndStreet = words(query).match(/^\d+ [\p{L} ]+?\b(?:road|street|avenue|drive|lane|way|path|rise|terrace)\b(?: (?:north|south|east|west|central)\b)?/u);
+    return Boolean(houseAndStreet && (' ' + words(place.addressEn) + ' ').includes(' ' + houseAndStreet[0] + ' '));
   }
 
   function merge(first, next) {
