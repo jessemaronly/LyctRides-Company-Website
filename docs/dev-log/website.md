@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-04 | 整改方案讨论 | 提交全站整改方案 v1.3 设计与前端回应
+
+新增 [`docs/superpowers/specs/2026-12-04-site-refresh-antigravity-response.md`](../superpowers/specs/2026-12-04-site-refresh-antigravity-response.md)，逐条回应方案第十三节的 7 个问题，提出「实拍照片 + 轻量 Inline SVG」视觉语言、6 段服务页模板、「桌面嵌预订框 + 手机直链按钮」策略、5 处 `DESIGN-TOKENS.md` 冲突修订建议，以及机场接送页中英文去 AI 味对照样稿。记录：Antigravity。
+
 ## 2026-12-04 | 法律文本口径 | 用户协议和隐私政策不写"我们不做什么"
 
 用户决定：对外的协议、隐私政策和预约须知不再写「不从事网约车 / 不招募司机 / 不承担承运人责任」等否定性限定，也不声称没有的资质，只写现在和以后都属实的事（车辆和司机由我们或合作伙伴提供）。公司计划自购车辆、自聘司机。取代 2026-07-04 设计稿「7 条法律定性表述一字不改」。施工单 `docs/superpowers/plans/2026-12-04-W2.6-legal-neutral-wording.md`，派 Antigravity。记录：Claude。
