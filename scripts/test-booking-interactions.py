@@ -1115,6 +1115,41 @@ class BookingInteractions(unittest.TestCase):
         expect(page.locator("#bk-pphone")).to_have_attribute("placeholder", "07700 900123")
         expect(page.locator(".bk-stage-meta .bk-fx-estimate")).to_have_text("Charged in CNY")
 
+    def test_border_guidance_uses_the_quoted_route_and_hides_for_local_rides(self):
+        p = self.page
+        route_id = "a82d7072-1e9a-47f5-9445-3db0ec51828b"
+        route_ref = route_id
+        docs = {
+            "port": "Example terminal",
+            "documents": "Fixture documents",
+            "duration": "Fixture duration",
+            "inspection": "Fixture inspection",
+        }
+        p.route("**/data/booking-places.json?*", lambda route: route.fulfill(json={
+            "landmarks": [], "borderCrossings": {route_id: {"en": docs}}
+        }))
+        p.route("**/leads/form-token", lambda route: route.fulfill(json={"token": "test-quote-token"}))
+        def quote(route):
+            route.fulfill(json={"borderCrossingId": route_ref, "vehicles": [
+                {"vehicleType": "COMFORT_SEDAN", "name": "Comfort Sedan", "maxPassengers": 4,
+                 "maxLuggage": 3, "total": 500, "currency": "CNY", "status": "ok", "borderNote": True}
+            ]})
+        p.route("**/website-bookings/quote", quote)
+        route_url = "/booking.html?t=INTERCITY_TRIP&at=2027-01-02T10:00:00%2B08:00&o=Hotel&oc=香港&d=Office"
+        p.goto(self.base + route_url + "&dc=广州")
+        guidance = p.locator("[data-bk-border] details")
+        guidance.locator("summary").click()
+        for text in docs.values():
+            expect(guidance).to_contain_text(text)
+        route_ref = None
+        p.reload()
+        expect(p.get_by_role("link", name="Ask our concierge about the border crossing")).to_be_visible()
+        expect(guidance).to_have_count(0)
+        route_ref = route_id
+        p.goto(self.base + route_url + "&dc=香港")
+        expect(p.locator(".bk-stage")).to_be_visible()
+        expect(p.locator("[data-bk-border]")).to_have_text("")
+
     def test_country_picker_search_keyboard_and_shared_dial_draft(self):
         p = self.page
         p.goto(self.base + "/booking.html?mock=ok")
