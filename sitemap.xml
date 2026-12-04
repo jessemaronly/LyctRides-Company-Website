@@ -1,205 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
-
-  <url>
-    <loc>https://www.lyctai.com/</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/services.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/services.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/services.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/services.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/coverage.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/coverage.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/coverage.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/coverage.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/vehicles.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/vehicles.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/vehicles.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/vehicles.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/enterprise.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/enterprise.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/enterprise.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/enterprise.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/lyctai.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/lyctai.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/lyctai.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/lyctai.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/about.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/about.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/about.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/about.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/news.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/news.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/news.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/news.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/careers.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/careers.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/careers.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/careers.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/contact.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/contact.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/contact.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/contact.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/services/airport.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/services/airport.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/services/airport.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/services/airport.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/services/airport-rail.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/services/airport-rail.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/services/airport-rail.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/services/airport-rail.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/services/hourly.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/services/hourly.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/services/hourly.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/services/hourly.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/services/cityrides.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/services/cityrides.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/services/cityrides.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/services/cityrides.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/services/citytocity.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/services/citytocity.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/services/citytocity.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/services/citytocity.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/services/longterm.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/services/longterm.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/services/longterm.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/services/longterm.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/services/events.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/services/events.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/services/events.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/services/events.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/services/privatejet.html</loc>
-    <lastmod>2026-07-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/services/privatejet.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/services/privatejet.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/services/privatejet.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/privacy.html</loc>
-    <lastmod>2026-07-17</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/privacy.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/privacy.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/privacy.html"/>
-  </url>
-
-  <url>
-    <loc>https://www.lyctai.com/terms.html</loc>
-    <lastmod>2026-07-17</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lyctai.com/terms.html"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.lyctai.com/terms.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.lyctai.com/terms.html"/>
-  </url>
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.lyctai.com/</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/</loc></url>
+  <url><loc>https://www.lyctai.com/book.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/book.html</loc></url>
+  <url><loc>https://www.lyctai.com/services.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/services.html</loc></url>
+  <url><loc>https://www.lyctai.com/coverage.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/coverage.html</loc></url>
+  <url><loc>https://www.lyctai.com/vehicles.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/vehicles.html</loc></url>
+  <url><loc>https://www.lyctai.com/enterprise.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/enterprise.html</loc></url>
+  <url><loc>https://www.lyctai.com/lyctai.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/lyctai.html</loc></url>
+  <url><loc>https://www.lyctai.com/about.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/about.html</loc></url>
+  <url><loc>https://www.lyctai.com/news.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/news.html</loc></url>
+  <url><loc>https://www.lyctai.com/careers.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/careers.html</loc></url>
+  <url><loc>https://www.lyctai.com/contact.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/contact.html</loc></url>
+  <url><loc>https://www.lyctai.com/services/airport.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/services/airport.html</loc></url>
+  <url><loc>https://www.lyctai.com/services/airport-rail.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/services/airport-rail.html</loc></url>
+  <url><loc>https://www.lyctai.com/services/hourly.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/services/hourly.html</loc></url>
+  <url><loc>https://www.lyctai.com/services/cityrides.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/services/cityrides.html</loc></url>
+  <url><loc>https://www.lyctai.com/services/citytocity.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/services/citytocity.html</loc></url>
+  <url><loc>https://www.lyctai.com/services/longterm.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/services/longterm.html</loc></url>
+  <url><loc>https://www.lyctai.com/services/events.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/services/events.html</loc></url>
+  <url><loc>https://www.lyctai.com/services/privatejet.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/services/privatejet.html</loc></url>
+  <url><loc>https://www.lyctai.com/privacy.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/privacy.html</loc></url>
+  <url><loc>https://www.lyctai.com/terms.html</loc></url>
+  <url><loc>https://www.lyctai.com/zh-cn/terms.html</loc></url>
+  <url><loc>https://www.lyctai.com/article.html?id=airport-meet-greet-rail-cip-launch</loc></url>
+  <url><loc>https://www.lyctai.com/article.html?id=canton-fair-2026-spring</loc></url>
+  <url><loc>https://www.lyctai.com/article.html?id=gba-expansion-2025</loc></url>
+  <url><loc>https://www.lyctai.com/article.html?id=cbt-awards-2024</loc></url>
+  <url><loc>https://www.lyctai.com/article.html?id=fortune500-partnership-2025</loc></url>
+  <url><loc>https://www.lyctai.com/article.html?id=zeekr-fleet-addition-2024</loc></url>
 </urlset>

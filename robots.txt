@@ -5,9 +5,11 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
+# Google renders the public news pages using these read-only endpoints.
+Allow: /api/public/news$
+Allow: /api/public/news/
 
 # Block dev / preview / template artifacts from being indexed
-Disallow: /article.html
 Disallow: /page-a.html
 Disallow: /page-b.html
 Disallow: /hero-preview-a.html

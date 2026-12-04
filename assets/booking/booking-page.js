@@ -602,7 +602,7 @@
 
     function homeUrl() {
       var mock = global.LyctBookingApi.getMockMode();
-      return '/index.html' + (mock ? '?mock=' + encodeURIComponent(mock) : '');
+      return (isZh() ? '/zh-cn/' : '/') + (mock ? '?mock=' + encodeURIComponent(mock) : '');
     }
 
     function renderConfirmed() {
@@ -1037,13 +1037,12 @@
 
                 '<div class="bk-consent">' +
                   '<label class="bk-check">' +
-                    '<input type="checkbox" data-f="consentTerms" aria-describedby="bk-liability-notice"' + (state.form.consentTerms ? ' checked' : '') + ' />' +
-                    '<span>' + esc(t('I agree to the ', '我已阅读并同意')) + '<a href="/terms.html" target="_blank" rel="noopener">' + esc(t('Terms of Service', '《用户协议》')) + '</a></span>' +
+                    '<input type="checkbox" data-f="consentTerms"' + (state.form.consentTerms ? ' checked' : '') + ' />' +
+                    '<span>' + esc(t('I agree to the ', '我已阅读并同意')) + '<a href="' + t('', '/zh-cn') + '/terms.html" target="_blank" rel="noopener">' + esc(t('Terms of Service', '《用户协议》')) + '</a></span>' +
                   '</label>' +
-                  '<strong id="bk-liability-notice"><a href="/terms.html#liability" target="_blank" rel="noopener">' + esc(t('Please read Section 6 on liability before agreeing.', '同意前请特别注意《用户协议》第六节免责与责任限制条款。')) + '</a></strong>' +
                   '<label class="bk-check">' +
                     '<input type="checkbox" data-f="consentPrivacy"' + (state.form.consentPrivacy ? ' checked' : '') + ' />' +
-                    '<span>' + esc(t('I agree to the ', '我已阅读并同意')) + '<a href="/privacy.html" target="_blank" rel="noopener">' + esc(t('Privacy Policy', '《隐私政策》')) + '</a></span>' +
+                    '<span>' + esc(t('I agree to the ', '我已阅读并同意')) + '<a href="' + t('', '/zh-cn') + '/privacy.html" target="_blank" rel="noopener">' + esc(t('Privacy Policy', '《隐私政策》')) + '</a></span>' +
                   '</label>' +
                   '<span class="ly-field__error" data-ferr="consent" aria-live="polite"></span>' +
                 '</div>' +

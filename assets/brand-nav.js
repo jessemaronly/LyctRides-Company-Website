@@ -94,19 +94,73 @@
       });
     }
 
-    // 3. Language switch (shared localStorage key: lyct-lang)
+    // Published pages have crawlable alternate URLs. Form pages switch in place
+    // so editing a ride before switching languages does not discard its fields.
+    var html = document.documentElement;
+    var formLocales = document.getElementById('site-form-locales');
+    var formMeta = formLocales && JSON.parse(formLocales.textContent);
     var langBtns = document.querySelectorAll('[data-ly-lang-toggle]');
-    langBtns.forEach(function (btn) {
+    function remember(lang) {
+      try { localStorage.setItem('lyct-lang', lang); } catch (_) {}
+    }
+    function localizeLinks(lang) {
+      var prefix = lang === 'zh-CN' ? '/zh-cn' : '';
+      document.querySelectorAll('[data-site-link]').forEach(function (link) {
+        link.setAttribute('href', prefix + link.getAttribute('data-site-link'));
+      });
+    }
+    localizeLinks(html.lang);
+    if (langBtns[0] && langBtns[0].matches('a[href]')) remember(html.lang);
+
+    langBtns.forEach(function (control) {
+      var isLink = control.matches('a[href]');
       function updateLabel() {
-        btn.setAttribute('aria-label', document.documentElement.lang.startsWith('zh') ? '切换到英文' : 'Switch to Chinese');
+        var chinese = html.lang === 'zh-CN';
+        control.setAttribute('aria-label', chinese ? '切换到英文' : 'Switch to Chinese');
+        if (isLink && formMeta) {
+          var nextLocale = chinese ? 'en' : 'zh-CN';
+          control.pathname = new URL(formMeta[nextLocale].url).pathname;
+          control.hreflang = nextLocale;
+        }
+        if (isLink) {
+          control.search = location.search;
+          control.hash = location.hash;
+        }
       }
       updateLabel();
-      btn.addEventListener('click', function () {
-        var cur = document.documentElement.lang || 'en';
-        var next = cur.indexOf('zh') === 0 ? 'en' : 'zh-CN';
-        document.documentElement.lang = next;
+      control.addEventListener('click', function (event) {
+        var next = html.lang === 'zh-CN' ? 'en' : 'zh-CN';
+        if (isLink) {
+          updateLabel();
+          if (!formMeta || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          // Change only the pathname so campaign parameters and section links survive.
+          history.replaceState(history.state, '', control.pathname + location.search + location.hash);
+          event.preventDefault();
+          var metadata = formMeta[next];
+          document.title = metadata.title;
+          document.querySelector('[name="description"]').content = metadata.description;
+          document.querySelector('[rel="canonical"]').href = metadata.url;
+          document.querySelector('[property="og:title"]').content = metadata.title;
+          document.querySelector('[property="og:description"]').content = metadata.description;
+          document.querySelector('[property="og:url"]').content = metadata.url;
+          document.querySelector('[property="og:locale"]').content = next === 'en' ? 'en_US' : 'zh_CN';
+          document.querySelector('[property="og:locale:alternate"]').content = next === 'en' ? 'zh_CN' : 'en_US';
+          var schema = document.querySelector('[type="application/ld+json"]');
+          var graph = JSON.parse(schema.textContent);
+          var page = graph['@graph'].find(function (entry) { return entry['@id'].endsWith('#page'); });
+          Object.assign(page, {
+            '@id': metadata.url + '#page',
+            url: metadata.url,
+            name: metadata.title,
+            description: metadata.description,
+            inLanguage: next,
+          });
+          schema.textContent = JSON.stringify(graph);
+        }
+        html.lang = next;
+        remember(next);
+        localizeLinks(next);
         updateLabel();
-        try { localStorage.setItem('lyct-lang', next); } catch (e) {}
       });
     });
 
@@ -135,7 +189,8 @@
     });
     if (menu && pageKey) {
       var mobileActive = Array.from(menu.querySelectorAll('.ly-mobile-menu__link, .ly-mobile-menu__sublink')).find(function (link) {
-        return link.origin === location.origin && link.pathname === '/' + pageKey + '.html';
+        var activePath = pageKey === 'booking' ? '/book.html' : '/' + pageKey + '.html';
+        return link.origin === location.origin && link.pathname.replace(/^\/zh-cn(?=\/)/, '') === activePath;
       });
       if (mobileActive) mobileActive.setAttribute('aria-current', 'page');
     }

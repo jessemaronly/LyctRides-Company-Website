@@ -5,7 +5,9 @@
   "description": "Lyctrides (光年出行) static company website build tooling",
   "scripts": {
     "build:css": "bash scripts/build-css.sh",
-    "sync:partials": "node scripts/sync-partials.js"
+    "sync:partials": "node scripts/sync-partials.js",
+    "sync:seo": "node scripts/sync-seo.js",
+    "check:seo": "node scripts/sync-seo.js --check"
   },
   "devDependencies": {
     "@fontsource/albert-sans": "^5.2.5",

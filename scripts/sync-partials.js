@@ -9,7 +9,9 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 // Canonical version used in rendered policy text and the submitted consent record.
-const LEGAL_VERSION = '2026-12';
+const LEGAL_VERSION = '2026-12.2';
+// Change this version only when the ad-measurement disclosure or choice changes.
+const AD_CONSENT_VERSION = '2026-12';
 const NAV_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'nav.html'), 'utf8').trim();
 const FOOTER_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'footer.html'), 'utf8').trim();
 
@@ -17,6 +19,7 @@ const FOOTER_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'footer.html'), 
 const PAGES = [
   ['index.html', 'home', true],
   ['booking.html', 'booking', false],
+  ['book.html', 'booking', false],
   ['brand-preview.html', 'services', false],
   ['services.html', 'services', false],
   ['vehicles.html', 'vehicles', false],
@@ -54,7 +57,7 @@ for (const [relPath, pageKey, overHero] of PAGES) {
   const adHead = [
     '<!-- AD:head -->',
     ...(relPath === 'privacy.html' ? ['<link rel="stylesheet" href="/assets/ad-consent.css?v=2">'] : []),
-    `<script defer src="/assets/ad-consent.js?v=2" data-version="${LEGAL_VERSION}"></script>`,
+    `<script defer src="/assets/ad-consent.js?v=2" data-version="${AD_CONSENT_VERSION}"></script>`,
     '<!-- AD:end-head -->',
   ].join('\n  ');
   html = html.replace(/\s*<!-- Google tag \(gtag\.js\) -->\s*<script async[^>]+><\/script>\s*<script>[\s\S]*?<\/script>/i, '');
@@ -93,8 +96,11 @@ for (const [relPath, pageKey, overHero] of PAGES) {
 
   // 4. Ensure brand-nav.js is loaded once before </body>
   if (!html.includes('/assets/brand-nav.js')) {
-    html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261203nav3"></script>\n</body>`);
+    html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261204seo"></script>\n</body>`);
   }
+
+  html = html.replace(/\/assets\/brand-nav\.js\?v=[\w-]+/g, '/assets/brand-nav.js?v=20261204seo');
+  html = html.replace(/\/assets\/brand\.css\?v=[\w-]+/g, '/assets/brand.css?v=20261204seo');
 
   if (relPath === 'terms.html' || relPath === 'privacy.html') {
     html = html.replace(/<time data-legal-version>[^<]*<\/time>/, `<time data-legal-version>${LEGAL_VERSION}</time>`);
@@ -107,5 +113,7 @@ for (const [relPath, pageKey, overHero] of PAGES) {
     changed++;
   }
 }
+
+require('./sync-seo');
 
 console.log(`sync-partials: checked ${PAGES.length} pages, updated ${changed}`);
