@@ -42,10 +42,6 @@
   }
   function link(text, href, cls) { var a = node('a', text, cls); a.href = href; return a; }
   function button(text, fn, cls) { var b = node('button', text, cls || 'trip-link'); b.type = 'button'; b.onclick = fn; return b; }
-  function date(value) {
-    if (!value || !Number.isFinite(Date.parse(value))) return '';
-    return new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-GB', {dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Shanghai'}).format(new Date(value)) + ' (GMT+8)';
-  }
   function money(obj) {
     if (!obj || obj.total == null || !Number.isFinite(Number(obj.total))) return '';
     return new Intl.NumberFormat(zh ? 'zh-CN' : 'en-GB', {style:'currency', currency:obj.currency || 'CNY'}).format(obj.total);
@@ -88,7 +84,7 @@
     var ul = node('ul', null, 'trip-list');
     rows.forEach(function (row) {
       var li = node('li');
-      li.append(link((date(row.useTime) || t('View trip', '查看行程')) + ' · ' + row.ref, links.url(row.token)),
+      li.append(link((window.LyctBookingWidget.formatJourneyTime(row.useTime) || t('View trip', '查看行程')) + ' · ' + row.ref, links.url(row.token)),
         links.iconControl(button('', function () {
           links.forget(row.ref); render();
           var next = root.querySelector('.trip-list a, .trip-contact a');
@@ -101,7 +97,8 @@
   function row(dl, label, value, className) {
     if (value == null || value === '') return;
     var div = node('div', null, className ? 'trip-row ' + className : 'trip-row');
-    div.append(node('dt', label), node('dd', value)); dl.append(div);
+    div.append(node('dt', label), value instanceof HTMLElement ? value : node('dd', value));
+    dl.append(div);
   }
   function shareActions() {
     var bar = node('div', null, 'trip-actions trip-tools');
@@ -147,8 +144,8 @@
       feedback.dataset.refreshMessage = ''; feedback.setAttribute('role', 'status');
       root.append(top, feedback, node('h1', state ? state[zh ? 1 : 0] : t('Trip details', '行程详情')));
       var dl = node('dl');
-      row(dl, t('Pickup', '用车时间'), date(trip.useTime));
-      row(dl, t('Return', '返程时间'), date(trip.returnTime));
+      row(dl, t('Pickup', '用车时间'), window.LyctBookingWidget.formatJourneyTime(trip.useTime, trip.originCity));
+      row(dl, t('Return', '返程时间'), window.LyctBookingWidget.formatJourneyTime(trip.returnTime, trip.destCity));
       function city(name) {
         var item = name && (cities.get(name) || cities.get(name.replace(/市$/, '')));
         return item ? (zh ? item.zh : item.en) : name;
@@ -158,6 +155,22 @@
       row(dl, t('Vehicle', '车型'), vehicle && vehicle[zh ? 1 : 0]);
       var origin = city(trip.originCity), dest = city(trip.destCity);
       row(dl, t('Service area', '用车城市'), [origin, dest !== origin && dest].filter(Boolean).join(' → '));
+      function addressRow(label, address, nameEn, cityName) {
+        if (!address) return;
+        var detail = window.LyctBookingPlaces.display({address: address, nameEn: nameEn},
+          window.LyctBookingPlaces.containsChinese(cityName) ? label : cityName || label, zh);
+        var dd = node('dd', detail.label);
+        if (detail.driverAddress) {
+          var hint = node('small', 'Chinese address (for your driver) ', 'trip-driver-address');
+          var addressText = node('span', detail.driverAddress);
+          addressText.lang = 'zh-CN';
+          hint.append(addressText);
+          dd.append(hint);
+        }
+        row(dl, label, dd);
+      }
+      addressRow(t('Pickup location', '上车地点'), trip.originAddress, trip.originNameEn, origin);
+      addressRow(t('Drop-off location', '下车地点'), trip.destAddress, trip.destNameEn, dest);
       var initialVehicle = trip.estimate && trip.estimate.vehicleType !== trip.vehicleType && vehicleNames[trip.estimate.vehicleType];
       var estimateLabel = t('Initial estimate', '提交时预估价') + (initialVehicle ? ' · ' + initialVehicle[zh ? 1 : 0] : '');
       row(dl, estimateLabel, money(trip.estimate) || t('Manual quote', '需人工报价'));
@@ -165,7 +178,7 @@
         var label = trip.state === 'QUOTE_EXPIRED' ? t('Expired quote', '已过期报价') :
           trip.state === 'QUOTE_REJECTED' ? t('Declined quote', '已回绝报价') : t('Concierge quote', '客服报价');
         row(dl, label, money(trip.quote), 'trip-fare');
-        row(dl, t('Quote valid until', '报价有效期'), date(trip.quote.expiresAt));
+        row(dl, t('Quote valid until', '报价有效期'), window.LyctBookingWidget.formatJourneyTime(trip.quote.expiresAt, trip.originCity));
       }
       if (trip.order) row(dl, t('Order reference', '订单编号'), trip.order.publicNo);
       root.append(dl, contacts(trip.bookingNo, trip.state === 'QUOTED_PENDING' && trip.quote),

@@ -1779,3 +1779,43 @@ html[lang^="zh"] .home-sec__label {
   text-decoration: underline;
   text-underline-offset: .16em;
 }
+
+
+.bk-fx-estimate {
+  display: block;
+  font-family: var(--font-body);
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--lyct-muted);
+}
+
+
+.bk-payment-note {
+  margin: 10px 0 0;
+  color: var(--lyct-muted);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.bk-stage-meta .bk-fx-estimate { text-align: end; }
+
+.bw-search-status,
+.bw-driver-address,
+.bk-driver-address {
+  display: block;
+  color: var(--lyct-muted);
+  font: 400 .78rem/1.45 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.bw-search-status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.bw-search-status a { text-decoration: underline; }
+.bw-glass-bar .bw-search-status:not(:empty),
+.bw-glass-bar .bw-driver-address { padding-top: 4px; }
+.bk-route-addresses { margin: -16px 0 24px; }
+.bk-border-help { display: inline-block; margin: 8px 0; text-decoration: underline; }
