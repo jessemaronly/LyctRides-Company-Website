@@ -10,7 +10,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote_plus, urlsplit
+from urllib.parse import parse_qs, unquote_plus, urljoin, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -591,9 +591,8 @@ class BookingInteractions(unittest.TestCase):
         event = p.evaluate("dataLayer.find(row=>row.event==='lyct_bookingSubmit')")
         self.assertEqual(set(event) - {"gtm.uniqueEventId"}, {"event","transaction_id"})
         self.assertTrue(event["transaction_id"].startswith("WEB"))
-        p.evaluate("""() => { navigator.clipboard.writeText = async text => { window.copiedTrip = text; }; }""")
-        p.get_by_role("button",name="Copy trip link").click()
-        shared = p.evaluate("window.copiedTrip")
+        trip_href = p.get_by_role("link", name="View my trip").get_attribute("href")
+        shared = urljoin(p.url, trip_href)
         self.assertEqual(len(urlsplit(shared).fragment), 64)
         self.assertTrue(any("/gtag/js?" in url for url, _, _ in records))
         self.assertTrue(any("/gtag/js?" not in url for url, _, _ in records))
