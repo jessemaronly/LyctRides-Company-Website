@@ -381,11 +381,7 @@ html[lang^="zh"] .home-hero__title.ly-display {
   .bw-col:first-child {
     padding-left: 0;
   }
-  .bw-col--last-field {
-    border-right: 1px solid rgba(255, 255, 255, 0.18);
-  }
-  .bw-glass-bar--light .bw-col,
-  .bw-glass-bar--light .bw-col--last-field {
+  .bw-glass-bar--light .bw-col {
     border-right-color: rgba(11, 31, 58, 0.12);
   }
   .bw-submit-col {
@@ -605,18 +601,6 @@ html[lang^="zh"] .home-hero__title.ly-display {
   box-shadow: 0 8px 20px -8px rgba(11, 31, 58, 0.65);
 }
 
-/* Inline date/time choices on small screens. Desktop popovers are anchored to the whole field. */
-.bw-drawer {
-  position: relative; margin-top: 12px; padding: 12px; border-radius: var(--r-md);
-  background: var(--lyct-night); animation: bwDrawerIn 180ms ease;
-}
-.bw-glass-bar--light .bw-drawer { background: var(--lyct-white); }
-@media (min-width: 960px) {
-  .bw-glass-bar .bw-drawer {
-    position: absolute; z-index: 4; left: var(--bw-panel-x, 0px); top: var(--bw-panel-y, 100%); margin: 0;
-    width: 360px; max-height: var(--bw-panel-room, 70vh); overflow-y: auto;
-  }
-}
 .bw-leg-time small { display: block; font-size: 12px; }
 .bw-address-ctrl { position: relative; }
 .bw-address-results {
@@ -633,10 +617,6 @@ html[lang^="zh"] .home-hero__title.ly-display {
 :is(.bw-picker-panel, .bw-address-results) li[aria-selected="true"] { background: rgba(11,31,58,.07); }
 :is(.bw-picker-panel, .bw-address-results) li[aria-selected="true"] { outline: 2px solid var(--lyct-navy); outline-offset: -2px; }
 
-.bw-glass-bar--light .bw-drawer {
-  border-top-color: rgba(11, 31, 58, 0.10);
-}
-
 @media (min-width: 960px) {
   :is(.bk-entry, .bk-modify-host) .bw-glass-bar--light {
     background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -645,183 +625,195 @@ html[lang^="zh"] .home-hero__title.ly-display {
     background: rgba(255,255,255,.72);
     -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
   }
-  .bw-glass-bar--light :is(.bw-picker-panel, .bw-address-results, .bw-drawer) {
+  .bw-glass-bar--light :is(.bw-picker-panel, .bw-address-results) {
     color: var(--lyct-ink); border: 1px solid rgba(255,255,255,.72); border-radius: 20px;
     background: linear-gradient(180deg, rgba(255,255,255,.84), rgba(247,245,240,.76));
     -webkit-backdrop-filter: blur(36px) saturate(180%); backdrop-filter: blur(36px) saturate(180%);
     box-shadow: 0 28px 64px -22px rgba(0,10,30,.50), inset 0 1px 0 rgba(255,255,255,.95);
   }
-  .bw-glass-bar--light .bw-drawer { padding: 14px; }
 }
 
-@keyframes bwDrawerIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Custom Glass Calendar (Blacklane image_4.png style) */
-.bw-cal {
-  max-width: 340px;
-  margin: 0 auto;
-  background: rgba(0, 10, 30, 0.44);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+/* Date and time choices expand inside the booking form. */
+.bw-drawer {
+  grid-column: 1 / -1;
+  width: min(100%, var(--bw-drawer-width));
+  min-width: 0;
+  scroll-margin-bottom: 16px;
   border-radius: var(--r-md);
-  padding: 16px;
+  background: rgba(0, 10, 30, .46);
+  color: var(--lyct-white);
 }
-.bw-glass-bar--light .bw-cal {
-  max-width: none; background: transparent; border: 0; padding: 0;
+.bw-drawer--date { --bw-drawer-width: 440px; }
+.bw-drawer--time {
+  --bw-drawer-width: 370px;
+  padding: 12px;
+}
+.bw-glass-bar:has(.bw-drawer) {
+  background: var(--lyct-ink);
+  border-color: rgba(255, 255, 255, .32);
+  color: var(--lyct-white);
+}
+.bw-glass-bar:has(.bw-drawer)::before { background: none; }
+.bw-glass-bar:has(.bw-drawer) .bw-subrow[aria-hidden="true"] { display: none; }
+.bw-glass-bar:has(.bw-drawer) :is(.bw-label, .bw-trigger, .bw-input, .bw-picker-button, .bw-feedback--hint, .bw-driver-address, .bw-search-status) {
+  color: var(--lyct-white);
+  text-shadow: none;
+}
+.bw-glass-bar:has(.bw-drawer) .bw-input::placeholder,
+.bw-glass-bar:has(.bw-drawer) [data-empty-value] {
+  color: var(--lyct-white);
+  opacity: .72;
+}
+.bw-glass-bar:has(.bw-drawer) .bw-feedback--error { color: var(--lyct-white); }
+.bw-glass-bar:has(.bw-drawer) .bw-col { border-right-color: rgba(255, 255, 255, .35); }
+.bw-glass-bar:has(.bw-drawer) .bw-underline-ctrl { border-bottom-color: rgba(255, 255, 255, .56); }
+.bw-glass-bar:has(.bw-drawer) .bw-underline-ctrl:is(:focus-within, .is-open) {
+  border-bottom-color: var(--lyct-white);
+}
+.bw-underline-ctrl:has(.bw-trigger:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .bw-drawer { margin-left: var(--bw-drawer-offset, 0px); }
+}
+@media (min-width: 960px) {
+  .bw-drawer {
+    order: 1;
+    margin-top: 16px;
+  }
+  .home-hero:has(.bw-drawer) {
+    --bw-open-dock-top: max(var(--bw-copy-end, calc(21vh + 180px)), calc(100svh - 565px));
+    min-height: max(700px, 100svh);
+  }
+  .home-hero:has(.bw-drawer) .home-hero__stage {
+    margin-bottom: calc(var(--bw-open-dock-top) - max(700px, 100svh));
+  }
+  .home-hero__dock:has(.bw-drawer) {
+    position: relative;
+    bottom: auto;
+    padding-bottom: 16px;
+  }
+  .home-hero__dock .bw-glass-bar:has(.bw-drawer) { background: transparent; }
+  .home-hero__dock .bw-glass-bar:has(.bw-drawer)::before {
+    background: rgba(10, 10, 10, .66);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+  }
 }
 
 .bw-cal__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 12px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-.bw-glass-bar--light .bw-cal__head {
-  border-bottom-color: rgba(11,31,58,.10);
-}
-
-.bw-cal__month {
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.bw-cal__nav {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-pill);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: transparent;
-  color: inherit;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 180ms var(--lyct-ease);
-}
-.bw-cal__nav:hover { background: rgba(255, 255, 255, 0.14); }
-.bw-glass-bar--light .bw-cal__nav { border-color: rgba(11,31,58,.16); background: rgba(255,255,255,.5); }
-.bw-glass-bar--light .bw-cal__nav:hover { background: var(--lyct-paper); }
-
-.bw-cal__grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  grid-template-columns: 32px 1fr 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .56);
   text-align: center;
 }
-
-.bw-cal__dow {
-  font-size: 12px;
-  color: rgba(245, 243, 238, 0.56);
-  padding: 4px 0 8px;
+.bw-cal__month {
+  font-size: 16px;
+  font-weight: 600;
 }
-.bw-glass-bar--light .bw-cal__dow { color: var(--lyct-muted); }
-
+.bw-cal__nav {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, .65);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.bw-cal__nav .bw-chevron { opacity: 1; }
+.bw-cal__nav[data-cal-prev] .bw-chevron { transform: rotate(90deg); }
+.bw-cal__nav[data-cal-next] .bw-chevron { transform: rotate(-90deg); }
+.bw-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0 16px;
+  text-align: center;
+}
+.bw-cal__dow {
+  padding: 10px 0 8px;
+  color: rgba(255, 255, 255, .70);
+  font-size: 14px;
+  font-weight: 600;
+}
 .bw-cal__day {
-  width: min(100%, 36px);
   justify-self: center;
-  height: 36px;
+  width: min(100%, 44px);
+  height: 44px;
   border: 0;
   border-radius: var(--r-pill);
   background: transparent;
   color: inherit;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color 160ms var(--lyct-ease), transform 140ms var(--lyct-ease);
-}
-.bw-cal__day:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
-}
-.bw-glass-bar--light .bw-cal__day:hover:not(:disabled) {
-  background: rgba(11,31,58,.07);
-}
-.bw-cal__day.is-selected {
-  background: var(--lyct-white);
-  color: var(--lyct-navy);
-  font-weight: 600;
-}
-.bw-glass-bar--light .bw-cal__day.is-selected,
-.bw-glass-bar--light .bw-cal__day.is-selected:hover {
-  background: var(--lyct-navy);
-  color: var(--lyct-white);
-}
-.bw-drawer :is(.bw-cal__day, .bw-cal__nav, .bw-time-slot):focus-visible {
-  outline: 2px solid var(--lyct-navy); outline-offset: -2px;
-}
-.bw-drawer :is(.bw-cal__day, .bw-time-slot).is-selected:focus-visible {
-  outline-offset: 2px;
 }
 .bw-cal__day:disabled {
-  opacity: 0.32;
+  color: rgba(255, 255, 255, .50);
   text-decoration: line-through;
   cursor: not-allowed;
 }
 
-/* Custom 15-min Beijing Time Picker */
-.bw-time-panel {
-  max-width: 480px;
-  margin: 0 auto;
-}
 .bw-time-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  color: rgba(245, 243, 238, 0.72);
+  gap: 4px 10px;
   margin-bottom: 10px;
+  padding: 0 8px;
+  color: rgba(255, 255, 255, .75);
+  font-size: 12px;
 }
-.bw-glass-bar--light .bw-time-head { color: var(--lyct-muted); }
-
-.bw-time-grid {
+.bw-time-list {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
-  gap: 6px;
-  max-height: 210px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-height: min(306px, 48svh);
   overflow-y: auto;
-  padding-right: 4px;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .40) transparent;
 }
 .bw-time-slot {
-  height: 34px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
   border-radius: var(--r-sm);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
+  background: transparent;
   color: inherit;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  text-align: left;
   cursor: pointer;
 }
-.bw-time-slot:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.18);
-}
-.bw-time-slot.is-selected {
-  background: var(--lyct-white);
-  border-color: var(--lyct-white);
-  color: var(--lyct-navy);
-  font-weight: 600;
-}
 .bw-time-slot:disabled {
-  opacity: 0.28;
+  color: rgba(255, 255, 255, .50);
+  text-decoration: line-through;
   cursor: not-allowed;
 }
-.bw-glass-bar--light .bw-time-slot {
-  border-color: var(--lyct-line);
-  background: rgba(255,255,255,.50);
-  color: var(--lyct-navy);
+.bw-drawer :is(.bw-cal__day, .bw-time-slot).is-selected {
+  background: rgba(10, 10, 10, .85);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .36);
 }
-.bw-glass-bar--light .bw-time-slot.is-selected {
-  background: var(--lyct-navy);
-  border-color: var(--lyct-navy);
-  color: var(--lyct-paper);
+@media (hover: hover) {
+  .bw-drawer :is(.bw-cal__day, .bw-cal__nav, .bw-time-slot):hover:not(:disabled, .is-selected) {
+    background: rgba(255, 255, 255, .30);
+  }
 }
-
-/* Address Suggestions Glass Listbox (Blacklane image_3.png style) */
+.bw-drawer :is(.bw-cal__day, .bw-cal__nav, .bw-time-slot):focus-visible {
+  outline: 2px solid var(--lyct-white);
+  outline-offset: -2px;
+}
 
 .bw-feedback {
   margin-top: 10px;
@@ -1699,7 +1691,6 @@ html[lang^="zh"] .home-sec__label {
 
 @media (prefers-reduced-motion: reduce) {
 
-  .bw-drawer,
   .bk-lens-btn,
   .bk-cta-sweep::after,
   .bw-submit-btn::after {
