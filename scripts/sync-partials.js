@@ -9,7 +9,9 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 // Canonical version used in rendered policy text and the submitted consent record.
-const LEGAL_VERSION = '2026-12';
+const LEGAL_VERSION = '2026-12.2';
+// Change this version only when the ad-measurement disclosure or choice changes.
+const AD_CONSENT_VERSION = '2026-12';
 const NAV_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'nav.html'), 'utf8').trim();
 const FOOTER_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'footer.html'), 'utf8').trim();
 
@@ -55,7 +57,7 @@ for (const [relPath, pageKey, overHero] of PAGES) {
   const adHead = [
     '<!-- AD:head -->',
     ...(relPath === 'privacy.html' ? ['<link rel="stylesheet" href="/assets/ad-consent.css?v=2">'] : []),
-    `<script defer src="/assets/ad-consent.js?v=2" data-version="${LEGAL_VERSION}"></script>`,
+    `<script defer src="/assets/ad-consent.js?v=2" data-version="${AD_CONSENT_VERSION}"></script>`,
     '<!-- AD:end-head -->',
   ].join('\n  ');
   html = html.replace(/\s*<!-- Google tag \(gtag\.js\) -->\s*<script async[^>]+><\/script>\s*<script>[\s\S]*?<\/script>/i, '');

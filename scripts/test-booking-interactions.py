@@ -242,24 +242,35 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(requests, [])
         self.assertEqual(errors, [])
 
-    def test_booking_mail_and_liability_link(self):
+    def test_booking_mail_and_consent_links(self):
         p = self.page
         p.goto(self.base + '/booking.html?mock=pending')
         p.locator('[data-vehicle-select="LUXURY_SEDAN_5"]').click()
         p.locator('[data-bk-concierge]').first.click()
         expect(p.locator('dialog[open] [data-chat-email]')).to_have_attribute('href', re.compile(r'^mailto:booking@lyctai\.com\?'))
         p.keyboard.press("Escape")
-        with p.expect_popup() as opened:
-            p.locator('#bk-liability-notice a').click()
-        terms = opened.value
-        expect(terms.locator('#liability')).to_be_in_viewport()
-        terms.close()
+        consent = p.locator('.bk-consent')
+        expect(consent.get_by_role('checkbox')).to_have_count(2)
+        expect(consent.get_by_role('link')).to_have_count(2)
+        for label, path, heading in (
+            ('Terms of Service', '/terms.html', 'User Agreement'),
+            ('Privacy Policy', '/privacy.html', 'Privacy Policy'),
+        ):
+            with p.expect_popup() as opened:
+                consent.get_by_role('link', name=label).click()
+            policy = opened.value
+            expect(policy).to_have_url(self.base + path)
+            expect(policy.get_by_role('heading', name=heading, exact=True)).to_be_visible()
+            expect(policy.get_by_role('heading', name=re.compile('Disclaimers and liability'))).to_have_count(0)
+            policy.close()
         p.locator('#bk-pname').fill("Sample Passenger")
         p.locator('#bk-pemail').fill('travel@example.com')
         p.locator('#bk-pphone').fill("13800138000")
         p.locator('#bk-flight').fill("CZ3101")
-        for field in ("consentTerms", "consentPrivacy"):
-            p.locator(f'[data-f={field}]').check()
+        p.locator('[data-f=consentTerms]').check()
+        p.locator('#bk-submit-form [type=submit]').click()
+        expect(p.locator('[data-ferr=consent]')).to_contain_text('Please agree to both')
+        p.locator('[data-f=consentPrivacy]').check()
         p.locator('#bk-submit-form [type=submit]').click()
         p.locator('.bk-confirmed [data-bk-concierge]').click()
         expect(p.locator('dialog[open] [data-chat-email]')).to_have_attribute('href', re.compile(r'^mailto:booking@lyctai\.com\?'))
@@ -1591,7 +1602,7 @@ class BookingInteractions(unittest.TestCase):
         body = p.evaluate('window.testPayload')
         self.assertEqual(body['passenger']['phone'], '+861088888888')
         self.assertEqual(body['flightNo'], 'CHARTERFLIGHT')
-        self.assertEqual(body['consent']['version'], '2026-12')
+        self.assertEqual(body['consent']['version'], '2026-12.2')
 
     def test_date_and_time_picker_offers_ten_minute_steps_in_one_column(self):
         p = self.page
