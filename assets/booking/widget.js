@@ -232,6 +232,7 @@
     var uid = 'bw-' + Math.random().toString(36).slice(2, 7);
     var suggestTimer = null;
     var suggestController = null;
+    var suggestionCache = new Map();
 
     // Load the local directories independently of the network request for lead-time rules.
     if (global.LyctBookingApi) {
@@ -289,7 +290,10 @@
     });
 
     function cityChoice(name) {
-      return cities.find(function (c) { return c.value === name || c.value + '市' === name; });
+      if (!name) return;
+      function normalize(value) { return value.replace(/(?:特别行政区|自治州|地区|盟|市)$/, ''); }
+      return cities.find(function (city) { return city.value === name; }) ||
+        cities.find(function (city) { return normalize(city.value) === normalize(name); });
     }
 
     function quoteChannel() {
@@ -501,6 +505,7 @@
               'placeholder="' + escHtml(t(placeholderEn, placeholderCn)) + '" />' +
             '<ul class="bw-address-results" id="' + listId + '" role="listbox" hidden></ul>' +
           '</div>' +
+          '<small class="bw-search-status" role="status"></small>' +
         '</div>'
       );
     }
@@ -755,9 +760,10 @@
 
     function pickSuggestion(role, item) {
       if (!item) return;
+      var city = cityChoice(item.city);
       state[role] = {
         address: item.address || item.name || '',
-        city: item.city || state[role].city || '广州',
+        city: city ? city.value : state[role].city,
         lat: typeof item.lat === 'number' ? item.lat : null,
         lng: typeof item.lng === 'number' ? item.lng : null,
         fromSuggestion: true,
@@ -926,42 +932,66 @@
           pickSuggestion(role, items[index]);
           container.querySelector('[data-addr-input="' + role + '"]').focus({ preventScroll: true });
         }
-        input.addEventListener('input', function (e) {
+        var status = input.parentElement.nextElementSibling;
+        function queueSuggestions(event) {
           var q = input.value.trim();
           Object.assign(state[role], { address: input.value, lat: null, lng: null, fromSuggestion: false });
           close();
+          status.textContent = '';
           clearTimeout(suggestTimer);
           if (suggestController) suggestController.abort();
-          if (q.length < 2 || e.isComposing || !global.LyctBookingApi) return;
+          if (q.length < 2 || event.isComposing || !global.LyctBookingApi) return;
+
+          var selectedCity = state[role].city;
+          var city = cityChoice(selectedCity);
+          var station = railwayStationQuery(q, city);
+          var cacheKey = JSON.stringify([selectedCity, q]);
+          function isCurrent() {
+            return document.activeElement === input && input.value.trim() === q && state[role].city === selectedCity;
+          }
+          function showPlaces(places) {
+            var exact = station && places.find(function (place) {
+              return place.name === station.keyword && cityChoice(place.city) === city;
+            });
+            items = exact ? [exact].concat(places.filter(function (place) { return place !== exact; })).slice(0, 6) : places.slice(0, 6);
+            if (!items.length) return;
+            list.innerHTML = items.map(function (item, i) {
+              var placeCity = cityChoice(item.city);
+              var prefix = placeCity ? t(placeCity.en, placeCity.zh) : item.city;
+              var label = item === exact ? t(station.label, item.name) : item.name || item.address;
+              return '<li id="' + list.id + '-' + i + '" role="option" data-index="' + i + '" aria-selected="false">' +
+                '<strong>' + escHtml(label) + '</strong><small>' +
+                escHtml([prefix, item.address].filter(Boolean).join(' · ')) + '</small></li>';
+            }).join('');
+            list.hidden = false;
+            positionChoices(list, input);
+            input.setAttribute('aria-expanded', 'true');
+          }
+
+          if (suggestionCache.has(cacheKey)) {
+            showPlaces(suggestionCache.get(cacheKey));
+            return;
+          }
           suggestTimer = setTimeout(function () {
-            if (document.activeElement !== input) return;
+            if (!isCurrent()) return;
             suggestController = new AbortController();
             var signal = suggestController.signal;
-            var city = cityChoice(state[role].city);
-            var station = railwayStationQuery(q, city);
-            global.LyctBookingApi.suggest(station ? station.keyword : q, state[role].city, signal, city && city.en)
+            global.LyctBookingApi.suggest(station ? station.keyword : q, selectedCity, signal, city && city.en)
               .then(function (data) {
-                if (signal.aborted || document.activeElement !== input || input.value.trim() !== q) return;
+                if (signal.aborted || !isCurrent()) return;
                 var places = data && Array.isArray(data.places) ? data.places : [];
-                var exact = station && places.find(function (place) {
-                  return place.name === station.keyword && cityChoice(place.city) === city;
-                });
-                items = exact ? [exact].concat(places.filter(function (place) { return place !== exact; })).slice(0, 6) : places.slice(0, 6);
-                if (!items.length) return;
-                list.innerHTML = items.map(function (item, i) {
-                  var placeCity = cityChoice(item.city);
-                  var prefix = placeCity ? t(placeCity.en, placeCity.zh) : item.city;
-                  var label = item === exact ? t(station.label, item.name) : item.name || item.address;
-                  return '<li id="' + list.id + '-' + i + '" role="option" data-index="' + i + '" aria-selected="false">' +
-                    '<strong>' + escHtml(label) + '</strong><small>' +
-                    escHtml([prefix, item.address].filter(Boolean).join(' · ')) + '</small></li>';
-                }).join('');
-                list.hidden = false;
-                positionChoices(list, input);
-                input.setAttribute('aria-expanded', 'true');
-              }).catch(function () {});
+                if (suggestionCache.size >= 50) suggestionCache.delete(suggestionCache.keys().next().value);
+                suggestionCache.set(cacheKey, places);
+                showPlaces(places);
+              }).catch(function (err) {
+                if (!signal.aborted && isCurrent() && err.status === 429) {
+                  status.textContent = t('Too many searches, please wait a moment', '搜索过于频繁，请稍等片刻');
+                }
+              });
           }, 300);
-        });
+        }
+        input.addEventListener('input', queueSuggestions);
+        input.addEventListener('compositionend', queueSuggestions);
         input.addEventListener('blur', close);
         input.addEventListener('keydown', function (e) {
           if (list.hidden || e.isComposing || e.keyCode === 229) return;

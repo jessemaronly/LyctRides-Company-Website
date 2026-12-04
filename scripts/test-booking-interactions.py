@@ -634,6 +634,69 @@ class BookingInteractions(unittest.TestCase):
         p.reload()
         expect(p.locator('#booking-app')).to_contain_text('Legacy Office')
 
+    def test_map_city_matches_directory_and_quote_payload(self):
+        p = self.page
+        selected_city = {}
+        p.route("**/api/public/client-rates/address-suggestions?*",
+                lambda route: route.fulfill(json={"places": [selected_city]}))
+        p.route("**/api/public/leads/form-token",
+                lambda route: route.fulfill(json={"token": "test-quote-token"}))
+        p.route("**/api/public/website-bookings/quote",
+                lambda route: route.fulfill(json={"vehicles": []}))
+        for map_city, canonical, label in [
+            ("香港特别行政区", "香港", "Hong Kong"),
+            ("澳门特别行政区", "澳门", "Macau"),
+            ("喀什地区", "喀什地区", "Kashgar"),
+            ("Unmapped city", "广州", "Guangzhou"),
+        ]:
+            with self.subTest(city=map_city):
+                selected_city.update(name="Test hotel", city=map_city, lat=23.1, lng=113.2)
+                p.goto(self.base + "/?mock=off")
+                p.locator('[data-tab=city]').click()
+                p.locator('[data-addr-input=origin]').fill("Test station")
+                p.locator('[data-addr-input=dest]').fill("Test hotel")
+                p.get_by_role("option").filter(has_text="Test hotel").click()
+                expect(p.locator('[data-picker=dest]')).to_contain_text(label)
+                with p.expect_request("**/api/public/website-bookings/quote") as quote:
+                    p.locator('.bw-submit-btn').click()
+                self.assertEqual(quote.value.post_data_json["dest"]["city"], canonical)
+
+    def test_ime_commits_one_lookup_and_cached_backspace_reuses_results(self):
+        p = self.page
+        queries = []
+        def lookup(route):
+            keyword = parse_qs(urlsplit(route.request.url).query)["keyword"][0]
+            queries.append(keyword)
+            if keyword == "rate limit":
+                route.fulfill(status=429, json={})
+            else:
+                route.fulfill(json={"places": [{"name": keyword, "city": "广州"}]})
+        p.route("**/api/public/client-rates/address-suggestions?*", lookup)
+        p.goto(self.base + "/?mock=off")
+        p.locator('[data-tab=city]').click()
+        address = p.locator('[data-addr-input=origin]')
+        address.focus()
+        cdp = p.context.new_cdp_session(p)
+        cdp.send("Input.imeSetComposition", {"text": "guangzhounan", "selectionStart": 0, "selectionEnd": 12})
+        p.wait_for_timeout(350)
+        self.assertEqual(queries, [])
+        cdp.send("Input.insertText", {"text": "广州南站"})
+        results = p.locator('.bw-address-results:visible strong')
+        expect(results.first).to_have_text("广州南站")
+        p.wait_for_timeout(400)
+        self.assertEqual(queries, ["广州南站"])
+        address.fill("广州南站酒店")
+        expect(results.first).to_have_text("广州南站酒店")
+        address.fill("广州南站")
+        expect(results.first).to_have_text("广州南站")
+        p.wait_for_timeout(350)
+        self.assertEqual(queries, ["广州南站", "广州南站酒店"])
+        address.fill("rate limit")
+        expect(p.get_by_role("status").filter(has_text="Too many searches")).to_be_visible()
+        address.fill("广州南站")
+        expect(results.first).to_have_text("广州南站")
+        expect(p.get_by_role("status").filter(has_text="Too many searches")).to_have_count(0)
+
     def test_english_railway_station_requires_matching_map_name_and_city(self):
         p = self.page
         queries = []
