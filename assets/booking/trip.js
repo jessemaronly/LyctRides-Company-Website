@@ -84,7 +84,7 @@
     var ul = node('ul', null, 'trip-list');
     rows.forEach(function (row) {
       var li = node('li');
-      li.append(link((date(row.useTime) || t('View trip', '查看行程')) + ' · ' + row.ref, links.url(row.token)),
+      li.append(link((window.LyctBookingWidget.formatJourneyTime(row.useTime) || t('View trip', '查看行程')) + ' · ' + row.ref, links.url(row.token)),
         links.iconControl(button('', function () {
           links.forget(row.ref); render();
           var next = root.querySelector('.trip-list a, .trip-contact a');
@@ -97,7 +97,8 @@
   function row(dl, label, value, className) {
     if (value == null || value === '') return;
     var div = node('div', null, className ? 'trip-row ' + className : 'trip-row');
-    div.append(node('dt', label), node('dd', value)); dl.append(div);
+    div.append(node('dt', label), value instanceof HTMLElement ? value : node('dd', value));
+    dl.append(div);
   }
   function shareActions() {
     var bar = node('div', null, 'trip-actions trip-tools');
@@ -154,6 +155,22 @@
       row(dl, t('Vehicle', '车型'), vehicle && vehicle[zh ? 1 : 0]);
       var origin = city(trip.originCity), dest = city(trip.destCity);
       row(dl, t('Service area', '用车城市'), [origin, dest !== origin && dest].filter(Boolean).join(' → '));
+      function addressRow(label, address, nameEn, cityName) {
+        if (!address) return;
+        var detail = window.LyctBookingPlaces.display({address: address, nameEn: nameEn},
+          window.LyctBookingPlaces.containsChinese(cityName) ? label : cityName || label, zh);
+        var dd = node('dd', detail.label);
+        if (detail.driverAddress) {
+          var hint = node('small', 'Chinese address (for your driver) ', 'trip-driver-address');
+          var addressText = node('span', detail.driverAddress);
+          addressText.lang = 'zh-CN';
+          hint.append(addressText);
+          dd.append(hint);
+        }
+        row(dl, label, dd);
+      }
+      addressRow(t('Pickup location', '上车地点'), trip.originAddress, trip.originNameEn, origin);
+      addressRow(t('Drop-off location', '下车地点'), trip.destAddress, trip.destNameEn, dest);
       var initialVehicle = trip.estimate && trip.estimate.vehicleType !== trip.vehicleType && vehicleNames[trip.estimate.vehicleType];
       var estimateLabel = t('Initial estimate', '提交时预估价') + (initialVehicle ? ' · ' + initialVehicle[zh ? 1 : 0] : '');
       row(dl, estimateLabel, money(trip.estimate) || t('Manual quote', '需人工报价'));

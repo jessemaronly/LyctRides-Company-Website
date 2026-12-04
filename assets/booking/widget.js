@@ -258,6 +258,8 @@
     var suggestTimer = null;
     var suggestController = null;
     var suggestionCache = new Map();
+    var placeData = global.LyctBookingPlaces;
+    var placeDataReady = placeData.load();
 
     // Load the local directories independently of the network request for lead-time rules.
     if (global.LyctBookingApi) {
@@ -298,7 +300,7 @@
       if (initial && state.tab === 'airport' && !airports.some(function (a) { return a.id === state.airportId; })) {
         var airportPoint = state.airportDir === 'pickup' ? initial.origin : initial.dest;
         var match = airportPoint && airports.find(function (a) {
-          return a.nameEn === airportPoint.address || a.nameZh === airportPoint.address;
+          return a.nameEn === airportPoint.nameEn || a.nameEn === airportPoint.address || a.nameZh === airportPoint.address;
         });
         state.airportId = match ? match.id : '';
       }
@@ -337,9 +339,9 @@
       }
       return global.LyctBookingConcierge.chat({
         service: labels[getOrderType()],
-        pickup: state.date + ' ' + state.time + ' (GMT+8)',
+        pickup: formatJourneyTime(isoBj(state.date, state.time), pickup && airport ? airport.city : state.origin.city),
         returnAt: intercity && state.direction === 'ROUND_TRIP' && epochFromBj(state.returnDate, state.returnTime) > epochFromBj(state.date, state.time)
-          ? state.returnDate + ' ' + state.returnTime + ' (GMT+8)' : '',
+          ? formatJourneyTime(isoBj(state.returnDate, state.returnTime), state.dest.city) : '',
         originCity: cityLabel(pickup ? airport && airport.city : state.origin.city),
         destCity: state.tab === 'charter' && !intercity ? '' : cityLabel(dropoff ? airport && airport.city : state.dest.city)
       });
@@ -518,6 +520,7 @@
       var inputId = uid + '-' + roleKey;
       var listId = uid + '-' + roleKey + '-list';
       var addressCityPicker = separateCity ? '' : renderPicker(roleKey, obj.city, t(labelEn + ' city', labelCn + '城市'));
+      var driverAddress = !isZh() && placeData.containsChinese(obj.address) ? obj.address : '';
       return (
         '<div class="bw-col">' +
           '<label class="bw-label" for="' + inputId + '">' + escHtml(t(labelEn, labelCn)) + '</label>' +
@@ -526,11 +529,13 @@
             '<input id="' + inputId + '" class="bw-input" type="text" autocomplete="off" ' +
               'role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="' + listId + '" aria-required="true" ' +
               'data-addr-input="' + roleKey + '" ' +
-              'value="' + escHtml(obj.address || '') + '" ' +
+              'value="' + escHtml(t(obj.nameEn || obj.address, obj.address) || '') + '" ' +
               'placeholder="' + escHtml(t(placeholderEn, placeholderCn)) + '" />' +
             '<ul class="bw-address-results" id="' + listId + '" role="listbox" hidden></ul>' +
           '</div>' +
           '<small class="bw-search-status" role="status"></small>' +
+          (driverAddress ? '<small class="bw-driver-address">Chinese address (for your driver) <span lang="zh-CN">' +
+            escHtml(driverAddress) + '</span></small>' : '') +
         '</div>'
       );
     }
@@ -794,6 +799,7 @@
       var city = cityChoice(item.city);
       state[role] = {
         address: item.address || item.name || '',
+        nameEn: item.nameEn || (!placeData.containsChinese(item.name) ? item.name : '') || '',
         city: city ? city.value : state[role].city,
         lat: typeof item.lat === 'number' ? item.lat : null,
         lng: typeof item.lng === 'number' ? item.lng : null,
@@ -963,70 +969,149 @@
           pickSuggestion(role, items[index]);
           container.querySelector('[data-addr-input="' + role + '"]').focus({ preventScroll: true });
         }
-        var status = input.parentElement.nextElementSibling;
+        var column = input.parentElement.parentElement;
+        var status = column.querySelector('.bw-search-status');
+        var queryInput, composing = false;
         function queueSuggestions(event) {
           var q = input.value.trim();
-          Object.assign(state[role], { address: input.value, lat: null, lng: null, fromSuggestion: false });
+          var inComposition = composing || event.isComposing;
+          if (event.type === 'input' && !inComposition && q === queryInput) return;
+          queryInput = inComposition ? null : q;
+          Object.assign(state[role], { address: input.value, nameEn: '', lat: null, lng: null, fromSuggestion: false });
+          var previousDriver = column.querySelector('.bw-driver-address');
+          if (previousDriver) previousDriver.remove();
           close();
+          items = [];
           status.textContent = '';
           clearTimeout(suggestTimer);
           if (suggestController) suggestController.abort();
-          if (q.length < 2 || event.isComposing || !global.LyctBookingApi) return;
+          if (q.length < 2 || inComposition || !global.LyctBookingApi) return;
+          var imeCommit = event.type === 'compositionend' || event.inputType === 'insertCompositionText';
+          var latinQuery = /\p{Script=Latin}/u.test(q) && !placeData.containsChinese(q);
 
           var selectedCity = state[role].city;
           var city = cityChoice(selectedCity);
           var station = railwayStationQuery(q, city);
           var cacheKey = JSON.stringify([selectedCity, q]);
+          var cached = suggestionCache.get(cacheKey) || {};
+          var local = isZh() ? [] : placeData.landmarks(q, selectedCity);
+          var fast = cached.fast || [];
+          var supplement = cached.supplement || [];
+          var searchHongKong = isHongKong(selectedCity);
+          var outstanding = Number(!cached.fast) + Number(searchHongKong && !cached.supplement);
+          var throttled = false;
+          suggestController = new AbortController();
+          var signal = suggestController.signal;
+
           function isCurrent() {
-            return document.activeElement === input && input.value.trim() === q && state[role].city === selectedCity;
+            return !signal.aborted && document.activeElement === input &&
+              input.value.trim() === q && state[role].city === selectedCity;
           }
-          function showPlaces(places) {
-            var exact = station && places.find(function (place) {
-              return place.name === station.keyword && cityChoice(place.city) === city;
-            });
-            items = exact ? [exact].concat(places.filter(function (place) { return place !== exact; })).slice(0, 6) : places.slice(0, 6);
-            if (!items.length) return;
+
+          function showPlaces() {
+            var primary = placeData.merge(local, fast).slice(0, 6);
+            var sorted = placeData.merge(primary, supplement, true);
+            if (active >= 0) sorted = placeData.merge(items, sorted);
+            items = sorted.slice(0, 12);
+            status.textContent = '';
+            if (throttled) status.textContent = t('Too many searches, please wait a moment', '搜索过于频繁，请稍等片刻');
+            if (!items.length) {
+              if (!outstanding && !throttled && !isZh()) {
+                status.append(document.createTextNode("Can't find it? Paste the Chinese address from your hotel booking, or "));
+                var link = document.createElement('a');
+                link.href = quoteChannel().url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'ask our concierge on WhatsApp';
+                status.append(link, '.');
+              }
+              return;
+            }
+            var scrollTop = list.scrollTop;
             list.innerHTML = items.map(function (item, i) {
-              var placeCity = cityChoice(item.city);
-              var prefix = placeCity ? t(placeCity.en, placeCity.zh) : item.city;
-              var label = item === exact ? t(station.label, item.name) : item.name || item.address;
-              return '<li id="' + list.id + '-' + i + '" role="option" data-index="' + i + '" aria-selected="false">' +
-                '<strong>' + escHtml(label) + '</strong><small>' +
-                escHtml([prefix, item.address].filter(Boolean).join(' · ')) + '</small></li>';
+              var placeCity = cityChoice(item.city) || city;
+              var prefix = placeCity ? t(placeCity.en, placeCity.zh) : t('Selected service area', '所选服务区域');
+              var label = t(item.nameEn || item.name, item.name) || item.address;
+              var subtitle = isZh() ? [prefix, item.address].filter(Boolean).join(' · ') :
+                [placeData.districtLabel(item), prefix].filter(Boolean).join(', ');
+              return '<li id="' + list.id + '-' + i + '" role="option" data-index="' + i + '" aria-selected="' +
+                (i === active) + '">' + '<strong' + (placeData.containsChinese(label) ? ' lang="zh-CN"' : '') + '>' +
+                escHtml(label) + '</strong><small>' + escHtml(subtitle) + '</small></li>';
             }).join('');
             list.hidden = false;
+            list.scrollTop = scrollTop;
             positionChoices(list, input);
             input.setAttribute('aria-expanded', 'true');
           }
 
-          if (suggestionCache.has(cacheKey)) {
-            showPlaces(suggestionCache.get(cacheKey));
-            return;
+          function remember(field, places) {
+            if (!suggestionCache.has(cacheKey) && suggestionCache.size >= 50) {
+              suggestionCache.delete(suggestionCache.keys().next().value);
+            }
+            cached[field] = places;
+            suggestionCache.set(cacheKey, cached);
           }
+
+          function getResults(field, search) {
+            search.then(function (data) {
+              if (!isCurrent()) return;
+              var places = data && Array.isArray(data.places) ? data.places : [];
+              if (field === 'fast') {
+                var exact = station && places.find(function (place) {
+                  return place.name === station.keyword && cityChoice(place.city) === city;
+                });
+                fast = exact ? [Object.assign({}, exact, { nameEn: station.label })]
+                  .concat(places.filter(function (place) { return place !== exact; })) : places;
+              } else {
+                supplement = places;
+              }
+              remember(field, field === 'fast' ? fast : supplement);
+            }).catch(function (err) {
+              if (err.status === 429) throttled = true;
+            }).then(function () {
+              if (!isCurrent()) return;
+              outstanding -= 1;
+              showPlaces();
+            });
+          }
+
+          showPlaces();
+          if (!isZh() && !local.length) {
+            placeDataReady.then(function () {
+              if (!isCurrent()) return;
+              local = placeData.landmarks(q, selectedCity);
+              if (local.length) showPlaces();
+            });
+          }
+          if (!outstanding) return;
           suggestTimer = setTimeout(function () {
             if (!isCurrent()) return;
-            suggestController = new AbortController();
-            var signal = suggestController.signal;
-            global.LyctBookingApi.suggest(station ? station.keyword : q, selectedCity, signal, city && city.en)
-              .then(function (data) {
-                if (signal.aborted || !isCurrent()) return;
-                var places = data && Array.isArray(data.places) ? data.places : [];
-                if (suggestionCache.size >= 50) suggestionCache.delete(suggestionCache.keys().next().value);
-                suggestionCache.set(cacheKey, places);
-                showPlaces(places);
-              }).catch(function (err) {
-                if (!signal.aborted && isCurrent() && err.status === 429) {
-                  status.textContent = t('Too many searches, please wait a moment', '搜索过于频繁，请稍等片刻');
-                }
-              });
-          }, 300);
+            if (!cached.fast) {
+              getResults('fast', global.LyctBookingApi.suggest(station ? station.keyword : q, selectedCity, signal, city && city.en));
+            }
+            if (searchHongKong && !cached.supplement) {
+              getResults('supplement', global.LyctBookingApi.suggestHongKong(q, selectedCity, signal));
+            }
+          }, !imeCommit && latinQuery ? 150 : 300);
         }
         input.addEventListener('input', queueSuggestions);
-        input.addEventListener('compositionend', queueSuggestions);
-        input.addEventListener('blur', close);
+        input.addEventListener('compositionstart', function () { composing = true; });
+        input.addEventListener('compositionend', function (event) {
+          composing = false;
+          queueSuggestions(event);
+        });
+        input.addEventListener('blur', function () {
+          queryInput = null;
+          close();
+        });
         input.addEventListener('keydown', function (e) {
           if (list.hidden || e.isComposing || e.keyCode === 229) return;
-          if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (suggestController) suggestController.abort();
+            close();
+            return;
+          }
           if (e.key === 'Enter' && active >= 0) { e.preventDefault(); select(active); return; }
           if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
           e.preventDefault();
@@ -1065,54 +1150,45 @@
       var orderType = getOrderType();
       var isIntercity = orderType === 'INTERCITY_TRIP';
       var originObj, destObj = null;
+      function addressPoint(point, city) {
+        var result = {
+          address: (point.address || '').trim(),
+          city: point.city || city || '',
+          lat: point.lat,
+          lng: point.lng,
+        };
+        if (point.nameEn) result.nameEn = point.nameEn;
+        return result;
+      }
 
       if (state.tab === 'airport') {
         var ap = airports.find(function (a) { return a.id === state.airportId; });
         if (!ap) return showError(t('Please select an airport.', '请选择机场。'));
         var apPoint = {
-          address: isZh() ? ap.nameZh : ap.nameEn,
+          address: ap.nameZh,
+          nameEn: ap.nameEn,
           city: ap.city,
           lat: typeof ap.lat === 'number' ? ap.lat : null,
           lng: typeof ap.lng === 'number' ? ap.lng : null,
         };
         if (state.airportDir === 'pickup') {
           originObj = apPoint;
-          destObj = {
-            address: (state.dest.address || '').trim(),
-            city: state.dest.city || ap.city,
-            lat: state.dest.lat,
-            lng: state.dest.lng,
-          };
+          destObj = addressPoint(state.dest, ap.city);
           if (!destObj.address) return showError(t('Please enter your drop-off address.', '请填写下车地点。'));
         } else {
-          originObj = {
-            address: (state.origin.address || '').trim(),
-            city: state.origin.city || ap.city,
-            lat: state.origin.lat,
-            lng: state.origin.lng,
-          };
+          originObj = addressPoint(state.origin, ap.city);
           destObj = apPoint;
           if (!originObj.address) return showError(t('Please enter your pickup address.', '请填写上车地点。'));
         }
       } else {
-        originObj = {
-          address: (state.origin.address || '').trim(),
-          city: state.origin.city || '',
-          lat: state.origin.lat,
-          lng: state.origin.lng,
-        };
+        originObj = addressPoint(state.origin, '');
         if (!originObj.address) return showError(t('Please enter a pickup location.', '请填写上车地点。'));
         if (!originObj.city) return showError(t('Please select a city.', '请选择城市。'));
         if (isIntercity && (originObj.lat == null || originObj.lng == null)) {
           return showError(t('Select a suggested pickup for online pricing, or ask our concierge for a quote below.', '在线估价需选择联想的上车地点。找不到可直接点「人工询价」。'));
         }
         if (state.tab === 'city' || isIntercity) {
-          destObj = {
-            address: (state.dest.address || '').trim(),
-            city: state.dest.city || '',
-            lat: state.dest.lat,
-            lng: state.dest.lng,
-          };
+          destObj = addressPoint(state.dest, '');
           if (!destObj.address) return showError(t('Please enter a drop-off location.', '请填写下车地点。'));
           if (!destObj.city) return showError(t('Please select a destination city.', '请选择目的地城市。'));
           if (isIntercity && (destObj.lat == null || destObj.lng == null)) {

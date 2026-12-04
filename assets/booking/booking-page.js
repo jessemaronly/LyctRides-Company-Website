@@ -227,6 +227,7 @@
       estimatedKm: null,
       vehicles: [],
       supportsTripView: false,
+      borderCrossingId: null,
       selectedType: null,
 
       modifyOpen: false,
@@ -398,10 +399,58 @@
     }
 
     var cities = new Map();
+    var places = global.LyctBookingPlaces;
     global.LyctBookingWidget.cityDirectory().then(function (directory) {
       cities = directory;
+      var compactRoute = root.querySelector('.bk-summary__route');
+      if (compactRoute) compactRoute.textContent = routeText();
       refreshConciergeLinks();
     });
+    places.load().then(function () {
+      var border = root.querySelector('[data-bk-border]');
+      if (border) border.innerHTML = borderDetails(selectedVehicle());
+    });
+
+    function cityLabel(city) {
+      var item = city && (cities.get(city) || cities.get(places.cityKey(city)) ||
+        Array.from(cities.values()).find(function (entry) { return places.cityKey(entry.value) === places.cityKey(city); }));
+      return item ? t(item.en, item.zh) : '';
+    }
+
+    function pointDisplay(point, role) {
+      var fallback = role === 'origin' ? 'Pickup location' : 'Drop-off location';
+      return places.display(point, cityLabel(point.city) || fallback, isZh());
+    }
+
+    function routeText() {
+      return [pointDisplay(state.draft.origin, 'origin').label,
+        state.draft.dest && pointDisplay(state.draft.dest, 'dest').label].filter(Boolean).join(' → ');
+    }
+
+    function driverAddressHtml(point) {
+      var detail = places.display(point, '', isZh());
+      return detail.driverAddress ? '<small class="bk-driver-address">Chinese address (for your driver) <span lang="zh-CN">' +
+        esc(detail.driverAddress) + '</span></small>' : '';
+    }
+
+    function receiptPlace(label, point, role) {
+      if (!point.address) return '';
+      return '<div><dt>' + esc(label) + '</dt><dd>' +
+        esc(pointDisplay(point, role).label) + driverAddressHtml(point) + '</dd></div>';
+    }
+
+    function borderDetails(vehicle) {
+      if (!vehicle || !vehicle.borderNote) return '';
+      var cross = places.borderInfo(state.borderCrossingId, isZh());
+      if (!cross) {
+        return chatLink('class="bk-border-help"', t('Ask our concierge about the border crossing', '向客服咨询过关安排'));
+      }
+      return '<section class="bk-detail-section"><details><summary>' + esc(t('Border crossing', '跨境过关')) + '</summary><dl>' +
+        '<dt>' + esc(t('Port', '口岸')) + '</dt><dd>' + esc(cross.port) + '</dd>' +
+        '<dt>' + esc(t('Documents', '证件')) + '</dt><dd>' + esc(cross.documents) + '</dd>' +
+        '<dt>' + esc(t('Estimated crossing time', '预计过关时间')) + '</dt><dd>' + esc(cross.duration) + '</dd>' +
+        '<dt>' + esc(t('Border inspection', '查验方式')) + '</dt><dd>' + esc(cross.inspection) + '</dd></dl></details></section>';
+    }
 
     function refreshConciergeLinks() {
       root.querySelectorAll('[data-bk-chat], [data-fare-chat]').forEach(function (link) {
@@ -414,16 +463,12 @@
       var v = selectedVehicle();
       var service = ORDER_TYPE_LABELS[c ? c.orderType : effectiveOrderType()];
       var returnTime = c ? c.returnTime : state.draft.returnTime;
-      function city(name) {
-        var entry = name && (cities.get(name) || cities.get(name.replace(/市$/, '')));
-        return entry ? t(entry.en, entry.zh) : '';
-      }
       return {
         service: service ? t(service[0], service[1]) : '',
         pickup: formatBjDisplay(c ? c.useTime : state.draft.useTime, c ? c.originCity : state.draft.origin.city),
         returnAt: returnTime ? formatBjDisplay(returnTime, c ? c.destCity : state.draft.dest && state.draft.dest.city) : '',
-        originCity: city(c ? c.originCity : state.draft.origin.city),
-        destCity: city(c ? c.destCity : state.draft.dest && state.draft.dest.city),
+        originCity: cityLabel(c ? c.originCity : state.draft.origin.city),
+        destCity: cityLabel(c ? c.destCity : state.draft.dest && state.draft.dest.city),
         vehicle: c ? c.vehicleName : v && v.name,
         passengers: c ? c.passengerCount : state.form.passengerCount,
         bags: c ? c.luggageCount : state.form.luggageCount,
@@ -487,6 +532,10 @@
       if (match) selectVehicle(match.dataset.fitVehicle, '#bk-pax');
     });
 
+    function quotePoint(point) {
+      return { city: point.city, address: point.address, lat: point.lat, lng: point.lng };
+    }
+
     function loadQuote() {
       var seq = ++quoteSeq;
       // Codex P2-4: clear stale vehicles/selection while re-quoting so failed/in-flight quote cannot submit old price
@@ -495,12 +544,13 @@
       state.submitError = null;
       state.vehicles = [];
       state.selectedType = null;
+      state.borderCrossingId = null;
       render();
       var payload = {
         orderType: effectiveOrderType(),
         useTime: state.draft.useTime,
-        origin: state.draft.origin,
-        dest: state.draft.dest || undefined,
+        origin: quotePoint(state.draft.origin),
+        dest: state.draft.dest ? quotePoint(state.draft.dest) : undefined,
         direction: state.draft.direction || 'ONE_WAY',
         returnTime: state.draft.returnTime || null,
         lang: isZh() ? 'cn' : 'en',
@@ -523,6 +573,7 @@
             return stageRank(a) - stageRank(b);
           }) : [];
           state.supportsTripView = res && res.supportsTripView === true;
+          state.borderCrossingId = res && res.borderCrossingId;
           if (preferredType && state.vehicles.some(function (v) { return v.vehicleType === preferredType; })) {
             state.selectedType = preferredType;
           } else {
@@ -583,7 +634,12 @@
             '<div><dt>' + esc(t('Service Type', '用车类型')) + '</dt><dd>' + esc(t(typeLbl[0], typeLbl[1])) + '</dd></div>' +
             '<div><dt>' + esc(t('Pickup Time', '用车时间')) + '</dt><dd>' + esc(formatBjDisplay(c.useTime, c.originCity)) + '</dd></div>' +
             (c.returnTime ? '<div><dt>' + esc(t('Return pickup', '返程用车时间')) + '</dt><dd>' + esc(formatBjDisplay(c.returnTime, c.destCity)) + '</dd></div>' : '') +
-            '<div><dt>' + esc(t('Route', '行程')) + '</dt><dd>' + esc(c.originAddress + (c.destAddress ? ' → ' + c.destAddress : '')) + '</dd></div>' +
+            receiptPlace(t('Pickup location', '上车地点'), {
+              address: c.originAddress, city: c.originCity, nameEn: c.originNameEn
+            }, 'origin') +
+            receiptPlace(t('Drop-off location', '下车地点'), {
+              address: c.destAddress, city: c.destCity, nameEn: c.destNameEn
+            }, 'dest') +
             '<div><dt>' + esc(t('Vehicle', '所选车型')) + '</dt><dd>' + esc(c.vehicleName) + '</dd></div>' +
             '<div><dt>' + esc(t('Estimated Fare', '预估价格')) + '</dt><dd class="bk-price-num">' + esc(priceText) + fxHtml(c.total, c.currency) + '</dd></div>' +
           '</dl>' +
@@ -708,7 +764,14 @@
 
       // 3. Price Breakdown with Dotted Leaders (Blacklane image_8.png)
       var lines = (v && Array.isArray(v.feeLines)) ? v.feeLines.map(function (ln) {
-        var info = global.LyctBookingFees.formatLineLabel(ln, lang);
+        var priceLine = ln;
+        if (!isZh() && ln.param && ln.param.type === 'route') {
+          priceLine = Object.assign({}, ln, { param: Object.assign({}, ln.param, {
+            origin: cityLabel(ln.param.origin) || pointDisplay(state.draft.origin, 'origin').label,
+            dest: cityLabel(ln.param.dest) || (state.draft.dest && pointDisplay(state.draft.dest, 'dest').label)
+          }) });
+        }
+        var info = global.LyctBookingFees.formatLineLabel(priceLine, lang);
         return (
           '<div class="bk-breakdown-row">' +
             '<span>' + esc(info.title) + (info.detail ? ' <span style="color:var(--lyct-muted);font-size:13px;">(' + esc(info.detail) + ')</span>' : '') + '</span>' +
@@ -728,7 +791,7 @@
           '<ul class="bk-breakdown-notes">' + notes + '</ul>' +
         '</details></section>';
 
-      return showroomHtml + breakdownHtml + includedHtml;
+      return showroomHtml + breakdownHtml + '<div data-bk-border>' + borderDetails(v) + '</div>' + includedHtml;
     }
 
     function requiresEmail(person) {
@@ -833,7 +896,8 @@
       var v = selectedVehicle();
       var ot = effectiveOrderType();
       var typeLbl = ORDER_TYPE_LABELS[ot] || [ot, ot];
-      var routeText = state.draft.origin.address + (state.draft.dest ? ' → ' + state.draft.dest.address : '');
+      var originDriver = driverAddressHtml(state.draft.origin);
+      var destDriver = state.draft.dest ? driverAddressHtml(state.draft.dest) : '';
 
       var priceModalHtml = '';
       if (state.priceModal) {
@@ -858,7 +922,7 @@
         '<div class="bk-top-pills">' +
           '<button type="button" class="bk-glass-pill" data-bk-modify aria-expanded="' + state.modifyOpen + '">' +
             '<span class="bk-glass-pill__muted">' + esc(t(typeLbl[0], typeLbl[1])) + '</span>' +
-            '<strong class="bk-summary__route">' + esc(routeText) + '</strong>' +
+            '<strong class="bk-summary__route">' + esc(routeText()) + '</strong>' +
           '</button>' +
           '<button type="button" class="bk-glass-pill" data-bk-modify aria-expanded="' + state.modifyOpen + '">' +
             '<span>' + esc(formatBjDisplay(state.draft.useTime, state.draft.origin.city)) +
@@ -867,6 +931,7 @@
             '<span class="bk-glass-pill__muted">' + esc(state.modifyOpen ? t('Close', '收起') : t('Edit', '修改')) + '</span>' +
           '</button>' +
         '</div>' +
+        ((originDriver || destDriver) ? '<div class="bk-route-addresses">' + originDriver + destDriver + '</div>' : '') +
         '<div id="bk-modify-host" class="bk-modify-host"' + (state.modifyOpen ? '' : ' hidden') + '></div>' +
 
         // Main 2-column Layout
@@ -1408,6 +1473,8 @@
             useTime: payload.useTime,
             returnTime: payload.returnTime,
             originAddress: payload.origin.address,
+            originNameEn: payload.origin.nameEn,
+            destNameEn: payload.dest && payload.dest.nameEn,
             passengerCount: payload.passengerCount,
             luggageCount: payload.luggageCount,
             originCity: payload.origin.city,

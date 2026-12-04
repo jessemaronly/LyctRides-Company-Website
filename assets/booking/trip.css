@@ -36,3 +36,9 @@
   .trip-page dt { flex: 0 1 auto; max-width: 42%; }
   .trip-feedback:not(:empty) { flex-basis: 100%; text-align: end; }
 }
+
+.trip-driver-address {
+  display: block;
+  color: var(--lyct-muted);
+  font-size: .8rem;
+}

@@ -307,6 +307,7 @@ class BookingInteractions(unittest.TestCase):
         responses = [
             {"bookingNo": "WEB-TEST", "state": "QUOTED_PENDING", "useTime": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
              "orderType": "CITY_TRIP", "vehicleType": "BUSINESS_MPV_7", "originCity": "广州",
+             "originAddress": "珠江新城测试地址", "originNameEn": "QA office",
              "estimate": {"total": 600, "currency": "CNY"}, "quote": {"total": 680, "currency": "CNY"}},
             {"bookingNo": "WEB-TEST", "state": "CONVERTED", "order": {"state": "ASSIGNED", "publicNo": "TRIP-TEST"}},
         ]
@@ -324,6 +325,8 @@ class BookingInteractions(unittest.TestCase):
         p.goto(self.base + "/trip.html#" + token)
         expect(p.get_by_role("heading", name="Quote ready to confirm")).to_be_visible()
         expect(p.locator("dl")).to_contain_text("Guangzhou")
+        expect(p.locator("dl")).to_contain_text("QA office")
+        expect(p.locator(".trip-driver-address")).to_have_text("Chinese address (for your driver) 珠江新城测试地址")
         expect(p.locator("dl")).to_contain_text("680")
         reply = urlsplit(p.get_by_role("link", name="Reply to the quote on WhatsApp").get_attribute("href"))
         self.assertEqual((reply.hostname, reply.path), ("wa.me", "/8615822918415"))
@@ -725,7 +728,8 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(queries[-1], "广州南站")
         self.assertEqual(results.all_text_contents()[1:3], ["广州南站地上停车场", "广州南站"])
         results.first.click()
-        expect(address).to_have_value("地图返回的站点地址")
+        expect(address).to_have_value("Guangzhou South Railway Station")
+        expect(p.locator('.bw-driver-address')).to_contain_text('地图返回的站点地址')
 
         places.pop()  # The map no longer contains the station in the selected city.
         for term, keyword in [("GUANGZHOU SOUTH RAILWAY STATION", "广州南站"),
@@ -735,6 +739,77 @@ class BookingInteractions(unittest.TestCase):
             expect(results.first).to_have_text("广州南站地上停车场")
             self.assertEqual(queries[-1], keyword)
             self.assertFalse(any("Railway Station" in label for label in results.all_text_contents()))
+
+    def test_hong_kong_supplement_preserves_highlight_and_driver_address(self):
+        p = self.page
+        seen = []
+        def capture_fast(route):
+            seen.append(route.request.url)
+            route.fulfill(json={"places": [
+                {"name": "半岛酒店停车场", "address": "中间道", "city": "香港", "lat": 22.29251, "lng": 114.1768},
+                {"name": "香港半岛酒店", "address": "尖沙咀梳士巴利道22号", "city": "香港", "lat": 22.2924, "lng": 114.1767},
+                {"name": "Peninsula Boutique", "address": "Hotel arcade", "city": "香港", "lat": 22.2925, "lng": 114.1768},
+            ]})
+        def capture_supplement(route):
+            p.evaluate("""() => {
+              const input = document.querySelector('[data-addr-input=origin]');
+              input.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowDown', bubbles:true, cancelable:true}));
+              input.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowDown', bubbles:true, cancelable:true}));
+            }""")
+            route.fulfill(json={"places": [
+                {"name": "香港半島酒店", "nameEn": "The Peninsula Hong Kong", "districtEn": "Yau Tsim Mong",
+                 "address": "香港尖沙咀梳士巴利道22號", "city": "香港", "lat": 22.2925, "lng": 114.1768}
+            ]})
+        p.route("**/api/public/client-rates/address-suggestions?*", capture_fast)
+        p.route("**/api/public/client-rates/hong-kong-address-suggestions?*", capture_supplement)
+        p.goto(self.base + "/?mock=off")
+        p.locator('[data-tab=city]').click()
+        picker = p.locator('[data-picker=origin]')
+        picker.locator('button').click()
+        picker.get_by_role('combobox').fill('Hong Kong')
+        picker.get_by_role('option', name='Hong Kong').click()
+        p.evaluate("""() => {
+          const supplement = LyctBookingApi.suggestHongKong.bind(LyctBookingApi);
+          LyctBookingApi.suggestHongKong = async (...args) => {
+            await new Promise(resolve => setTimeout(resolve, 700));
+            return supplement(...args);
+          };
+        }""")
+        search = p.locator('[data-addr-input=origin]')
+        search.fill('Peninsula')
+        results = p.locator('.bw-address-results:visible [role=option]')
+        expect(results.nth(1)).to_contain_text('香港半岛酒店')
+        expect(results.nth(1)).to_contain_text('The Peninsula Hong Kong')
+        expect(results.nth(1)).to_contain_text('Yau Tsim Mong, Hong Kong')
+        expect(results.nth(1)).to_have_attribute('aria-selected', 'true')
+        expect(results).to_have_count(3)
+        expect(results.nth(0)).to_contain_text('半岛酒店停车场')
+        expect(results.nth(2)).to_contain_text('Peninsula Boutique')
+        self.assertEqual(parse_qs(urlsplit(seen[0]).query)['source'], ['website'])
+        search.press('Enter')
+        expect(search).to_have_value('The Peninsula Hong Kong')
+        expect(p.locator('.bw-driver-address')).to_have_text('Chinese address (for your driver) 尖沙咀梳士巴利道22号')
+
+    def test_operational_landmark_matches_punctuation_before_network(self):
+        p = self.page
+        p.route("**/data/booking-places.json?*", lambda route: route.fulfill(json={"landmarks": [
+            {"name": "验收地址", "address": "验收区甲路一号", "nameEn": "QA Center", "aliases": ["QA Building"],
+             "city": "广州", "district": "天河区", "lat": 23.1, "lng": 113.2}
+        ]}))
+        p.route("**/api/public/client-rates/address-suggestions?*", lambda route: route.fulfill(json={"places": []}))
+        p.goto(self.base + "/?mock=off")
+        p.locator('[data-tab=city]').click()
+        address = p.locator('[data-addr-input=origin]')
+        address.fill('Q.A. building')
+        result = p.locator('.bw-address-results:visible [role=option]').first
+        expect(result).to_contain_text('QA Center')
+        expect(result).to_contain_text('Tianhe District, Guangzhou')
+        result.click()
+        expect(address).to_have_value('QA Center')
+        address.fill('Missing English address')
+        help_link = p.get_by_role('link', name='ask our concierge on WhatsApp')
+        expect(help_link).to_be_visible()
+        self.assertEqual(urlsplit(help_link.get_attribute('href')).hostname, "wa.me")
 
     def test_intercity_without_map_result_can_request_a_quote(self):
         p = self.page
@@ -1198,7 +1273,7 @@ class BookingInteractions(unittest.TestCase):
         p.locator('[data-pick-date$="-15"]').click()
         p.locator('[data-pick-time="10:00"]').click()
         expect(returning).to_contain_text("18,")
-        expect(returning).to_contain_text("14:00")
+        expect(returning).to_contain_text("2:00 PM")
         outbound.click()
         p.locator('[data-pick-date$="-20"]').click()
         # The old return must disappear even if the passenger keeps the pickup time.
@@ -1212,7 +1287,7 @@ class BookingInteractions(unittest.TestCase):
         p.keyboard.press("Escape")
         expect(returning).to_contain_text("20,")
         expect(returning).to_contain_text("Select a time")
-        expect(returning).not_to_contain_text("09:00")
+        expect(returning).not_to_contain_text("9:00 AM")
         # An incomplete return on an earlier day must also be cleared on departure edits.
         outbound.click()
         p.locator('[data-pick-date$="-21"]').click()
