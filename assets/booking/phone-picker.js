@@ -56,8 +56,25 @@
     return text;
   }
 
+  function toE164(dial, raw, exact) {
+    var digits = compactNumber(raw, dial, exact);
+    // An explicit international prefix has already been separated by the picker.
+    if (exact && /^\d+$/.test(digits)) return dial + digits;
+    if (digits.indexOf('00') === 0) return '+' + digits.slice(2);
+    if (digits.charAt(0) === '+') return digits;
+    if (!/^\+[1-9]\d*$/.test(dial)) return '';
+    if (dial === '+86') return dial + digits.replace(/^0(?=10|[2-9])/, '');
+    if (dial === '+7' && /^8\d{10}$/.test(digits)) return dial + digits.slice(1);
+    if (dial === '+375' && /^80\d{9}$/.test(digits)) return dial + digits.slice(2);
+    if (dial === '+36' && /^06\d{8,9}$/.test(digits)) return dial + digits.slice(2);
+    if (dial === '+993' && /^8\d{8}$/.test(digits)) return dial + digits.slice(1);
+    // These numbering plans include an initial zero in the international subscriber number.
+    if (['+39','+225','+229','+241','+242','+378'].includes(dial)) return dial + digits;
+    return dial + digits.replace(/^0/, '');
+  }
+
   function load() {
-    if (!promise) promise = fetch('/data/dial-codes.json?v=20261204locale').then(function (response) {
+    if (!promise) promise = fetch('/data/dial-codes.json?v=20261204examples').then(function (response) {
       if (!response.ok) throw new Error('Country codes unavailable');
       return response.json();
     }).then(function (data) { countries = data; return data; }).catch(function (error) {
@@ -284,7 +301,7 @@
     if (opened && opened.host.isConnected) opened.position();
   });
   window.LyctPhonePicker = {
-    attach: attach, compactNumber: compactNumber, getDefault: getDefault, placeholder: placeholder,
+    attach: attach, toE164: toE164, getDefault: getDefault, placeholder: placeholder,
     loadDefault: function (zh) {
       var region = browserRegion();
       if (!region || regionInfo(region)) return Promise.resolve(getDefault(zh));

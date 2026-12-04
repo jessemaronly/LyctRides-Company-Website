@@ -82,18 +82,7 @@
     }
   }
 
-  function toE164(dial, raw, exact) {
-    var digits = global.LyctPhonePicker.compactNumber(raw, dial, exact);
-    // An explicit international prefix has already been separated by the picker.
-    if (exact && /^\d+$/.test(digits)) return dial + digits;
-    if (digits.indexOf('00') === 0) return '+' + digits.slice(2);
-    if (digits.charAt(0) === '+') return digits;
-    if (!/^\+[1-9]\d*$/.test(dial)) return '';
-    if (dial === '+86') return dial + digits.replace(/^0(?=10|[2-9])/, '');
-    // These numbering plans include an initial zero in the international subscriber number.
-    if (['+39','+225','+229','+241','+242','+378'].includes(dial)) return dial + digits;
-    return dial + digits.replace(/^0/, '');
-  }
+  var toE164 = global.LyctPhonePicker.toE164;
 
   function displayPhone(dial, raw, exact) {
     var number = toE164(dial, raw, exact);
@@ -152,9 +141,12 @@
     return global.LyctBookingWidget.formatJourneyTime(iso, city) || '—';
   }
 
-  function paymentMessage() {
-    return t("No payment now. Once our concierge confirms your price, we'll email you a secure payment link.",
-      '现在无需付款。客服确认价格后，会通过邮件发送付款链接。');
+  function paymentMessage(hasEmail) {
+    return hasEmail
+      ? t("No payment now. Once our concierge confirms your price, we'll email you a secure payment link.",
+        '现在无需付款。客服确认价格后，会通过邮件发送付款链接。')
+      : t("No payment now. Once our concierge confirms your price, we'll contact you to confirm where to email the payment link.",
+        '现在无需付款。客服确认价格后，会联系您确认接收付款链接的邮箱。');
   }
 
   // Seat groups, transparent vehicles and stage lighting from the client mini program.
@@ -630,7 +622,7 @@
           '<p class="bk-kicker">' + esc(t('REQUEST RECEIVED', '预约已提交')) + '</p>' +
           '<h1 class="ly-h1" style="color:var(--lyct-navy);margin:0 0 12px;">' + esc(t('Thank you. Your request is with our concierge.', '感谢您的预约，客服将尽快与您确认。')) + '</h1>' +
           '<p class="bk-confirmed__lead">' + esc(t('Our concierge will contact you by phone shortly to confirm your itinerary.', '客服将尽快通过电话联系您确认行程。')) + '</p>' +
-          '<p class="bk-confirmed__lead">' + esc(paymentMessage()) + '</p>' +
+          '<p class="bk-confirmed__lead">' + esc(paymentMessage(c.hasBookingEmail)) + '</p>' +
           (urgent ? '<p class="bk-confirmed__lead">' + esc(t('If you haven’t heard from us within 15 minutes, call ', '如 15 分钟内未接到客服电话，请致电 ')) +
             callLink() + esc(t(' or contact us on ', ' 或通过')) +
             chatLink('data-bk-chat', t('WhatsApp', '微信客服')) + t('.', '联系我们。') + '</p>' : '') +
@@ -797,6 +789,11 @@
         '</details></section>';
 
       return showroomHtml + breakdownHtml + '<div data-bk-border>' + borderDetails(v) + '</div>' + includedHtml;
+    }
+
+    function formPaymentMessage() {
+      var email = state.form.bookingFor === 'OTHER' ? state.form.bookerEmail : state.form.passengerEmail;
+      return paymentMessage(!isZh() || isValidEmail(email.trim()));
     }
 
     function requiresEmail(person) {
@@ -1056,7 +1053,7 @@
                 '<div class="bk-submit-summary"><div><b data-current-name aria-live="polite">' + esc(v ? v.name : t('Select a vehicle', '请先选择车型')) + '</b>' +
                   '<small>' + esc(t('Estimate · final price confirmed by our concierge', '预估价 · 以客服确认为准')) + '</small></div>' +
                   '<strong data-current-fare>' + summaryFare(v) + '</strong></div>' +
-                '<p class="bk-payment-note">' + esc(paymentMessage()) + '</p>' +
+                '<p class="bk-payment-note">' + esc(formPaymentMessage()) + '</p>' +
                 '<button type="submit" class="ly-btn ly-btn--primary ly-btn--lg bk-cta-sweep" style="width:100%;margin-top:12px;"' +
                   (state.submitting || state.loading || Boolean(state.quoteError) || !v ? ' disabled' : '') +
                   (state.submitting ? ' aria-busy="true"' : '') + '>' +
@@ -1267,6 +1264,9 @@
           else if (el.type === 'number') state.form[key] = el.value;
           else state.form[key] = el.value;
           if (key === 'flightNo') root.querySelector('#bk-flight-hint').textContent = flightHint(el.value);
+          if (key === 'bookerEmail' || key === 'passengerEmail') {
+            root.querySelector('.bk-payment-note').textContent = formPaymentMessage();
+          }
           if (RESUMABLE_FIELDS.includes(key)) saveProgress();
           if (key === 'passengerCount' || key === 'luggageCount') {
             var buttons = el.parentElement.querySelectorAll('[data-count-step]');
@@ -1486,6 +1486,7 @@
             destCity: payload.dest && payload.dest.city,
             destAddress: payload.dest ? payload.dest.address : '',
             vehicleName: vehicleName,
+            hasBookingEmail: Boolean((payload.booker || payload.passenger).email),
           };
           state.confirmed = conf;
           global.LyctTripLinks.remember(conf);

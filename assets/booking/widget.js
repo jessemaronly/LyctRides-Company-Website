@@ -148,7 +148,9 @@
     if (!Number.isFinite(epoch)) return '';
     var parts = bjPartsFromEpoch(epoch);
     var day = formatDisplayDate(parts.date);
-    if (!isZh()) {
+    if (isZh()) {
+      day = parts.year + '年' + day;
+    } else {
       day = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Shanghai' }).format(epoch) + ', ' + day;
     }
     return day + ' · ' + formatDisplayTime(parts.time) + ' (' + timeZoneLabel(city) + ', GMT+8)';

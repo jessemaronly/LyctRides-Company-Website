@@ -1120,6 +1120,77 @@ class BookingInteractions(unittest.TestCase):
         expect(page.locator("#bk-pphone")).to_have_attribute("placeholder", "07700 900123")
         expect(page.locator(".bk-stage-meta .bk-fx-estimate")).to_have_text("Charged in CNY")
 
+    def test_chinese_payment_copy_uses_the_booking_contacts_email(self):
+        p = self.page
+        p.add_init_script("localStorage.setItem('lyct-lang', 'zh-CN')")
+        neutral = '客服确认价格后，会联系您确认接收付款链接的邮箱。'
+        by_email = '客服确认价格后，会通过邮件发送付款链接。'
+        for for_other in (False, True):
+            with self.subTest(for_other=for_other):
+                p.goto(self.base + "/booking.html?mock=ok&new=1")
+                expect(p.locator('.bk-payment-note')).to_contain_text(neutral)
+                p.locator('#bk-pname').fill('测试旅客')
+                p.locator('#bk-pphone').fill('13800138000')
+                p.locator('#bk-flight').fill('CX123')
+                if for_other:
+                    p.locator('[data-booking-for=OTHER]').click()
+                    p.locator('#bk-pemail').fill('passenger@example.com')
+                    expect(p.locator('.bk-payment-note')).to_contain_text(neutral)
+                    p.locator('#bk-bname').fill('测试预订人')
+                    p.locator('#bk-bphone').fill('13800138009')
+                    p.locator('#bk-bemail').fill('invalid')
+                    expect(p.locator('.bk-payment-note')).to_contain_text(neutral)
+                    p.locator('#bk-bemail').fill('booker@example.com')
+                    expect(p.locator('.bk-payment-note')).to_contain_text(by_email)
+                for field in ('consentTerms', 'consentPrivacy'):
+                    p.locator(f'[data-f={field}]').check()
+                p.locator('#bk-submit-form [type=submit]').click()
+                copy = by_email if for_other else neutral
+                expect(p.locator('.bk-confirmed')).to_contain_text(copy, timeout=10000)
+                p.reload()
+                expect(p.locator('.bk-confirmed')).to_contain_text(copy)
+
+    def test_phone_examples_and_supported_national_prefixes_normalize(self):
+        p = self.page
+        p.goto(self.base + "/booking.html?mock=ok")
+        expect(p.locator('.bk-stage')).to_be_visible()
+        examples = p.evaluate("""async () => {
+          const data = await fetch('/data/dial-codes.json').then(r => r.json());
+          return Object.fromEntries(data.filter(row => row.example).map(row =>
+            [row.iso, LyctPhonePicker.toE164(row.dial, row.example)]));
+        }""")
+        self.assertGreater(len(examples), 230)
+        for iso, normalized in examples.items():
+            with self.subTest(iso=iso):
+                self.assertRegex(normalized, r"^\+[1-9]\d{6,14}$")
+        self.assertEqual({iso: examples[iso] for iso in ("AR", "BY", "HU", "KZ", "RU", "TM")}, {
+            "AR": "+5491123456789", "BY": "+375294911911", "HU": "+36201234567",
+            "KZ": "+77710009998", "RU": "+79123456789", "TM": "+99366123456",
+        })
+        self.assertEqual(p.evaluate("""() => [
+          ['+375', '8 029 491-19-11'], ['+36', '06 20 123 4567'], ['+7', '8 (771) 000 9998'],
+          ['+7', '8 (912) 345-67-89'], ['+993', '8 66 123456']
+        ].map(([dial, raw]) => LyctPhonePicker.toE164(dial, raw))"""),
+            [examples[iso] for iso in ("BY", "HU", "KZ", "RU", "TM")])
+
+    def test_chinese_full_trip_dates_include_the_year_but_picker_stays_compact(self):
+        p = self.page
+        p.add_init_script("localStorage.setItem('lyct-lang', 'zh-CN')")
+        p.clock.set_fixed_time(datetime(2026, 12, 31, tzinfo=timezone.utc))
+        pickup = '2027-01-02T18:45:00+08:00'
+        p.goto(self.base + "/booking.html?t=CITY_TRIP&at=" + pickup.replace('+','%2B') + "&o=Station&oc=广州&d=Hotel&mock=ok")
+        expect(p.locator('.bk-top-pills')).to_contain_text('2027年1月2日 · 18:45')
+        p.locator('[data-bk-modify]').first.click()
+        expect(p.locator('[data-open-panel=date]')).to_have_text('1月2日')
+        token = 'Y' * 64
+        p.route('**/website-bookings/trip', lambda route: route.fulfill(json={
+            'bookingNo': 'WEB-YEAR', 'state': 'QUOTED_PENDING', 'useTime': pickup, 'originCity': '广州',
+            'quote': {'total': 500, 'currency': 'CNY', 'expiresAt': '2027-01-01T10:30:00+08:00'},
+        }))
+        p.goto(self.base + '/trip.html#' + token)
+        expect(p.locator('dl')).to_contain_text('2027年1月2日 · 18:45')
+        expect(p.locator('dl')).to_contain_text('2027年1月1日 · 10:30')
+
     def test_border_guidance_uses_the_quoted_route_and_hides_for_local_rides(self):
         p = self.page
         route_id = "a82d7072-1e9a-47f5-9445-3db0ec51828b"
