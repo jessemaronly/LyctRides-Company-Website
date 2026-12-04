@@ -41,6 +41,11 @@
    - 广交会页用固定网址（如 `/canton-fair.html`），每届提前至少 2 个月上线；
    - 起价脚本取不到数就报错中止，绝不写入 ¥0 或空值；超过 90 天没刷新，`check:seo` 给出警告。
 
+### 用户已拍板（2026-12-04）
+
+- W2.6 复检 NEEDS-FIX 第 1 条选**做法 B**：隐私政策先改成能兑现的说法；供应商协议补个人信息和保密条款（做法 A）另外排期。
+- 英文品牌名全站统一成 `Lyctrides`，见下方「需要用户拍板」第 1 点。
+
 ### Claude 对回应的修正
 
 1. **中文样稿里有一处新事实**：车内备品写了「纸巾」，原页面没有。W2.7 前请运营确认，确认不了就删掉。
@@ -49,7 +54,12 @@
 
 ### 需要用户拍板
 
-1. **英文品牌名大小写**：`CLAUDE.md` 规定英文只写 `Lyctrides`，但 `DESIGN-TOKENS.md`、页面标题（`| LyctRides`）和首页署名「LyctRides, Since 2018」仍是大写 R。建议全站统一成 `Lyctrides`，首页署名一起改；公司法定名称不变。
+1. ~~英文品牌名大小写~~：**用户 2026-12-04 拍板，全站统一成 `Lyctrides`**，放进 W2.7 一起改。范围（PR #40 分支上约 25 个文件）：
+   - `scripts/sync-seo.js` 里的品牌常量和 `scripts/seo-pages.json` 的页面标题（`| LyctRides` → `| Lyctrides`）；
+   - 导航和 logo 的 `aria-label`、`alt`，`data/news.json`、`data/careers.json` 里的品牌名；
+   - 结构化数据 `Organization`：`name` 改成 `Lyctrides`，`legalName` 保持 `LyctRides Car Service Co., Ltd.`，并加 `alternateName`：`LyctRides`、`光年出行`，让搜索引擎知道是同一家公司；
+   - 首页署名改成「Lyctrides, Since 2018」，同步修订 `DESIGN-TOKENS.md` 第 1、8 节；
+   - **不改**：公司法定名称；logo 图片文件；`docs/` 下的历史记录；`zh-cn/` 下的页面（由脚本重新生成）。
 2. **中文样稿风格**：见回应文档第二节第 5 点，机场接送页 14 处改前改后对照。认可后 W2.7 铺开全站。
 3. **W3.0 门槛里的素材和数字**：首批实拍照片、3 个服务承诺数字。
 
@@ -59,7 +69,7 @@
 |---|---|---|
 | 1 | W2.6 按复检报告修 2 处 NEEDS-FIX（在 #40 上），Claude 复检后合并 #40 并上线 | Antigravity → Claude → 用户 |
 | 2 | 拍板上面 3 件事 | 用户 |
-| 3 | 并行：W2.7（全站文案，含服务页按钮）、W2.8 剩余部分（`book.html` 参数、联系表单预选）、W3.3（AI 爬虫、`llms.txt`、结构化数据、起价脚本） | Antigravity / Codex |
+| 3 | 并行：W2.7（全站文案，含服务页按钮和品牌名统一）、W2.8 剩余部分（`book.html` 参数、联系表单预选）、W3.3（AI 爬虫、`llms.txt`、结构化数据、起价脚本） | Antigravity / Codex |
 | 4 | W3.0 机场接送样板页，用户确认后做 W3.1、W3.2，再做 W3.4、W3.5 | Antigravity |
 
 ## 一、一句话
