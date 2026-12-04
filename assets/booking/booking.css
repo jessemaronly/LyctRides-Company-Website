@@ -1779,3 +1779,20 @@ html[lang^="zh"] .home-sec__label {
   text-decoration: underline;
   text-underline-offset: .16em;
 }
+
+
+.bk-fx-estimate {
+  display: block;
+  font-family: var(--font-body);
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--lyct-muted);
+}
+
+
+.bk-payment-note {
+  margin: 10px 0 0;
+  color: var(--lyct-muted);
+  font-size: .8rem;
+  line-height: 1.5;
+}

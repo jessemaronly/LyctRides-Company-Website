@@ -42,7 +42,8 @@ class BookingInteractions(unittest.TestCase):
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
-        context = self.browser.new_context()
+        context = self.browser.new_context(locale="en-CN")
+        context.route("https://data-api.ecb.europa.eu/**", lambda route: route.abort())
         self.addCleanup(context.close)
         self.page = context.new_page()
 
@@ -62,6 +63,7 @@ class BookingInteractions(unittest.TestCase):
         p.locator('.bw-submit-btn').click()
         p.locator('.bk-stage').wait_for()
         p.locator('#bk-pname').fill("Demo Passenger")
+        p.locator('#bk-pemail').fill('travel@example.com')
         p.locator('#bk-pphone').fill("13800138000")
         for field in ("consentTerms", "consentPrivacy"):
             p.locator(f'[data-f={field}]').check()
@@ -253,6 +255,7 @@ class BookingInteractions(unittest.TestCase):
         expect(terms.locator('#liability')).to_be_in_viewport()
         terms.close()
         p.locator('#bk-pname').fill("Sample Passenger")
+        p.locator('#bk-pemail').fill('travel@example.com')
         p.locator('#bk-pphone').fill("13800138000")
         p.locator('#bk-flight').fill("CZ3101")
         for field in ("consentTerms", "consentPrivacy"):
@@ -501,6 +504,7 @@ class BookingInteractions(unittest.TestCase):
         selected_url = photo.evaluate("async img => { await img.decode(); return img.currentSrc; }")
         self.assertRegex(urlsplit(selected_url).path, r"^/assets/fleet/2026-12/alphard-autohome-(480|960|1600|2400)\.webp$")
         p.locator('#bk-pname').fill("Test Rider")
+        p.locator('#bk-pemail').fill('travel@example.com')
         p.locator('#bk-pphone').fill("13800000000")
         for field in ("consentTerms", "consentPrivacy"):
             p.locator(f'[data-f={field}]').check()
@@ -582,6 +586,7 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(config["page_referrer"], "")
         p.locator('.bk-stage').wait_for()
         p.locator('#bk-pname').fill("Private Rider 319")
+        p.locator('#bk-pemail').fill('travel@example.com')
         p.locator('#bk-pphone').fill("13823456789")
         for field in ("consentTerms", "consentPrivacy"):
             p.locator(f'[data-f={field}]').check()
@@ -842,6 +847,7 @@ class BookingInteractions(unittest.TestCase):
         p.goto(self.base + "/booking.html?mock=ok")
         p.locator('.bk-stage').wait_for()
         p.locator('#bk-pname').fill("Test Rider")
+        p.locator('#bk-pemail').fill('travel@example.com')
         p.locator('#bk-pax').fill("6")
         p.locator('#bk-lug').fill("4")
         p.locator('[data-fit-vehicle]').click()
@@ -859,6 +865,7 @@ class BookingInteractions(unittest.TestCase):
         p.goto(self.base + "/booking.html?mock=" + mode)
         p.locator('.bk-tier-picker [data-vehicle-select=ELITE_SEDAN_5]').click()
         p.locator('#bk-pname').fill("Test Rider")
+        p.locator('#bk-pemail').fill('travel@example.com')
         p.locator('#bk-pphone').fill("13800000000")
         p.locator('#bk-flight').fill("CX123")
         for field in ("consentTerms", "consentPrivacy"):
@@ -897,6 +904,7 @@ class BookingInteractions(unittest.TestCase):
         p.locator('#bk-bname').fill("Test Assistant")
         p.locator('#bk-bphone').fill("００８５２ ５１２３ ４５６７")
         p.locator('#bk-pname').fill("Test Passenger")
+        p.locator('#bk-bemail').fill('travel@example.com')
         p.locator('#bk-pphone').fill("1512345678")
         p.locator('#bk-flight').fill("LH731")
         for key in ("consentTerms", "consentPrivacy"):
@@ -915,6 +923,76 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(sent["orderType"], "AIRPORT_PICKUP_INTL")
         self.assertEqual(sent["passenger"]["phone"], "+491512345678")
         self.assertEqual(sent["booker"]["phone"], "+85251234567")
+
+    def test_en_us_required_email_12_hour_time_and_sign_name(self):
+        context = self.browser.new_context(locale="en-US")
+        self.addCleanup(context.close)
+        page = context.new_page()
+        now = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        page.clock.set_fixed_time(now)
+        date = now.date() + timedelta(days=1)
+        fx_urls = []
+        def rates(route):
+            fx_urls.append(route.request.url)
+            route.fulfill(headers={"Access-Control-Allow-Origin": "*"}, content_type="text/csv",
+                          body="CURRENCY,TIME_PERIOD,OBS_VALUE\nUSD,2027-01-01,1.2\nCNY,2027-01-01,8\nHKD,2027-01-01,9")
+        context.route("https://data-api.ecb.europa.eu/**", rates)
+        page.goto(self.base + f"/booking.html?t=AIRPORT_PICKUP_INTL&at={date}T18:45:00%2B08:00&o=HKG&oc=香港&d=Hotel&dc=香港&mock=ok")
+        expect(page.locator("[data-dial-picker=passenger]")).to_have_attribute("data-dial", "+1")
+        expect(page.locator("#bk-pphone")).to_have_attribute("placeholder", "(201) 555-0123")
+        expect(page.locator("#booking-app")).to_contain_text("Sat, Jan 2, 2027 · 6:45 PM (Hong Kong time, GMT+8)")
+        expect(page.locator(".bk-stage-meta .bk-fx-estimate")).to_contain_text("≈ US$")
+        expect(page.locator(".bk-stage-meta .bk-fx-estimate")).to_contain_text("≈ HK$")
+        expect(page.locator(".bk-stage-meta .bk-fx-estimate")).to_contain_text("Charged in CNY")
+        expect(page.locator('[name=hpField]')).to_have_attribute("tabindex", "-1")
+        expect(page.locator('[name=hpField]')).to_have_count(1)
+        expect(page.get_by_role("textbox", name="Leave blank")).to_have_count(0)
+        page.locator("#bk-pname").fill("O'Brien")
+        page.locator("#bk-pphone").fill("2015550123")
+        page.locator("#bk-flight").fill("CX123")
+        page.locator("#bk-sign").fill("Anne-Marie")
+        page.locator("#bk-submit-form [type=submit]").click()
+        expect(page.locator("#bk-pemail")).to_be_focused()
+        expect(page.locator("[data-ferr=passengerEmail]")).to_contain_text("email address")
+        page.locator("[data-booking-for=OTHER]").click()
+        expect(page.locator("#bk-pemail")).not_to_have_attribute("required", "")
+        expect(page.locator("#bk-bemail")).to_have_attribute("required", "")
+        page.locator("#bk-bname").fill("José García")
+        page.locator("#bk-bphone").fill("2015550101")
+        page.locator("#bk-pname").fill("Nguyễn Văn An")
+        page.locator("#bk-submit-form [type=submit]").click()
+        expect(page.locator("#bk-bemail")).to_be_focused()
+        page.locator("#bk-bemail").fill("booker@example.com")
+        for field in ("consentTerms", "consentPrivacy"):
+            page.locator(f'[data-f={field}]').check()
+        page.evaluate("""() => {
+          const send = LyctBookingApi.submit.bind(LyctBookingApi);
+          LyctBookingApi.submit = body => { window.booking = body; return send(body); };
+        }""")
+        page.locator("#bk-submit-form [type=submit]").click()
+        receipt = page.locator(".bk-confirmed")
+        expect(receipt).to_contain_text("we'll email you a secure payment link", timeout=10000)
+        expect(receipt.locator(".bk-fx-estimate")).to_contain_text("≈ HK$")
+        payload = page.evaluate("window.booking")
+        self.assertEqual(payload["nameOnSign"], "Anne-Marie")
+        self.assertEqual(payload["booker"]["name"], "José García")
+        self.assertEqual(payload["booker"]["email"], "booker@example.com")
+        self.assertEqual(payload["passenger"]["name"], "Nguyễn Văn An")
+        self.assertEqual(payload["passenger"]["email"], None)
+        self.assertEqual(payload["displayedTotal"], 480)
+        page.reload()
+        expect(receipt.locator(".bk-fx-estimate")).to_contain_text("≈ US$")
+        self.assertEqual(len(fx_urls), 1)
+
+    def test_en_gb_phone_default_and_fx_unavailable_leaves_cny(self):
+        context = self.browser.new_context(locale="en-GB")
+        self.addCleanup(context.close)
+        context.route("https://data-api.ecb.europa.eu/**", lambda route: route.abort())
+        page = context.new_page()
+        page.goto(self.base + "/booking.html?mock=ok")
+        expect(page.locator("[data-dial-picker=passenger]")).to_have_attribute("data-dial", "+44")
+        expect(page.locator("#bk-pphone")).to_have_attribute("placeholder", "07700 900123")
+        expect(page.locator(".bk-stage-meta .bk-fx-estimate")).to_have_text("Charged in CNY")
 
     def test_country_picker_search_keyboard_and_shared_dial_draft(self):
         p = self.page
@@ -987,6 +1065,7 @@ class BookingInteractions(unittest.TestCase):
                 if iso:
                     expect(field.locator('[data-dial-toggle]')).to_contain_text(iso)
                 p.locator('#bk-pname').fill("Test Passenger")
+                p.locator('#bk-pemail').fill('travel@example.com')
                 p.locator('#bk-flight').fill("BA123")
                 for key in ("consentTerms", "consentPrivacy"):
                     p.locator(f'[data-f="{key}"]').check()
@@ -1066,6 +1145,7 @@ class BookingInteractions(unittest.TestCase):
         p.goto(self.base + "/booking.html?mock=ok")
         p.locator('.bk-stage').wait_for()
         p.locator('#bk-pname').fill('Demo Guest')
+        p.locator('#bk-pemail').fill('travel@example.com')
         phone = p.locator('#bk-pphone')
         phone.fill('1380013800')
         flight = p.locator('#bk-flight')
@@ -1214,6 +1294,7 @@ class BookingInteractions(unittest.TestCase):
         p = self.page
         p.goto(self.base + '/booking.html?mock=ok')
         p.locator('#bk-pname').fill('Test Passenger')
+        p.locator('#bk-pemail').fill('travel@example.com')
         p.locator('#bk-pphone').fill('13800000000')
         p.locator('#bk-flight').fill('CX123')
         for field in ('consentTerms', 'consentPrivacy'):

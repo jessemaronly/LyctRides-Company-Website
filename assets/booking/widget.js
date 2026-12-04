@@ -129,6 +129,31 @@
     return MONTHS_EN[p[1] - 1].slice(0, 3) + ' ' + p[2] + ', ' + p[0];
   }
 
+  function formatDisplayTime(time) {
+    if (!time || isZh()) return time;
+    var hour = Number(time.slice(0, 2));
+    return (hour % 12 || 12) + time.slice(2) + (hour >= 12 ? ' PM' : ' AM');
+  }
+
+  function isHongKong(city) {
+    return city === '香港' || city === '香港特别行政区';
+  }
+
+  function timeZoneLabel(city) {
+    return isHongKong(city) ? t('Hong Kong time', '香港时间') : t('China time', '北京时间');
+  }
+
+  function formatJourneyTime(iso, city) {
+    var epoch = Date.parse(iso);
+    if (!Number.isFinite(epoch)) return '';
+    var parts = bjPartsFromEpoch(epoch);
+    var day = formatDisplayDate(parts.date);
+    if (!isZh()) {
+      day = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Shanghai' }).format(epoch) + ', ' + day;
+    }
+    return day + ' · ' + formatDisplayTime(parts.time) + ' (' + timeZoneLabel(city) + ', GMT+8)';
+  }
+
   function escHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;')
@@ -138,7 +163,7 @@
   }
 
   function legTimeHtml(date, time) {
-    var clock = time || (date ? t('Select a time', '选择时间') : '');
+    var clock = formatDisplayTime(time) || (date ? t('Select a time', '选择时间') : '');
     var day = escHtml(formatDisplayDate(date));
     return (date ? day : '<span data-empty-value>' + day + '</span>') +
       (time ? '<small>' : '<small data-empty-value>') + escHtml(clock) + '</small>';
@@ -558,6 +583,12 @@
         ? (epochFromBj(state.date, state.time) + 15 * 60 * 1000)
         : (Date.now() + rules.minLeadHours * 3600 * 1000);
       var pad = function (n) { return String(n).padStart(2, '0'); };
+      var pickupCity = state.origin.city;
+      if (state.tab === 'airport' && state.airportDir === 'pickup') {
+        var airport = airports.find(function (item) { return item.id === state.airportId; });
+        if (airport) pickupCity = airport.city;
+      }
+      var timeCity = targetKey === 'rtime' ? state.dest.city : pickupCity;
       var slots = [];
       for (var h = 0; h < 24; h++) {
         for (var mm = 0; mm < 60; mm += 15) {
@@ -568,7 +599,7 @@
           slots.push(
             '<button type="button" class="bw-time-slot' + (sel ? ' is-selected' : '') + '" ' +
               'data-pick-time="' + ts + '" data-time-target="' + targetKey + '"' +
-              (disabled ? ' disabled' : '') + '>' + ts + '</button>'
+              (disabled ? ' disabled' : '') + '>' + formatDisplayTime(ts) + '</button>'
           );
         }
       }
@@ -576,7 +607,7 @@
         '<div class="bw-drawer" role="dialog" aria-label="' + escHtml(t('Select time', '选择时间')) + '">' +
           '<div class="bw-time-panel">' +
             '<div class="bw-time-head">' +
-              '<span>' + escHtml(t('All times in Beijing Time (GMT+8)', '以下均为北京时间（GMT+8）')) + '</span>' +
+              '<span>' + escHtml(timeZoneLabel(timeCity) + ' (GMT+8)') + '</span>' +
               '<span>' + escHtml(formatDisplayDate(dateStr)) + '</span>' +
             '</div>' +
             '<div class="bw-time-grid">' + slots.join('') + '</div>' +
@@ -675,7 +706,7 @@
           '<span class="bw-label">' + escHtml(timeLabel) + '</span>' +
           '<div class="bw-underline-ctrl' + (state.openPanel === 'time' ? ' is-open' : '') + '">' +
             '<button type="button" class="bw-trigger" data-open-panel="time" aria-expanded="' + (state.openPanel === 'time') + '">' +
-              escHtml(state.time) +
+              escHtml(formatDisplayTime(state.time)) +
             '</button>' +
             CHEVRON_SVG +
           '</div>' +
@@ -1193,6 +1224,8 @@
 
   global.LyctBookingWidget = {
     mount: mount,
+    formatJourneyTime: formatJourneyTime,
+    isHongKong: isHongKong,
     cityDirectory: function () {
       return Promise.all([loadAirports(), loadCities()]).then(function (res) { return cityDirectory(res[0], res[1]); });
     },
