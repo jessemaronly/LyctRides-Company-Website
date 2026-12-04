@@ -200,8 +200,18 @@
           ],
         };
       }
-      var qs = new URLSearchParams({ keyword: keyword || '', city: city || '' });
+      var qs = new URLSearchParams({ keyword: keyword || '', city: city || '', source: 'website' });
       return requestJson('/api/public/client-rates/address-suggestions?' + qs.toString(), {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: signal,
+      });
+    },
+
+    async suggestHongKong(keyword, city, signal) {
+      if (getMockMode()) return { places: [] };
+      var qs = new URLSearchParams({ keyword: keyword || '', city: city || '' });
+      return requestJson('/api/public/client-rates/hong-kong-address-suggestions?' + qs.toString(), {
         method: 'GET',
         headers: { Accept: 'application/json' },
         signal: signal,

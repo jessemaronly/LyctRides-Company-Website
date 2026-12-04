@@ -16,7 +16,7 @@
     imagesizes="max(100vw, 43svh, 302px)" fetchpriority="high" />
   <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)"
     imagesrcset="/assets/img/hero-guest-53ce19a5-sr1-1280.avif 1280w, /assets/img/hero-guest-53ce19a5-sr1-1920.avif 1920w, /assets/img/hero-guest-53ce19a5-sr1-2880.avif 2880w, /assets/img/hero-guest-53ce19a5-sr1-3840.avif 3840w"
-    imagesizes="(min-width: 960px) max(100vw, clamp(1050px, 150svh, 1380px)), 100vw" fetchpriority="high" />
+    imagesizes="(min-width: 960px) max(100vw, 1050px, 150svh), 100vw" fetchpriority="high" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Lyctrides" />
   <meta property="og:title" content="光年出行 Lyctrides｜始终如约 · 商务用车预约" />
@@ -79,7 +79,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/albert-sans-400-latin-2026.woff2" crossorigin />
   <link rel="stylesheet" href="/assets/brand.css?v=20261203nav2" />
   <link rel="stylesheet" href="/assets/booking/icons.css?v=20261203integrated" />
-  <link rel="stylesheet" href="/assets/booking/booking.css?v=20261203integrated" />
+  <link rel="stylesheet" href="/assets/booking/booking.css?v=20261204fullhero" />
   <link rel="stylesheet" href="/assets/booking/concierge.css?v=20261203integrated" />
   <link rel="stylesheet" href="/assets/tw.css?v=20261130" />
   <script>
@@ -223,13 +223,13 @@
             sizes="max(100vw, 43svh, 302px)" />
           <source type="image/avif"
             srcset="/assets/img/hero-guest-53ce19a5-sr1-1280.avif 1280w, /assets/img/hero-guest-53ce19a5-sr1-1920.avif 1920w, /assets/img/hero-guest-53ce19a5-sr1-2880.avif 2880w, /assets/img/hero-guest-53ce19a5-sr1-3840.avif 3840w"
-            sizes="(min-width: 960px) max(100vw, clamp(1050px, 150svh, 1380px)), 100vw" />
+            sizes="(min-width: 960px) max(100vw, 1050px, 150svh), 100vw" />
           <source type="image/webp"
             srcset="/assets/img/hero-guest-53ce19a5-sr1-1280.webp 1280w, /assets/img/hero-guest-53ce19a5-sr1-1920.webp 1920w, /assets/img/hero-guest-53ce19a5-sr1-2880.webp 2880w, /assets/img/hero-guest-53ce19a5-sr1-3840.webp 3840w"
-            sizes="(min-width: 960px) max(100vw, clamp(1050px, 150svh, 1380px)), 100vw" />
+            sizes="(min-width: 960px) max(100vw, 1050px, 150svh), 100vw" />
           <img class="home-hero__img" src="/assets/img/hero-guest-53ce19a5-sr1-1920.jpg"
             srcset="/assets/img/hero-guest-53ce19a5-sr1-1280.jpg 1280w, /assets/img/hero-guest-53ce19a5-sr1-1920.jpg 1920w, /assets/img/hero-guest-53ce19a5-sr1-2880.jpg 2880w, /assets/img/hero-guest-53ce19a5-sr1-3840.jpg 3840w"
-            sizes="(min-width: 960px) max(100vw, clamp(1050px, 150svh, 1380px)), 100vw" width="3932" height="2622"
+            sizes="(min-width: 960px) max(100vw, 1050px, 150svh), 100vw" width="3932" height="2622"
             alt="" fetchpriority="high" decoding="async" />
         </picture>
         <div class="home-hero__scrim" aria-hidden="true"></div>
@@ -589,10 +589,11 @@
   <script defer src="/assets/brand-nav.js?v=20261203nav3"></script>
   <script defer src="/assets/lyct-events.js?v=20261203consent"></script>
   <script defer src="/assets/home-motion.js?v=1"></script>
-  <script defer src="/assets/booking/api.js?v=20261203quotetoken"></script>
+  <script defer src="/assets/booking/api.js?v=20261204addresses"></script>
   <script defer src="/assets/support-channel.js?v=20261203channels"></script>
   <script defer src="/assets/booking/concierge.js?v=20261203integrated"></script>
-  <script defer src="/assets/booking/widget.js?v=20261203integrated"></script>
+  <script defer src="/assets/booking/places.js?v=20261204street"></script>
+  <script defer src="/assets/booking/widget.js?v=20261204journeyyear"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var host = document.getElementById('home-booking-widget');

@@ -1,10 +1,35 @@
-/* Country calling codes are fetched only when a guest looks up a region or enters an international number. */
+/* Country calling codes and national phone examples. Examples use libphonenumber metadata. */
 (function () {
   'use strict';
   var common = ['CN','HK','MO','TW','US','CA','GB','SG','JP','KR'];
   var preferred = { '+1':'US', '+7':'RU', '+44':'GB', '+39':'IT', '+61':'AU',
     '+590':'GP', '+599':'CW', '+262':'RE', '+358':'FI', '+47':'NO', '+212':'MA' };
   var promise, countries, opened;
+  var defaults = [
+    { iso: 'CN', dial: '+86', example: '138 0013 8000' },
+    { iso: 'US', dial: '+1', example: '(201) 555-0123' },
+    { iso: 'GB', dial: '+44', example: '07700 900123' },
+  ];
+
+  function browserRegion() {
+    try { return new Intl.Locale(navigator.language).region; }
+    catch (_) { return ''; }
+  }
+
+  function getDefault(zh) {
+    var region = browserRegion() || (zh ? 'CN' : 'US');
+    return regionInfo(region) || defaults[zh ? 0 : 1];
+  }
+
+  function regionInfo(iso) {
+    return defaults.find(function (row) { return row.iso === iso; }) ||
+      (countries && countries.find(function (row) { return row.iso === iso; }));
+  }
+
+  function placeholder(iso, zh) {
+    var row = regionInfo(iso);
+    return (row && row.example) || (zh ? '电话号码' : 'Phone number');
+  }
   // Calling plans whose national trunk prefix is 0 (libphonenumber 1.12.41 metadata).
   // Parentheses distinguish a trunk marker from a significant subscriber digit.
   var zeroTrunk = new Set((
@@ -31,8 +56,25 @@
     return text;
   }
 
+  function toE164(dial, raw, exact) {
+    var digits = compactNumber(raw, dial, exact);
+    // An explicit international prefix has already been separated by the picker.
+    if (exact && /^\d+$/.test(digits)) return dial + digits;
+    if (digits.indexOf('00') === 0) return '+' + digits.slice(2);
+    if (digits.charAt(0) === '+') return digits;
+    if (!/^\+[1-9]\d*$/.test(dial)) return '';
+    if (dial === '+86') return dial + digits.replace(/^0(?=10|[2-9])/, '');
+    if (dial === '+7' && /^8\d{10}$/.test(digits)) return dial + digits.slice(1);
+    if (dial === '+375' && /^80\d{9}$/.test(digits)) return dial + digits.slice(2);
+    if (dial === '+36' && /^06\d{8,9}$/.test(digits)) return dial + digits.slice(2);
+    if (dial === '+993' && /^8\d{8}$/.test(digits)) return dial + digits.slice(1);
+    // These numbering plans include an initial zero in the international subscriber number.
+    if (['+39','+225','+229','+241','+242','+378'].includes(dial)) return dial + digits;
+    return dial + digits.replace(/^0/, '');
+  }
+
   function load() {
-    if (!promise) promise = fetch('/data/dial-codes.json?v=20261203w25r1').then(function (response) {
+    if (!promise) promise = fetch('/data/dial-codes.json?v=20261204examples').then(function (response) {
       if (!response.ok) throw new Error('Country codes unavailable');
       return response.json();
     }).then(function (data) { countries = data; return data; }).catch(function (error) {
@@ -59,7 +101,7 @@
       toggle.querySelector('.bk-dial-iso').textContent = iso;
       toggle.querySelector('.bk-dial-number').textContent = dial;
       toggle.setAttribute('aria-label', (zh ? '国际区号，' : 'Country code, ') + iso + ' ' + dial);
-      input.placeholder = dial === '+86' ? '138 0013 8000' : (zh ? '电话号码' : 'Phone number');
+      input.placeholder = placeholder(iso, zh);
       change(iso, dial, input.value, exact);
     }
 
@@ -258,5 +300,12 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', function () {
     if (opened && opened.host.isConnected) opened.position();
   });
-  window.LyctPhonePicker = { attach:attach, compactNumber:compactNumber };
+  window.LyctPhonePicker = {
+    attach: attach, toE164: toE164, getDefault: getDefault, placeholder: placeholder,
+    loadDefault: function (zh) {
+      var region = browserRegion();
+      if (!region || regionInfo(region)) return Promise.resolve(getDefault(zh));
+      return load().then(function () { return getDefault(zh); });
+    }
+  };
 })();
