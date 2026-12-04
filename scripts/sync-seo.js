@@ -114,6 +114,102 @@ function structuredData(file, url, lang, title, description) {
   return graph;
 }
 
+function serviceData(file, url, title, zh) {
+  const bookingServices = {
+    'services/airport.html': 'airport',
+    'services/cityrides.html': 'city',
+    'services/hourly.html': 'hourly',
+    'services/citytocity.html': 'intercity',
+  };
+  const path = bookingServices[file] ? `/book.html?service=${bookingServices[file]}` : '/contact.html';
+  const serviceName = pageTitle => pageTitle.split(/[|｜]/, 1)[0].trim();
+  return {
+    '@type': 'Service',
+    '@id': url + '#service',
+    name: serviceName(title),
+    serviceType: serviceName(pages[file][0]),
+    provider: { '@id': site + '/#business' },
+    areaServed: zh ? ['中国内地', '香港', '澳门'] : ['Mainland China', 'Hong Kong', 'Macau'],
+    url,
+    availableChannel: {
+      '@type': 'ServiceChannel',
+      serviceUrl: site + (zh ? zhPrefix : '') + path,
+    },
+  };
+}
+
+function htmlText(fragment) {
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', ndash: '–', mdash: '—',
+    lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…' };
+  return fragment.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '')
+    .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (_, entity) => {
+      if (entity.startsWith('#')) {
+        const number = entity.slice(1);
+        return String.fromCodePoint(Number(/^x/i.test(number) ? '0' + number : number));
+      }
+      if (!Object.hasOwn(entities, entity)) throw new Error(`Unsupported FAQ entity &${entity};`);
+      return entities[entity];
+    })
+    .replace(/[\t\n\r ]+/g, ' ').trim();
+}
+
+function faqData(source, url, zh) {
+  const localeClass = zh ? 'lang-cn' : 'lang-en';
+  const localizedSpan = new RegExp(`<span\\b[^>]*\\bclass=(["'])(?:[^"']*\\s)?${localeClass}(?:\\s[^"']*)?\\1[^>]*>([\\s\\S]*?)<\\/span>`, 'i');
+  const details = [...source.matchAll(/<details\b[^>]*\bclass=(["'])(?:[^"']*\s)?faq-item(?:\s[^"']*)?\1[^>]*>([\s\S]*?)<\/details>/gi)];
+  if (!details.length) throw new Error('contact.html is missing its FAQ items.');
+
+  return {
+    '@type': 'FAQPage',
+    '@id': url + '#faq',
+    mainEntity: details.map(([, , item], index) => {
+      const parts = item.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*)/i);
+      const question = parts?.[1].match(localizedSpan)?.[2];
+      const answer = parts?.[2].match(localizedSpan)?.[2];
+      const name = question && htmlText(question);
+      const text = answer && htmlText(answer);
+      if (!name || !text) throw new Error(`contact.html FAQ ${index + 1} has no ${localeClass} question or answer.`);
+      return { '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } };
+    }),
+  };
+}
+
+function appendServiceAndFaq(graph, source, file, url, title, zh) {
+  if (file.startsWith('services/')) graph.push(serviceData(file, url, title, zh));
+  if (file === 'contact.html') graph.push(faqData(source, url, zh));
+}
+
+function renderLlms() {
+  const { priceFile, validatePriceData } = require('./fetch-price-from.js');
+  let prices;
+  try {
+    prices = validatePriceData(JSON.parse(fs.readFileSync(priceFile, 'utf8')));
+  } catch (error) {
+    throw new Error(`data/price-from.json: ${error.message} Run npm run fetch:prices.`);
+  }
+  const fetchedAt = new Date(prices.fetchedAt);
+  if (check && Date.now() - fetchedAt.getTime() > 90 * 24 * 60 * 60 * 1000) {
+    console.warn('data/price-from.json is over 90 days old. Run npm run fetch:prices, then npm run sync:seo.');
+  }
+  const labels = {
+    AIRPORT_TRANSFER: 'Airport transfers',
+    CITY_TRIP: 'City rides',
+    CHARTER_HALF_DAY: 'Half-day charter',
+    CHARTER_FULL_DAY: 'Full-day charter',
+    INTERCITY: 'Domestic intercity rides',
+  };
+  const lines = Object.entries(labels).flatMap(([type, label]) => {
+    const price = prices.services[type];
+    if (!price) return [];
+    const allowance = type.startsWith('CHARTER_') ? ` (includes ${price.includedHours} hours and ${price.includedKm} km)` : '';
+    return [`- ${label}: from ¥${price.from}${allowance}.`];
+  });
+  const month = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', timeZone: 'Asia/Shanghai' });
+  return fs.readFileSync(path.join(__dirname, 'llms-template.md'), 'utf8')
+    .replace('{{STARTING_PRICES}}', lines.join('\n'))
+    .replace('{{PRICE_MONTH}}', month.format(fetchedAt));
+}
+
 function render(source, file, zh) {
   const route = pagePath(file);
   const locale = zh ? 'zh-CN' : 'en';
@@ -127,6 +223,7 @@ function render(source, file, zh) {
   const meta = (name, value, type = 'name') => `<meta ${type}="${name}" content="${escapeHtml(value)}" />`;
   const alternate = (code, href) => `<link rel="alternate" hreflang="${code}" href="${href}" />`;
   const graph = structuredData(file, url, locale, title, description);
+  appendServiceAndFaq(graph, source, file, url, title, zh);
   const parts = [
     '<!-- SEO:start -->',
     `<title>${escapeHtml(title)}</title>`,
@@ -174,6 +271,7 @@ function render(source, file, zh) {
   return output.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- Generated by npm run sync:seo from ' + file + '. -->');
 }
 
+write('llms.txt', renderLlms());
 for (const file of Object.keys(pages)) {
   const source = fs.readFileSync(path.join(root, file), 'utf8');
   write(file, render(source, file, false));

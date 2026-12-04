@@ -1,0 +1,34 @@
+{
+  "source": "https://www.lyctrides.com/api/public/client-rates",
+  "fetchedAt": "2026-12-04T15:42:02.958Z",
+  "ratesUpdatedAt": "2026-08-16T12:51:53.787Z",
+  "currency": "CNY",
+  "services": {
+    "AIRPORT_TRANSFER": {
+      "from": 220,
+      "vehicleType": "COMFORT_SEDAN",
+      "includedKm": 40
+    },
+    "CITY_TRIP": {
+      "from": 200,
+      "vehicleType": "COMFORT_SEDAN",
+      "includedKm": 25
+    },
+    "CHARTER_HALF_DAY": {
+      "from": 500,
+      "vehicleType": "COMFORT_SEDAN",
+      "includedKm": 50,
+      "includedHours": 4
+    },
+    "CHARTER_FULL_DAY": {
+      "from": 750,
+      "vehicleType": "COMFORT_SEDAN",
+      "includedKm": 100,
+      "includedHours": 8
+    },
+    "INTERCITY": {
+      "from": 200,
+      "vehicleType": "COMFORT_SEDAN"
+    }
+  }
+}
