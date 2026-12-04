@@ -523,60 +523,128 @@ html[lang^="zh"] .home-hero__title.ly-display {
   .bw-pill-group { flex-wrap: nowrap; }
   .bw-subpill { padding-inline: 8px; }
 }
+/* One photographic backdrop, from the navigation down to the booking panel. */
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(24px, 3svh, 40px);
+  min-height: 100svh;
+  padding-bottom: clamp(18px, 3svh, 38px);
+}
+.home-hero__stage {
+  position: static;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+.home-hero__stage picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.home-hero__copy-wrap {
+  position: relative;
+  inset: auto;
+  padding: clamp(105px, 13svh, 180px) 48px 0;
+}
+.home-hero__dock {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+}
 .home-hero__dock .bw-glass-bar {
-  background: white;
-  border-color: rgba(255,255,255,.62);
+  background: transparent;
+  border-radius: 10px;
+  border-color: rgba(255,255,255,.62) rgba(255,255,255,.22) rgba(255,255,255,.52) rgba(255,255,255,.34);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  box-shadow: 0 24px 60px -24px rgba(0,10,30,.55), inset 0 1px 0 rgba(255,255,255,.90);
+  box-shadow: 0 12px 42px rgba(0,0,0,.16);
+  padding: 18px 24px 15px;
 }
+/* Blur on a sibling layer lets autocomplete and the calendar paint above it. */
+.home-hero__dock .bw-glass-bar::before,
+.home-hero__dock .bw-glass-bar:has(.bw-drawer)::before {
+  z-index: 0;
+  background: linear-gradient(115deg, rgba(23,25,25,.63), rgba(12,15,19,.70) 55%, rgba(30,32,32,.60));
+  -webkit-backdrop-filter: blur(26px) saturate(.85);
+  backdrop-filter: blur(26px) saturate(.85);
+}
+.home-hero__dock .bw-seg-wrap { margin-bottom: 18px; }
 .home-hero__dock .bw-jelly-seg {
-  background: #ECE9E1;
+  background: rgba(21,27,31,.62);
+  border-color: rgba(255,255,255,.6);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  box-shadow: none;
 }
-.home-hero__dock .bw-jelly-btn { color: var(--lyct-navy); }
-.home-hero__dock :is(.bw-jelly-btn,.bw-subpill)[aria-checked=true] { background: var(--lyct-navy); color: white; }
-.home-hero__dock .bw-label { color: var(--lyct-navy); }
-@media (min-width: 960px) {
-  .home-hero__dock .bw-glass-bar {
-    background: transparent;
-    padding: 16px 22px 18px;
-  }
-  /* The nested menus need a direct backdrop of the photo, so only this sibling layer blurs it. */
-  .home-hero__dock .bw-glass-bar::before {
-    z-index: 0;
-    background: linear-gradient(180deg, transparent 20%, rgba(255,255,255,.28) 54%, rgba(255,255,255,.30) 78%, transparent),
-      linear-gradient(115deg, rgba(255,255,255,.30), transparent 38%),
-      linear-gradient(180deg, rgba(255,255,255,.50), rgba(244,242,236,.36));
-    -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.06);
-    backdrop-filter: blur(16px) saturate(170%) brightness(1.06);
-  }
-  .home-hero__dock .bw-jelly-seg {
-    background: rgba(255,255,255,.46);
-    border-color: rgba(255,255,255,.60);
-    -webkit-backdrop-filter: blur(22px) saturate(175%);
-    backdrop-filter: blur(22px) saturate(175%);
-  }
-  .home-hero__dock .bw-subpill:not([aria-checked=true]) { background: rgba(255,255,255,.42); }
-  .home-hero__dock .bw-underline-ctrl { border-bottom-color: rgba(11,31,58,.30); }
-  .home-hero__dock .bw-label,
-  .home-hero__dock :is(.bw-input,.bw-trigger,.bw-picker-button) { text-shadow: 0 0 10px rgba(255,255,255,.55); }
-  .home-hero__dock :is(.bw-input,.bw-trigger,.bw-picker-button) {
-    color: var(--lyct-navy);
-    font-weight: 500;
-  }
-  .home-hero__dock .bw-input::placeholder,
-  .home-hero__dock [data-empty-value] {
-    color: var(--lyct-ink);
-    font-weight: 400;
-    opacity: .94;
-  }
+.home-hero__dock :is(.bw-label, .bw-trigger, .bw-input, .bw-picker-button, .bw-jelly-btn, .bw-subpill,
+  .bw-driver-address, .bw-search-status, .bw-feedback) {
+  color: var(--lyct-white);
+  text-shadow: none;
 }
-@media (min-width: 960px) and (max-height: 759px) {
-  /* Keep the door and hands visible above the centered tabs on short laptop screens. */
-  .home-hero__dock .bw-seg-wrap { margin-bottom: 6px; }
-  .home-hero__dock .bw-glass-bar { padding-block: 10px 12px; }
-  .home-hero__dock .bw-subrow { margin-bottom: 6px; }
-  .home-hero__dock .bw-help-line { margin-top: 6px; }
+.home-hero__dock :is(.bw-jelly-btn, .bw-subpill)[aria-checked=true] {
+  color: var(--lyct-white);
+  background: var(--lyct-navy);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.32);
+}
+.home-hero__dock .bw-subpill:not([aria-checked=true]) { background: rgba(255,255,255,.09); }
+.home-hero__dock .bw-col { border-right-color: rgba(255,255,255,.3); }
+.home-hero__dock .bw-underline-ctrl { border-bottom-color: rgba(255,255,255,.65); }
+.home-hero__dock .bw-underline-ctrl:is(:focus-within, .is-open) { border-bottom: 2px solid var(--lyct-gold); }
+.home-hero__dock .bw-input::placeholder, .home-hero__dock [data-empty-value] { color: rgba(255,255,255,.75); opacity: 1; }
+.home-hero__dock .bw-glass-bar:has(.bw-drawer) { background: transparent; }
+.bw-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(200px, 27svh, 312px);
+  padding: 26px 12px 14px;
+  color: var(--lyct-white);
+  text-align: center;
+  pointer-events: none;
+}
+/* Absolute address results use this space; the calendar and time list use their own row. */
+.bw-guide[hidden] { display: flex; visibility: hidden; }
+.bw-glass-bar:has(.bw-drawer) .bw-guide { display: none; }
+.bw-guide__icon {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  margin-bottom: 10px;
+  color: var(--lyct-gold);
+}
+.bw-guide__icon svg { width: 44px; height: 44px; }
+.bw-guide__title, .bw-guide__detail {
+  margin: 0;
+  max-width: 52ch;
+  font: 500 clamp(25px, 2.5vw, 39px)/1.12 var(--font-display);
+  text-wrap: balance;
+}
+.bw-guide__detail { color: rgba(255,255,255,.90); }
+html[lang^=zh] :is(.bw-guide__title, .bw-guide__detail) { font-size: clamp(21px, 1.9vw, 30px); line-height: 1.46; }
+
+@media (min-width: 960px) and (max-height: 720px) {
+  .home-hero { gap: 14px; }
+  .home-hero__copy-wrap { padding-top: 88px; }
+  .home-hero__dock .bw-seg-wrap { margin-bottom: 10px; }
+  .bw-guide { min-height: 146px; padding-block: 12px 6px; }
+  .bw-guide__icon { height: 32px; margin-bottom: 5px; }
+  .bw-guide__icon svg { height: 32px; width: 32px; }
+}
+@media (max-width: 959px) {
+  .home-hero__copy-wrap { padding: 100px 24px 0; }
+  .home-hero__dock { padding-inline: 16px; }
+  .home-hero__dock .bw-glass-bar { padding: 16px; }
+  .bw-guide { min-height: 152px; padding: 20px 5px 8px; }
+  .bw-guide__icon { height: 34px; margin-bottom: 8px; }
+  .bw-guide__icon svg { width: 32px; height: 32px; }
+}
+@media (max-width: 480px) {
+  .bw-guide { min-height: 184px; }
 }
 
 .bw-chevron {
@@ -683,24 +751,7 @@ html[lang^="zh"] .home-hero__title.ly-display {
     order: 1;
     margin-top: 16px;
   }
-  .home-hero:has(.bw-drawer) {
-    --bw-open-dock-top: max(var(--bw-copy-end, calc(21vh + 180px)), calc(100svh - 565px));
-    min-height: max(700px, 100svh);
-  }
-  .home-hero:has(.bw-drawer) .home-hero__stage {
-    margin-bottom: calc(var(--bw-open-dock-top) - max(700px, 100svh));
-  }
-  .home-hero__dock:has(.bw-drawer) {
-    position: relative;
-    bottom: auto;
-    padding-bottom: 16px;
-  }
-  .home-hero__dock .bw-glass-bar:has(.bw-drawer) { background: transparent; }
-  .home-hero__dock .bw-glass-bar:has(.bw-drawer)::before {
-    background: rgba(10, 10, 10, .66);
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
-  }
+
 }
 
 .bw-cal__head {
@@ -825,19 +876,17 @@ html[lang^="zh"] .home-hero__title.ly-display {
 .bw-help-line a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .bw-help-line .bk-icon { width: 19px; height: 19px; }
 .bw-help-line a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-@media (min-width: 960px) {
-  .home-hero__dock .bw-help-line {
+.home-hero__dock .bw-help-line {
     width: fit-content;
     margin-inline: auto;
     padding: 0 18px;
     border-radius: 24px;
-    background: rgba(255,255,255,.46);
-    border: 1px solid rgba(255,255,255,.78);
-    -webkit-backdrop-filter: blur(20px) saturate(170%);
-    backdrop-filter: blur(20px) saturate(170%);
-    color: var(--lyct-navy);
+    background: rgba(21,27,31,.66);
+    border: 1px solid rgba(255,255,255,.44);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    color: var(--lyct-white);
     text-shadow: none;
-  }
 }
 @media (max-width: 550px) {
   .bw-help-line { column-gap: 16px; margin-top: 8px; }

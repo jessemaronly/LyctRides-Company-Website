@@ -175,6 +175,31 @@
 
   var CHEVRON_SVG = '<svg class="bw-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
 
+  var GUIDE_COPY = {
+    airport: ['From arrivals to your hotel.', '落地后，送您去哪儿？',
+      'Choose your airport and drop-off address.', '选好机场，再告诉我们送您到哪里。'],
+    airportDropoff: ['Heading to the airport?', '要去机场？',
+      'Enter your pickup address and airport.', '请填写上车地点并选择机场。'],
+    city: ['Plan a ride across town.', '安排一段市内行程。',
+      'Enter your pickup and drop-off addresses.', '请填写上车和下车地点。'],
+    charter: ['Make time for your plans.', '按您的安排用车。',
+      'Choose a half-day or full-day charter.', '请选择半日或全日包车。'],
+    intercity: ['Going to another city?', '要去另一座城市？',
+      'Set your route and choose one way or round trip.', '请设置路线，并选择单程或往返。'],
+    origin: ['Where shall we meet you?', '从哪里出发？',
+      'Enter your hotel, office or station.', '输入酒店、写字楼或车站名称。'],
+    dest: ['Where shall we drop you off?', '想在哪里下车？',
+      'Enter a destination or a nearby landmark.', '输入目的地或附近的地标。'],
+    arrivalDest: ['Where to after landing?', '落地后想去哪里？',
+      'Enter your hotel, address or nearest landmark.', '输入酒店、门牌地址或附近的地标。'],
+    schedule: ['Plan your pickup time.', '安排您的出发时间。',
+      'Choose a date and local time for your ride.', '请按当地时间选择用车日期和时间。'],
+    arrivalSchedule: ['When does your flight land?', '您的航班几点落地？',
+      'Use the arrival date and time on your ticket.', '请按机票填写落地日期和时间。'],
+    roundTripSchedule: ['Set both legs of your trip.', '安排去程和返程。',
+      'Choose when to leave and when to return.', '请选择去程和返程的日期与时间。']
+  };
+
   function mount(container, options) {
     options = options || {};
     var onPhoto = Boolean(options.onPhoto);
@@ -196,6 +221,7 @@
       returnDate: '',
       returnTime: '',
       openPanel: null, // date, time, rdate or rtime
+      guideField: '',
       calYear: def.year,
       calMonth: def.month,
 
@@ -406,14 +432,6 @@
     function repositionChoices() {
       var drawer = container.querySelector('.bw-drawer');
       if (drawer && innerWidth >= 640) {
-        var hero = container.closest('.home-hero');
-        if (hero && innerWidth >= 960) {
-          var copy = hero.querySelector('.home-hero__copy');
-          if (copy) {
-            var copyEnd = copy.getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
-            hero.style.setProperty('--bw-copy-end', (copyEnd + 12) + 'px');
-          }
-        }
         var row = drawer.parentElement.getBoundingClientRect();
         var field = panelTrigger(state.openPanel).parentElement.getBoundingClientRect();
         var width = drawer.offsetWidth;
@@ -474,11 +492,14 @@
         panel.hidden = true;
         input.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-expanded', 'false');
+        updateGuide();
         if (restoreFocus) button.focus();
       }
       function open() {
         input.value = '';
         panel.hidden = false;
+        if (onPhoto) state.guideField = airport ? '' : role;
+        updateGuide();
         filter();
         button.setAttribute('aria-expanded', 'true');
         input.setAttribute('aria-expanded', 'true');
@@ -650,6 +671,42 @@
       );
     }
 
+    function updateGuide() {
+      if (!onPhoto) return;
+      var guide = container.querySelector('.bw-guide');
+      if (!guide) return;
+      guide.hidden = Boolean(state.openPanel ||
+        container.querySelector('.bw-picker-panel:not([hidden]), .bw-address-results:not([hidden])'));
+
+      var arrival = state.tab === 'airport' && state.airportDir === 'pickup';
+      var intercity = state.tab === 'charter' && state.charterType === 'INTERCITY_TRIP';
+      var context = state.guideField;
+      if (!context) {
+        if (state.tab === 'airport' && !arrival) context = 'airportDropoff';
+        else context = intercity ? 'intercity' : state.tab;
+      } else if (context === 'dest' && arrival) {
+        context = 'arrivalDest';
+      } else if (context === 'schedule') {
+        if (arrival) context = 'arrivalSchedule';
+        else if (intercity && state.direction === 'ROUND_TRIP') context = 'roundTripSchedule';
+      }
+      if (guide.dataset.guideContext === context) return;
+
+      var [titleEn, titleZh, detailEn, detailZh] = GUIDE_COPY[context];
+      var drawing;
+      if (state.guideField === 'schedule' || context === 'charter') {
+        drawing = '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>';
+      } else if (context === 'airport' || context === 'airportDropoff') {
+        drawing = '<path d="m2.5 11.5 2 4 12.8 3c1.6.4 3.2-.2 4.2-1.5l-7.2-2.8-3.7-8.1-2-.6 1.1 7.2-4.6-1.4-1.5-2.2zM3 21h18"/>';
+      } else {
+        drawing = '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/>';
+      }
+      guide.dataset.guideContext = context;
+      guide.querySelector('.bw-guide__icon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + drawing + '</svg>';
+      guide.querySelector('.bw-guide__title').textContent = t(titleEn, titleZh);
+      guide.querySelector('.bw-guide__detail').textContent = t(detailEn, detailZh);
+    }
+
     function render() {
       // Only the first home render enters. Leave controls in place throughout a pointer click.
       if (onPhoto && container.firstElementChild) container.classList.remove('home-enter');
@@ -780,6 +837,9 @@
                 '</button>' +
               '</div>' +
             '</div>' +
+            (onPhoto ? '<div class="bw-guide"' + (state.openPanel ? ' hidden' : '') + '>' +
+              '<span class="bw-guide__icon" aria-hidden="true"></span>' +
+              '<p class="bw-guide__title"></p><p class="bw-guide__detail"></p></div>' : '') +
             fbHtml +
           '</form>' +
           '<p class="home-hero__subcaption bw-help-line' + (onPhoto ? '' : ' bw-help-line--light') + '">' +
@@ -792,6 +852,7 @@
       container.setAttribute('aria-busy', 'false');
 
       bindEvents();
+      updateGuide();
       if (state.openPanel) repositionChoices();
     }
 
@@ -856,6 +917,7 @@
           var next = btn.getAttribute('data-tab');
           if (next === state.tab) return;
           state.tab = next;
+          state.guideField = '';
           state.openPanel = null;
           state.feedback = '';
           render();
@@ -866,6 +928,7 @@
             var dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
             var target = tabBtns[(idx + dir + tabBtns.length) % tabBtns.length];
             state.tab = target.getAttribute('data-tab');
+            state.guideField = '';
             state.openPanel = null;
             render();
             var focused = container.querySelector('[data-tab="' + state.tab + '"]');
@@ -881,12 +944,14 @@
           if (next === 'dropoff') state.origin = Object.assign({}, state.dest);
           else state.dest = Object.assign({}, state.origin);
           state.airportDir = next;
+          state.guideField = '';
           state.openPanel = null;
           render();
         });
       });
       function chooseCharterType(value) {
         state.charterType = value;
+        state.guideField = '';
         if (value !== 'INTERCITY_TRIP') state.direction = 'ONE_WAY';
         state.openPanel = null;
         render();
@@ -899,6 +964,7 @@
       container.querySelectorAll('[data-trip-dir]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           state.direction = btn.getAttribute('data-trip-dir');
+          state.guideField = '';
           state.openPanel = null;
           render();
         });
@@ -911,6 +977,7 @@
         btn.addEventListener('click', function () {
           timeEdited = true;
           var p = btn.getAttribute('data-open-panel');
+          if (onPhoto) state.guideField = 'schedule';
           state.openPanel = btn.getAttribute('aria-expanded') === 'true' ? null : p;
           if (p === 'date' || p === 'rdate') {
             var ds = p === 'rdate' && state.returnDate >= state.date ? state.returnDate : state.date;
@@ -999,11 +1066,24 @@
         var list = input.parentElement.querySelector('.bw-address-results');
         var items = [];
         var active = -1;
+        if (onPhoto) input.addEventListener('focus', function () {
+          state.guideField = role;
+          updateGuide();
+          var guide = container.querySelector('.bw-guide:not([hidden])');
+          if (!guide) return;
+          var viewport = global.visualViewport;
+          var top = viewport ? viewport.offsetTop : 0;
+          var bottom = top + (viewport ? viewport.height : innerHeight);
+          var needed = guide.getBoundingClientRect().bottom + 12 - bottom;
+          var room = input.getBoundingClientRect().top - top - 80;
+          if (needed > 0 && room > 0) global.scrollBy(0, Math.min(needed, room));
+        });
         function close() {
           list.hidden = true;
           input.setAttribute('aria-expanded', 'false');
           input.removeAttribute('aria-activedescendant');
           active = -1;
+          updateGuide();
         }
         function select(index) {
           if (!items[index]) return;
@@ -1089,6 +1169,7 @@
                 escHtml(label) + '</strong><small>' + escHtml(subtitle) + '</small></li>';
             }).join('');
             list.hidden = false;
+            updateGuide();
             list.scrollTop = scrollTop;
             positionChoices(list, input);
             input.setAttribute('aria-expanded', 'true');
@@ -1327,6 +1408,7 @@
         trigger.parentElement.classList.remove('is-open');
         if (e.type === 'keydown') trigger.focus();
       }
+      updateGuide();
       repositionChoices();
     }
     container.ownerDocument.addEventListener('click', dismissDrawer);
