@@ -791,6 +791,51 @@ class BookingInteractions(unittest.TestCase):
         expect(search).to_have_value('The Peninsula Hong Kong')
         expect(p.locator('.bw-driver-address')).to_have_text('Chinese address (for your driver) 尖沙咀梳士巴利道22号')
 
+    def test_hong_kong_house_number_keeps_a_hotel_separate_from_nearby_shop(self):
+        p = self.page
+        shop = {
+            "name": "Umai SushiKan(海运大厦店)", "city": "香港", "district": "油尖旺区",
+            "address": "尖沙咀广东道3-27号海港城海运大厦地下OTG04号铺",
+            "lat": 22.292594, "lng": 114.173796,
+        }
+        hotel = {
+            "name": "THE MARCO POLO HONGKONG HOTEL", "nameEn": "THE MARCO POLO HONGKONG HOTEL",
+            "address": "九龍尖沙咀廣東道3號海港城", "addressEn": "Harbour City, 3 Canton Road,Tsim Sha Tsui, Kowloon.",
+            "city": "香港", "districtEn": "Yau Tsim Mong District", "lat": 22.2930134736737, "lng": 114.17404013801745,
+        }
+        p.route("**/api/public/client-rates/address-suggestions?*", lambda route: route.fulfill(json={"places": [
+            shop,
+            {"name": "Maison Francis Kurkdjian-Canton Road", "address": "尖沙咀广东道3号",
+             "city": "香港", "lat": 22.292344, "lng": 114.173935},
+            {"name": "Haglofs(海港城)", "city": "香港", "lat": 22.29225, "lng": 114.17121},
+            {"name": "Victorinox-Tsim Sha Tsui", "city": "香港", "lat": 22.292168, "lng": 114.171298},
+            {"name": "Du Hsiao Yueh(Tsim Sha Tsui)", "city": "香港", "lat": 22.292194, "lng": 114.171311},
+            {"name": "Another shop", "city": "香港", "lat": 22.292392, "lng": 114.171392},
+        ]}))
+        p.route("**/api/public/client-rates/hong-kong-address-suggestions?*", lambda route: route.fulfill(json={"places": [hotel]}))
+        p.goto(self.base + "/?mock=off")
+        p.locator('[data-tab=city]').click()
+        picker = p.locator('[data-picker=origin]')
+        picker.locator('button').click()
+        picker.get_by_role('combobox').fill('Hong Kong')
+        picker.get_by_role('option', name='Hong Kong').click()
+        search = p.locator('[data-addr-input=origin]')
+        search.fill("3 Canton Road Tsim Sha Tsui")
+        results = p.locator('.bw-address-results:visible [role=option]')
+        expect(results).to_have_count(7)
+        expect(results.first).to_contain_text(shop["name"])
+        expect(results.nth(3)).to_contain_text(hotel["nameEn"])
+        results.nth(3).click()
+        expect(search).to_have_value(hotel["nameEn"])
+        expect(p.locator('.bw-driver-address')).to_contain_text(hotel["address"])
+        p.locator('[data-addr-input=dest]').fill('Destination')
+        p.route("**/api/public/leads/form-token", lambda route: route.fulfill(json={"token": "test-quote-token"}))
+        p.route("**/api/public/website-bookings/quote", lambda route: route.fulfill(json={"vehicles": []}))
+        with p.expect_request("**/api/public/website-bookings/quote") as quote:
+            p.locator('.bw-submit-btn').click()
+        self.assertEqual(quote.value.post_data_json["origin"]["address"], hotel["address"])
+        self.assertAlmostEqual(quote.value.post_data_json["origin"]["lat"], hotel["lat"])
+
     def test_operational_landmark_matches_punctuation_before_network(self):
         p = self.page
         p.route("**/data/booking-places.json?*", lambda route: route.fulfill(json={"landmarks": [

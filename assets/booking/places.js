@@ -69,18 +69,42 @@
     return !a.city || !b.city || cityKey(a.city) === cityKey(b.city);
   }
 
+  var traditionalNameVariants = {
+    '島': '岛', '灣': '湾', '會': '会', '國': '国', '際': '际', '場': '场',
+    '館': '馆', '貿': '贸', '門': '门', '機': '机', '車': '车',
+    '廣': '广', '東': '东', '龍': '龙', '維': '维', '樂': '乐', '藝': '艺',
+    '華': '华', '號': '号', '區': '区', '環': '环', '碼': '码', '頭': '头'
+  };
+
+  function nameKey(name) {
+    return Array.from(normalize(name), function (letter) {
+      return traditionalNameVariants[letter] || letter;
+    }).join('');
+  }
+
   function sameName(a, b) {
-    var names = [normalize(a.name), normalize(a.nameEn)].filter(Boolean);
-    return [normalize(b.name), normalize(b.nameEn)].some(function (name) { return names.includes(name); });
+    var names = [nameKey(a.name), nameKey(a.nameEn)].filter(Boolean);
+    return [nameKey(b.name), nameKey(b.nameEn)].some(function (name) { return names.includes(name); });
   }
 
-  // Nearby ancillary POIs can be the garage, lobby or an individual shop in a larger venue.
-  function ancillary(place) {
-    return /停车场|停車場|出入口|入口|出口|充电站|充電站|车库|車庫|\b(?:entrance|exit|car park|parking|garage|charging station)\b/i
-      .test([place.name, place.nameEn].join(' '));
+  function matchesQuery(place, query) {
+    var name = normalize(place.nameEn);
+    var key = normalize(query).replace(/^the/, '');
+    if (key.length >= 5 && name.includes(key)) return true;
+    var house = query.trim().match(/^(\d+)\s+(\p{Script=Latin}[^,]*)/u);
+    if (!house || !place.nameEn) return false;
+    if (place.addressEn) {
+      var street = house[2].toLowerCase().match(/\p{L}+/gu).slice(0, 2).join(' ');
+      var address = ' ' + place.addressEn.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+      return address.includes(' ' + house[1] + ' ' + street + ' ');
+    }
+    // Some HK datasets provide only a Chinese street address. Match the street number,
+    // never the shop number or the first half of a street-number range.
+    var number = String(place.address || '').match(/[街路道巷里徑径]\s*(\d+)[號号]/);
+    return Boolean(number && number[1] === house[1]);
   }
 
-  function merge(first, next, allowNearby) {
+  function merge(first, next) {
     var matches = next.map(function () { return -1; });
     var used = new Set();
     function nearest(candidate, matchesPlace) {
@@ -89,6 +113,7 @@
       first.forEach(function (place, index) {
         if (used.has(index) || !sameCity(place, candidate) || !matchesPlace(place, candidate)) return;
         var meters = distance(place, candidate);
+        if (meters !== Infinity && meters > 150) return;
         if (bestIndex < 0 || meters < bestDistance) {
           bestIndex = index;
           bestDistance = meters;
@@ -104,16 +129,6 @@
     }
 
     next.forEach(function (candidate, index) { assign(index, candidate, sameName); });
-    if (allowNearby) {
-      next.forEach(function (candidate, index) {
-        if (matches[index] !== -1) return;
-        assign(index, candidate, function (place) {
-          return han.test(place.name || '') && !place.nameEn &&
-            ancillary(place) === ancillary(candidate) && distance(place, candidate) <= 150;
-        });
-      });
-    }
-
     var result = first.slice();
     next.forEach(function (candidate, index) {
       var firstIndex = matches[index];
@@ -157,6 +172,7 @@
     load: load,
     landmarks: landmarks,
     merge: merge,
+    matchesQuery: matchesQuery,
     display: display,
     districtLabel: districtLabel,
     cityKey: cityKey,

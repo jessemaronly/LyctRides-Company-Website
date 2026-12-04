@@ -1010,7 +1010,16 @@
 
           function showPlaces() {
             var primary = placeData.merge(local, fast).slice(0, 6);
-            var sorted = placeData.merge(primary, supplement, true);
+            var sorted = placeData.merge(primary, supplement);
+            if (!isZh() && active < 0) {
+              var officialIndex = sorted.findIndex(function (place, index) {
+                return index >= primary.length && placeData.matchesQuery(place, q);
+              });
+              if (officialIndex >= 0) {
+                var official = sorted.splice(officialIndex, 1)[0];
+                sorted.splice(Math.max(local.length, Math.min(3, primary.length)), 0, official);
+              }
+            }
             if (active >= 0) sorted = placeData.merge(items, sorted);
             items = sorted.slice(0, 12);
             status.textContent = '';
