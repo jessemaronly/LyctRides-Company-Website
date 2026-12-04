@@ -7,7 +7,9 @@
     "build:css": "bash scripts/build-css.sh",
     "sync:partials": "node scripts/sync-partials.js",
     "sync:seo": "node scripts/sync-seo.js",
-    "check:seo": "node scripts/sync-seo.js --check"
+    "check:seo": "node scripts/sync-seo.js --check",
+    "fetch:prices": "node scripts/fetch-price-from.js",
+    "indexnow": "node scripts/indexnow.js"
   },
   "devDependencies": {
     "@fontsource/albert-sans": "^5.2.5",
