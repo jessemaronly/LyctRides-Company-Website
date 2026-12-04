@@ -3,15 +3,27 @@
   'use strict';
   var motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   var progress = document.querySelector('.home-progress');
-  function updateProgress() {
-    if (!motion.matches) return;
-    var distance = document.documentElement.scrollHeight - window.innerHeight;
-    progress.style.transform = 'scaleX(' + (distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0) + ')';
+  // Older browsers use the last measured page height while the user scrolls.
+  if (progress && !CSS.supports('animation-timeline: scroll(root)')) {
+    var distance = 0;
+    var frame = 0;
+    function paintProgress() {
+      frame = 0;
+      progress.style.transform = 'scaleX(' + (distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0) + ')';
+    }
+    function scheduleProgress() {
+      if (motion.matches && !frame) frame = requestAnimationFrame(paintProgress);
+    }
+    function measurePage() {
+      distance = document.documentElement.scrollHeight - window.innerHeight;
+      scheduleProgress();
+    }
+    if ('ResizeObserver' in window) new ResizeObserver(measurePage).observe(document.body);
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', measurePage);
+    motion.addEventListener('change', measurePage);
+    measurePage();
   }
-  window.addEventListener('scroll', updateProgress, { passive: true });
-  window.addEventListener('resize', updateProgress);
-  motion.addEventListener('change', updateProgress);
-  updateProgress();
   if (!('IntersectionObserver' in window)) return;
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {

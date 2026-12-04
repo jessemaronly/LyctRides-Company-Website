@@ -1777,6 +1777,18 @@ body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) {
 body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__logo--color { display: none; }
 body[data-nav="over-hero"] .ly-nav:not(.is-scrolled) .ly-nav__logo--reverse { display: block; }
 
+/* The fixed mobile header crosses every section while the page scrolls. */
+@media (max-width: 959px) and (pointer: coarse) {
+  body[data-page="home"] .ly-nav__inner::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgba(248, 246, 241, .96);
+  }
+  body[data-page="home"] .ly-nav:not(.is-scrolled) .ly-nav__inner::before {
+    background-color: rgba(10, 17, 30, .86);
+  }
+}
+
 /* Desktop menu */
 .ly-nav__menu {
   display: none;

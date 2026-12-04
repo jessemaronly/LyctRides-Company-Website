@@ -24,8 +24,7 @@
       var ticking = false;
       function updateScroll() {
         var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-        if (y > 8) nav.classList.add('is-scrolled');
-        else nav.classList.remove('is-scrolled');
+        nav.classList.toggle('is-scrolled', y > 8);
         ticking = false;
       }
       function onScroll() {
