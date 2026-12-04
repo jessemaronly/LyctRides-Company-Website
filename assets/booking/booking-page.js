@@ -440,7 +440,12 @@
     }
 
     function borderDetails(vehicle) {
-      if (!vehicle || !vehicle.borderNote) return '';
+      var originCity = state.draft.origin.city;
+      var destCity = state.draft.dest && state.draft.dest.city;
+      var isHongKong = global.LyctBookingWidget.isHongKong;
+      var hkToMainland = destCity && isHongKong(originCity) !== isHongKong(destCity) &&
+        ![originCity, destCity].some(function (city) { return places.cityKey(city) === '澳门'; });
+      if (!vehicle || !vehicle.borderNote || !hkToMainland) return '';
       var cross = places.borderInfo(state.borderCrossingId, isZh());
       if (!cross) {
         return chatLink('class="bk-border-help"', t('Ask our concierge about the border crossing', '向客服咨询过关安排'));

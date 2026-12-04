@@ -654,6 +654,7 @@ class BookingInteractions(unittest.TestCase):
             ("香港特别行政区", "香港", "Hong Kong"),
             ("澳门特别行政区", "澳门", "Macau"),
             ("喀什地区", "喀什地区", "Kashgar"),
+            ("喀什", "喀什地区", "Kashgar"),
             ("Unmapped city", "广州", "Guangzhou"),
         ]:
             with self.subTest(city=map_city):

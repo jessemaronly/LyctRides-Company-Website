@@ -319,8 +319,8 @@
     function cityChoice(name) {
       if (!name) return;
       function normalize(value) { return value.replace(/(?:特别行政区|自治州|地区|盟|市)$/, ''); }
-      return cities.find(function (city) { return city.value === name; }) ||
-        cities.find(function (city) { return normalize(city.value) === normalize(name); });
+      var key = normalize(name);
+      return cities.find(function (city) { return normalize(city.value) === key; });
     }
 
     function quoteChannel() {

@@ -1807,7 +1807,13 @@ html[lang^="zh"] .home-sec__label {
   font: 400 .78rem/1.45 var(--font-body);
   overflow-wrap: anywhere;
 }
-.bw-search-status:empty { display: none; }
+.bw-search-status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .bw-search-status a { text-decoration: underline; }
 .bw-glass-bar .bw-search-status:not(:empty),
 .bw-glass-bar .bw-driver-address { padding-top: 4px; }
