@@ -262,6 +262,8 @@ class BookingInteractions(unittest.TestCase):
             expect(policy).to_have_url(self.base + path)
             expect(policy.get_by_role('heading', name=heading, exact=True)).to_be_visible()
             expect(policy.get_by_role('heading', name=re.compile('Disclaimers and liability'))).to_have_count(0)
+            if path == '/terms.html':
+                expect(policy.get_by_role('heading', name=re.compile('Liability and events beyond our control'))).to_have_count(1)
             policy.close()
         p.locator('#bk-pname').fill("Sample Passenger")
         p.locator('#bk-pemail').fill('travel@example.com')

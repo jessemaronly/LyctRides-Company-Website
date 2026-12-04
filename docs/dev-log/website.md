@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-04 | 法律文案 W2.6 | 用户协议、隐私政策与预约须知改为中性措辞
+
+按 W2.6 施工单重写 `terms.html`、`privacy.html`、`contact.html`、`holding.html`、`services.html` 及 `scripts/seo-pages.json` 中的否定限定与平台/中间商表述，在 `terms.html` 加回整段加粗的第六节「责任与不可抗力」（`#liability`），同步更新 `zh-cn/` 静态页与 `scripts/test-booking-interactions.py` 断言。版本保持 `2026-12.2`。记录：Antigravity。
+
 ## 2026-12-04 | 预约协议 | 删除免责提示和条款
 
 预约页保留《用户协议》和《隐私政策》两项必选同意，删除额外的第六节提示和协议原免责条款。协议及隐私政策用乘客可理解的行程安排和信息共享措辞。预约同意记录升级到 2026-12.2。记录：Codex。
