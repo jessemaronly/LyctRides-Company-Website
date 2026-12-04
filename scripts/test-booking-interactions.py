@@ -437,6 +437,61 @@ class BookingInteractions(unittest.TestCase):
         expect(picker.locator(".bw-picker-panel")).to_be_hidden()
         expect(trigger).to_be_focused()
 
+    def test_mobile_keyboard_keeps_address_suggestions_and_concierge_reachable(self):
+        # Desktop browser automation can pan and shrink the visual viewport independently
+        # of layout here, as happens when a phone shows its keyboard and accessory bar.
+        for lang, channel in (("zh-CN", WECHAT_SUPPORT), ("en", "https://wa.me/")):
+            with self.subTest(lang=lang):
+                context = self.browser.new_context(viewport={"width": 390, "height": 844},
+                                                   is_mobile=True, has_touch=True, reduced_motion="reduce")
+                self.addCleanup(context.close)
+                p = context.new_page()
+                p.goto(self.base + "/?mock=ok")
+                p.locator("html").evaluate("(el, lang) => { el.lang = lang; }", lang)
+                address = p.locator("[data-addr-input=dest]")
+                address.tap()
+                p.evaluate("""() => {
+                  Object.defineProperties(visualViewport, {
+                    height: {configurable: true, value: 340},
+                    offsetTop: {configurable: true, value: 65},
+                    pageTop: {configurable: true, get() { return window.scrollY + 65; }}
+                  });
+                  visualViewport.dispatchEvent(new Event('resize'));
+                  visualViewport.dispatchEvent(new Event('scroll'));
+                }""")
+                link = p.locator("#home-booking-widget [data-bw-quote]:visible")
+                hit_test = """el => {
+                  const r = el.getBoundingClientRect();
+                  const top = visualViewport.pageTop - window.scrollY;
+                  const bottom = top + visualViewport.height - 36;
+                  return r.top >= top && r.bottom <= bottom &&
+                    el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+                }"""
+                p.wait_for_function(hit_test, timeout=5000, arg=address.element_handle())
+                expect(link).to_have_count(1)
+                expect(link).to_have_attribute("href", re.compile("^" + re.escape(channel)))
+                p.wait_for_function(hit_test, timeout=5000, arg=link.element_handle())
+                address.fill("广州酒店" if lang == "zh-CN" else "Hotel")
+                option = p.locator(".bw-address-results:visible [role=option]").first
+                expect(option).to_be_visible()
+                p.wait_for_function(hit_test, timeout=5000, arg=option.element_handle())
+                self.assertTrue(link.evaluate(hit_test))
+                # Safari can report an offset that already includes its automatic page pan.
+                p.evaluate("""() => {
+                  Object.defineProperties(visualViewport, {
+                    offsetTop: {configurable: true, value: 290},
+                    pageTop: {configurable: true, get() { return window.scrollY; }}
+                  });
+                  visualViewport.dispatchEvent(new Event('scroll'));
+                }""")
+                p.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                for control in (address, link, option):
+                    p.wait_for_function(hit_test, timeout=5000, arg=control.element_handle())
+                expect(address).to_be_focused()
+                option.tap()
+                expect(option).to_be_hidden()
+                self.assertTrue(address.input_value())
+
     def test_home_guide_expands_on_field_interaction_and_collapses_on_dismissal(self):
         p = self.page
         p.emulate_media(reduced_motion="reduce")

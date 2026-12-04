@@ -293,6 +293,11 @@
     var pointerDown = false;
     var pausedLayout;
     var pointerReleaseTimer;
+    var viewportFrame;
+    var needsViewportLayout = false;
+    var baseViewportWidth = innerWidth;
+    var baseViewportHeight = innerHeight;
+    var activeDirectory;
     var placeData = global.LyctBookingPlaces;
     var placeDataReady = placeData.load();
 
@@ -411,6 +416,48 @@
       state[role] = { address: '', city: city, lat: null, lng: null, fromSuggestion: false };
     }
 
+    function visibleViewport() {
+      var viewport = global.visualViewport;
+      if (!viewport) return { top: 0, left: 0, width: innerWidth, height: innerHeight, scale: 1 };
+      // DOM rectangles are in layout viewport coordinates. iOS WebKit may
+      // report the page origin as offsetTop while the keyboard pans the page.
+      return {
+        top: Number.isFinite(viewport.pageTop) ? viewport.pageTop - global.scrollY : viewport.offsetTop,
+        left: Number.isFinite(viewport.pageLeft) ? viewport.pageLeft - global.scrollX : viewport.offsetLeft,
+        width: viewport.width,
+        height: viewport.height,
+        scale: viewport.scale
+      };
+    }
+
+    function activeAddressInput() {
+      if (state.guideField !== 'origin' && state.guideField !== 'dest') return null;
+      return container.querySelector('[data-addr-input="' + state.guideField + '"]');
+    }
+
+    function placeAddressContact(input) {
+      var link = container.querySelector('[data-bw-quote]');
+      if (!link) return;
+      var destination = input ? input.parentElement.querySelector('.bw-address-contact') :
+        container.querySelector('.bw-help-line');
+      if (destination && link.parentElement !== destination) destination.prepend(link);
+    }
+
+    function revealKeyboardAddress(form, input) {
+      if (!input || !form.parentElement.classList.contains('is-keyboard-open')) return;
+      var rect = form.getBoundingClientRect();
+      var field = input.getBoundingClientRect();
+      var list = input.parentElement.querySelector('.bw-address-results:not([hidden])');
+      var contact = input.parentElement.querySelector('.bw-address-contact');
+      var contentTop = rect.top + 8;
+      var contentBottom = rect.bottom - 8;
+      var wantedBottom = list ? list.getBoundingClientRect().bottom : contact.getBoundingClientRect().bottom;
+      if (field.top < contentTop) form.scrollTop += field.top - contentTop;
+      else if (wantedBottom > contentBottom) {
+        form.scrollTop += Math.min(field.top - contentTop, wantedBottom - contentBottom);
+      }
+    }
+
     function positionHomeForm(animate) {
       if (!onPhoto || pointerDown) return;
       var host = container.querySelector('.bw-form-host');
@@ -418,23 +465,39 @@
       var form = host.firstElementChild;
       var tabs = host.previousElementSibling;
       var expanded = Boolean(state.guideField || state.openPanel);
+      var mobileInput = innerWidth < 960 ? activeAddressInput() : null;
       var start = homeStart;
       homeStart = null;
       if (!expanded && !host.classList.contains('is-expanded') && !(start && start.expanded)) return;
       container.classList.remove('home-enter');
 
-      var viewport = global.visualViewport;
+      var viewport = visibleViewport();
+      if (innerWidth !== baseViewportWidth) {
+        baseViewportWidth = innerWidth;
+        baseViewportHeight = innerHeight;
+      } else {
+        baseViewportHeight = Math.max(baseViewportHeight, innerHeight);
+      }
+      var keyboard = Boolean(mobileInput && viewport.scale < 1.1 &&
+        baseViewportHeight - viewport.height >= 110);
+      host.classList.toggle('is-keyboard-open', keyboard);
+      placeAddressContact(mobileInput);
       var bounds = host.getBoundingClientRect();
-      var left = (viewport ? viewport.offsetLeft : 0) + 8;
-      var top = (viewport ? viewport.offsetTop : 0) + 8;
-      var right = left + (viewport ? viewport.width : innerWidth) - 16;
-      var bottom = top + (viewport ? viewport.height : innerHeight) - 16;
+      var left = viewport.left + 8;
+      var top = viewport.top + 8;
+      var right = left + viewport.width - 16;
+      var bottom = top + viewport.height - 16;
+      if (keyboard) bottom -= Math.min(48, Math.max(0, viewport.height - 145));
       var nav = document.querySelector('.ly-nav');
       if (nav && bottom - top > 280) top = Math.max(top, nav.getBoundingClientRect().bottom + 8);
 
-      var signature = [expanded, bounds.left, bounds.top, bounds.width, top, right, bottom].join('/');
+      var signature = [expanded, mobileInput && mobileInput.id, keyboard,
+        bounds.left, bounds.top, bounds.width, top, right, bottom].join('/');
       var previous = homeLayout;
-      if (previous && previous.host === host && previous.signature === signature && animate !== false) return;
+      if (previous && previous.host === host && previous.signature === signature) {
+        if (keyboard) revealKeyboardAddress(form, mobileInput);
+        return;
+      }
       var from = start ? start.form : form.getBoundingClientRect();
       var fromTabs = start ? start.tabs : tabs.getBoundingClientRect();
       if (previous) {
@@ -443,7 +506,7 @@
       }
 
       var directoryOpen = form.querySelector('.bw-picker-panel:not([hidden])');
-      var motion = animate !== false && !directoryOpen && !global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var motion = animate !== false && !keyboard && !directoryOpen && !global.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!expanded && !motion) {
         host.classList.remove('is-expanded');
         tabs.classList.remove('is-floating');
@@ -464,7 +527,7 @@
       host.classList.add('is-expanded');
 
       var contentHeight = form.scrollHeight + form.offsetHeight - form.clientHeight;
-      var moveTabs = expanded && contentHeight + tabGap <= maxHeight;
+      var moveTabs = expanded && !keyboard && contentHeight + tabGap <= maxHeight;
       if (moveTabs) top += tabGap;
       var height = Math.min(expanded ? contentHeight : homeCollapsedHeight, Math.max(0, bottom - top));
       var targetTop = Math.max(top, Math.min(bounds.top, bottom - height));
@@ -489,6 +552,7 @@
         tabs.classList.toggle('is-floating', moveTabs);
         var drawer = form.querySelector('.bw-drawer');
         if (drawer) scrollInside(form, drawer);
+        if (keyboard) revealKeyboardAddress(form, mobileInput);
         form.querySelectorAll('.bw-address-results:not([hidden])').forEach(function (list) {
           positionChoices(list, list.previousElementSibling);
         });
@@ -524,14 +588,15 @@
 
     function positionChoices(panel, trigger) {
       var parent = panel.offsetParent;
-      if (!parent || !trigger || getComputedStyle(panel).position !== 'absolute') return;
+      if (!parent || !trigger || (panel.classList.contains('bw-address-results') && panel.closest('.is-keyboard-open')) ||
+          getComputedStyle(panel).position !== 'absolute') return;
       var field = trigger.closest('.bw-col').getBoundingClientRect();
       var origin = parent.getBoundingClientRect();
-      var viewport = global.visualViewport;
-      var top = viewport ? viewport.offsetTop : 0;
-      var left = viewport ? viewport.offsetLeft : 0;
-      var height = viewport ? viewport.height : innerHeight;
-      var width = viewport ? viewport.width : innerWidth;
+      var viewport = visibleViewport();
+      var top = viewport.top;
+      var left = viewport.left;
+      var height = viewport.height;
+      var width = viewport.width;
       var gap = 8;
       var floatingForm = trigger.closest('.bw-form-host.is-expanded .bw-glass-bar');
       if (floatingForm) {
@@ -571,6 +636,31 @@
       }
       container.querySelectorAll('.bw-picker-panel:not([hidden]), .bw-address-results:not([hidden])').forEach(function (panel) {
         positionChoices(panel, panel.previousElementSibling);
+      });
+    }
+
+    function scheduleViewportLayout(event) {
+      if (!homeLayout && !activeDirectory && !state.openPanel && !state.guideField &&
+          (onPhoto || !container.querySelector('.bw-address-results:not([hidden])'))) {
+        if (event.type === 'resize' && innerWidth !== baseViewportWidth) {
+          baseViewportWidth = innerWidth;
+          baseViewportHeight = innerHeight;
+        }
+        return;
+      }
+      needsViewportLayout = needsViewportLayout || event.type === 'resize' || event.currentTarget === global.visualViewport;
+      if (viewportFrame) return;
+      viewportFrame = global.requestAnimationFrame(function () {
+        viewportFrame = 0;
+        var viewportChanged = needsViewportLayout;
+        needsViewportLayout = false;
+        if (destroyed || pointerDown) return;
+        if (!viewportChanged && homeLayout && !activeDirectory &&
+            !homeLayout.host.classList.contains('is-keyboard-open')) {
+          var box = homeLayout.host.firstElementChild.getBoundingClientRect();
+          if (box.top >= 8 && box.bottom <= innerHeight - 8) return;
+        }
+        repositionChoices(event);
       });
     }
 
@@ -619,6 +709,7 @@
         positionChoices(panel, button);
       }
       function close(restoreFocus) {
+        if (activeDirectory === panel) activeDirectory = null;
         panel.hidden = true;
         input.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-expanded', 'false');
@@ -628,6 +719,7 @@
       function open() {
         input.value = '';
         panel.hidden = false;
+        activeDirectory = panel;
         if (onPhoto) state.guideField = '';
         updateGuide();
         filter();
@@ -707,6 +799,7 @@
               'value="' + escHtml(t(obj.nameEn || obj.address, obj.address) || '') + '" ' +
               'placeholder="' + escHtml(t(placeholderEn, placeholderCn)) + '" />' +
             '<ul class="bw-address-results" id="' + listId + '" role="listbox" hidden></ul>' +
+            (onPhoto ? '<span class="bw-address-contact"></span>' : '') +
           '</div>' +
           '<small class="bw-search-status" role="status"></small>' +
           (driverAddress ? '<small class="bw-driver-address">Chinese address (for your driver) <span lang="zh-CN">' +
@@ -971,6 +1064,7 @@
 
       var quoteChat = quoteChannel();
       var chatLabel = t('Get a quote on WhatsApp', '通过微信客服询价');
+      activeDirectory = null;
       container.innerHTML =
         '<div class="bw-root">' +
           '<div class="bw-seg-wrap">' +
@@ -1614,8 +1708,8 @@
         if (e.key !== 'Escape' || e.isComposing) return;
       } else if (e.composedPath().includes(container) &&
           e.target.closest(e.type === 'focusin' && !state.openPanel
-            ? '[data-addr-input], .bw-picker-panel, .bw-address-results'
-            : '.bw-drawer, [data-open-panel], [data-addr-input], .bw-picker-panel, .bw-address-results, .bw-submit-btn')) {
+            ? '[data-addr-input], .bw-picker-panel, .bw-address-results, .bw-address-contact'
+            : '.bw-drawer, [data-open-panel], [data-addr-input], .bw-picker-panel, .bw-address-results, .bw-address-contact, .bw-submit-btn')) {
         return;
       }
       if (state.guideField && suggestController) suggestController.abort();
@@ -1631,11 +1725,11 @@
       container.ownerDocument.addEventListener('pointercancel', markPointer, true);
       container.ownerDocument.addEventListener('focusin', dismissDrawer);
     }
-    global.addEventListener('resize', repositionChoices);
-    if (onPhoto) global.addEventListener('scroll', repositionChoices, { passive: true });
+    global.addEventListener('resize', scheduleViewportLayout);
+    if (onPhoto) global.addEventListener('scroll', scheduleViewportLayout, { passive: true });
     if (global.visualViewport) {
-      global.visualViewport.addEventListener('resize', repositionChoices);
-      if (onPhoto) global.visualViewport.addEventListener('scroll', repositionChoices);
+      global.visualViewport.addEventListener('resize', scheduleViewportLayout);
+      if (onPhoto) global.visualViewport.addEventListener('scroll', scheduleViewportLayout);
     }
 
     var mo = new MutationObserver(function () { render(); });
@@ -1646,6 +1740,7 @@
       destroyed = true;
       mo.disconnect();
       clearTimeout(suggestTimer);
+      if (viewportFrame) global.cancelAnimationFrame(viewportFrame);
       if (suggestController) suggestController.abort();
       container.ownerDocument.removeEventListener('click', dismissDrawer);
       container.ownerDocument.removeEventListener('keydown', dismissDrawer);
@@ -1660,11 +1755,11 @@
       }
       if (homeLayout && homeLayout.animation) homeLayout.animation.cancel();
       if (homeLayout && homeLayout.tabAnimation) homeLayout.tabAnimation.cancel();
-      global.removeEventListener('resize', repositionChoices);
-      if (onPhoto) global.removeEventListener('scroll', repositionChoices);
+      global.removeEventListener('resize', scheduleViewportLayout);
+      if (onPhoto) global.removeEventListener('scroll', scheduleViewportLayout);
       if (global.visualViewport) {
-        global.visualViewport.removeEventListener('resize', repositionChoices);
-        if (onPhoto) global.visualViewport.removeEventListener('scroll', repositionChoices);
+        global.visualViewport.removeEventListener('resize', scheduleViewportLayout);
+        if (onPhoto) global.visualViewport.removeEventListener('scroll', scheduleViewportLayout);
       }
 
     } };
