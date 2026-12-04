@@ -437,6 +437,128 @@ class BookingInteractions(unittest.TestCase):
         expect(picker.locator(".bw-picker-panel")).to_be_hidden()
         expect(trigger).to_be_focused()
 
+    def test_home_guide_expands_on_field_interaction_and_collapses_on_dismissal(self):
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        for width in (1280, 390):
+            with self.subTest(width=width):
+                p.set_viewport_size({"width": width, "height": 850})
+                p.goto(self.base + "/?mock=ok")
+                guide = p.locator(".bw-guide")
+                bar = p.locator(".bw-glass-bar")
+                expect(bar).to_be_visible()
+                expect(guide).to_be_hidden()
+                p.locator("[data-tab=city]").click()
+                p.locator("[data-addr-input=origin]").hover()
+                expect(guide).to_be_hidden()
+                idle_height = bar.bounding_box()["height"]
+
+                origin = p.locator("[data-addr-input=origin]")
+                origin.click()
+                expect(guide).to_be_visible()
+                expect(guide.locator(".bw-guide__detail")).to_be_in_viewport(ratio=1)
+                expect(origin).to_be_in_viewport()
+                self.assertGreater(bar.bounding_box()["height"], idle_height)
+                origin.fill("Hotel")
+                p.mouse.click(3, 400)
+                expect(guide).to_be_hidden()
+                expect(origin).to_have_value("Hotel")
+                self.assertAlmostEqual(bar.bounding_box()["height"], idle_height, delta=1)
+
+                destination = p.locator("[data-addr-input=dest]")
+                destination.click()
+                expect(guide).to_be_visible()
+                p.keyboard.press("Escape")
+                expect(guide).to_be_hidden()
+                destination.click()
+                expect(guide).to_be_visible()
+                bar.click(position={"x": 5, "y": 5})
+                expect(guide).to_be_hidden()
+
+                p.locator("[data-open-panel=date]").click()
+                expect(guide).to_be_visible()
+                expect(p.locator(".bw-drawer")).to_be_visible()
+                p.mouse.click(3, 400)
+                expect(guide).to_be_hidden()
+                expect(p.locator(".bw-drawer")).to_be_hidden()
+
+                p.locator("[data-open-panel=time]").press("Enter")
+                expect(guide).to_be_visible()
+                p.keyboard.press("Escape")
+                expect(guide).to_be_hidden()
+                self.assertAlmostEqual(bar.bounding_box()["height"], idle_height, delta=1)
+
+    def test_home_expanded_booking_stays_inside_the_current_viewport(self):
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        for width, height, initial_scroll in ((1470, 782, 0), (1280, 650, 120), (768, 780, 0), (375, 667, 90)):
+            with self.subTest(width=width, height=height):
+                p.set_viewport_size({"width": width, "height": height})
+                p.goto(self.base + "/?mock=ok")
+                bar = p.locator(".bw-glass-bar")
+                expect(bar).to_be_visible()
+                p.evaluate("document.fonts.ready")
+                p.evaluate("(y) => window.scrollTo({top: y, behavior: 'instant'})", initial_scroll)
+                for field in ("[data-addr-input=dest]", "[data-open-panel=date]", "[data-open-panel=time]"):
+                    trigger = p.locator(field)
+                    expect(trigger).to_be_in_viewport(ratio=1)
+                    scroll_before = p.evaluate("window.scrollY")
+                    field_box = trigger.bounding_box()
+                    p.mouse.click(field_box["x"] + field_box["width"] / 2,
+                                  field_box["y"] + field_box["height"] / 2)
+                    expect(p.locator(".bw-guide")).to_be_visible()
+                    p.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                    self.assertAlmostEqual(p.evaluate("window.scrollY"), scroll_before, delta=1)
+                    box = bar.bounding_box()
+                    self.assertGreaterEqual(box["x"], -1)
+                    self.assertGreaterEqual(box["y"], -1)
+                    self.assertLessEqual(box["x"] + box["width"], width + 1)
+                    self.assertLessEqual(box["y"] + box["height"], height + 1)
+                    p.keyboard.press("Escape")
+                    expect(p.locator(".bw-guide")).to_be_hidden()
+                    self.assertAlmostEqual(p.evaluate("window.scrollY"), scroll_before, delta=1)
+
+    def test_home_booking_animates_up_and_returns_to_its_original_position(self):
+        p = self.page
+        p.emulate_media(reduced_motion="no-preference")
+        p.set_viewport_size({"width": 1470, "height": 782})
+        p.goto(self.base + "/?mock=ok")
+        field = p.locator("[data-addr-input=dest]")
+        expect(field).to_be_visible()
+        p.evaluate("document.fonts.ready")
+        bar = p.locator(".bw-glass-bar")
+        bar.evaluate("el => Promise.allSettled(el.getAnimations().map(animation => animation.finished))")
+        start = bar.bounding_box()
+        for opening in (True, False):
+            p.evaluate("""() => {
+              window.motionFrames = [];
+              document.addEventListener('click', () => {
+                const start = performance.now();
+                function record(now) {
+                  const r = document.querySelector('.bw-glass-bar').getBoundingClientRect();
+                  motionFrames.push([r.top, r.bottom, window.scrollY]);
+                  if (now - start < 850) requestAnimationFrame(record);
+                  else window.motionDone = true;
+                }
+                window.motionDone = false;
+                requestAnimationFrame(record);
+              }, {capture: true, once: true});
+            }""")
+            if opening:
+                field.click()
+            else:
+                p.mouse.click(3, 400)
+            p.wait_for_function("window.motionDone === true")
+            frames = p.evaluate("motionFrames")
+            tops = [frame[0] for frame in frames]
+            self.assertGreater(len({round(y) for y in tops}), 3)
+            self.assertTrue(all(top >= -1 and bottom <= 783 and scroll == 0 for top, bottom, scroll in frames))
+            if opening:
+                self.assertLess(tops[-1], start["y"] - 10)
+            else:
+                self.assertAlmostEqual(tops[-1], start["y"], delta=1)
+                self.assertAlmostEqual(bar.bounding_box()["height"], start["height"], delta=1)
+
     def test_booking_types_keep_the_same_bounds(self):
         p = self.page
         p.goto(self.base + "/?mock=ok")

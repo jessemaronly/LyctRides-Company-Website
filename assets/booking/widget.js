@@ -176,16 +176,14 @@
   var CHEVRON_SVG = '<svg class="bw-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
 
   var GUIDE_COPY = {
-    airport: ['From arrivals to your hotel.', '落地后，送您去哪儿？',
-      'Choose your airport and drop-off address.', '选好机场，再告诉我们送您到哪里。'],
-    airportDropoff: ['Heading to the airport?', '要去机场？',
-      'Enter your pickup address and airport.', '请填写上车地点并选择机场。'],
-    city: ['Plan a ride across town.', '安排一段市内行程。',
-      'Enter your pickup and drop-off addresses.', '请填写上车和下车地点。'],
-    charter: ['Make time for your plans.', '按您的安排用车。',
-      'Choose a half-day or full-day charter.', '请选择半日或全日包车。'],
-    intercity: ['Going to another city?', '要去另一座城市？',
-      'Set your route and choose one way or round trip.', '请设置路线，并选择单程或往返。'],
+    airportDropoff: ['Where should we pick you up?', '从哪里出发送机？',
+      'Enter your pickup address.', '输入上车地址。'],
+    charterOrigin: ['Where does your charter start?', '包车从哪里出发？',
+      'Enter the first stop on your itinerary.', '输入行程的第一站。'],
+    intercityOrigin: ['Where are you leaving from?', '从哪座城市出发？',
+      'Choose a pickup address from the suggestions.', '请从联想列表选择上车地点。'],
+    intercityDest: ['Where are you headed?', '要去哪座城市？',
+      'Choose a drop-off address from the suggestions.', '请从联想列表选择下车地点。'],
     origin: ['Where shall we meet you?', '从哪里出发？',
       'Enter your hotel, office or station.', '输入酒店、写字楼或车站名称。'],
     dest: ['Where shall we drop you off?', '想在哪里下车？',
@@ -193,11 +191,11 @@
     arrivalDest: ['Where to after landing?', '落地后想去哪里？',
       'Enter your hotel, address or nearest landmark.', '输入酒店、门牌地址或附近的地标。'],
     schedule: ['Plan your pickup time.', '安排您的出发时间。',
-      'Choose a date and local time for your ride.', '请按当地时间选择用车日期和时间。'],
+      'Choose a date and local time.', '请按当地时间选择用车日期和时间。'],
     arrivalSchedule: ['When does your flight land?', '您的航班几点落地？',
-      'Use the arrival date and time on your ticket.', '请按机票填写落地日期和时间。'],
+      'Use the arrival time on your ticket.', '请按机票填写落地日期和时间。'],
     roundTripSchedule: ['Set both legs of your trip.', '安排去程和返程。',
-      'Choose when to leave and when to return.', '请选择去程和返程的日期与时间。']
+      'Choose dates and times for both legs.', '请选择去程和返程的日期与时间。']
   };
 
   function mount(container, options) {
@@ -288,6 +286,10 @@
     var suggestTimer = null;
     var suggestController = null;
     var suggestionCache = new Map();
+    var restoringAddressFocus = false;
+    var homeCollapsedHeight = 0;
+    var homeStart;
+    var homeLayout;
     var placeData = global.LyctBookingPlaces;
     var placeDataReady = placeData.load();
 
@@ -296,6 +298,7 @@
       global.LyctBookingApi.rules().then(function (res) {
         var booking = res && res.rules && res.rules.booking;
         if (destroyed || !booking) return;
+        var previousMinLeadHours = rules.minLeadHours;
         if (typeof booking.minLeadHours === 'number') rules.minLeadHours = booking.minLeadHours;
         if (typeof booking.suggestedLeadHours === 'number') rules.suggestedLeadHours = booking.suggestedLeadHours;
         if (!initial && !timeEdited) {
@@ -320,7 +323,7 @@
           }
           var quoteLink = container.querySelector('[data-bw-quote]');
           if (quoteLink) quoteLink.href = quoteChannel().url;
-        } else if (state.openPanel) {
+        } else if (state.openPanel && rules.minLeadHours !== previousMinLeadHours) {
           var drawer = container.querySelector('.bw-drawer');
           var refocus = drawer && drawer.contains(document.activeElement);
           render();
@@ -405,6 +408,117 @@
       state[role] = { address: '', city: city, lat: null, lng: null, fromSuggestion: false };
     }
 
+    function positionHomeForm(animate) {
+      if (!onPhoto) return;
+      var host = container.querySelector('.bw-form-host');
+      if (!host) return;
+      var form = host.firstElementChild;
+      var tabs = host.previousElementSibling;
+      var expanded = Boolean(state.guideField || state.openPanel);
+      var start = homeStart;
+      homeStart = null;
+      if (!expanded && !host.classList.contains('is-expanded') && !(start && start.expanded)) return;
+      container.classList.remove('home-enter');
+
+      var viewport = global.visualViewport;
+      var bounds = host.getBoundingClientRect();
+      var left = (viewport ? viewport.offsetLeft : 0) + 8;
+      var top = (viewport ? viewport.offsetTop : 0) + 8;
+      var right = left + (viewport ? viewport.width : innerWidth) - 16;
+      var bottom = top + (viewport ? viewport.height : innerHeight) - 16;
+      var nav = document.querySelector('.ly-nav');
+      if (nav && bottom - top > 280) top = Math.max(top, nav.getBoundingClientRect().bottom + 8);
+
+      var signature = [expanded, bounds.left, bounds.top, bounds.width, top, right, bottom].join('/');
+      var previous = homeLayout;
+      if (previous && previous.host === host && previous.signature === signature && animate !== false) return;
+      var from = start ? start.form : form.getBoundingClientRect();
+      var fromTabs = start ? start.tabs : tabs.getBoundingClientRect();
+      if (previous) {
+        if (previous.animation) previous.animation.cancel();
+        if (previous.tabAnimation) previous.tabAnimation.cancel();
+      }
+
+      var directoryOpen = form.querySelector('.bw-picker-panel:not([hidden])');
+      var motion = animate !== false && !directoryOpen && !global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!expanded && !motion) {
+        host.classList.remove('is-expanded');
+        tabs.classList.remove('is-floating');
+        form.scrollTop = 0;
+        homeLayout = null;
+        return;
+      }
+
+      var width = Math.min(bounds.width, right - left);
+      var maxHeight = Math.max(0, bottom - top);
+      var tabGap = tabs.offsetHeight + parseFloat(getComputedStyle(tabs).marginBottom);
+      var naturalTabsTop = bounds.top - tabGap;
+      host.style.setProperty('--bw-host-height', homeCollapsedHeight + 'px');
+      host.style.setProperty('--bw-float-width', width + 'px');
+      host.style.setProperty('--bw-float-left', Math.max(left, Math.min(bounds.left, right - width)) - bounds.left + 'px');
+      host.style.setProperty('--bw-float-max-height', maxHeight + 'px');
+      host.style.removeProperty('--bw-float-height');
+      host.classList.add('is-expanded');
+
+      var contentHeight = form.scrollHeight + form.offsetHeight - form.clientHeight;
+      var moveTabs = expanded && contentHeight + tabGap <= maxHeight;
+      if (moveTabs) top += tabGap;
+      var height = Math.min(expanded ? contentHeight : homeCollapsedHeight, Math.max(0, bottom - top));
+      var targetTop = Math.max(top, Math.min(bounds.top, bottom - height));
+      host.style.setProperty('--bw-float-top', (targetTop - bounds.top) + 'px');
+      host.style.setProperty('--bw-float-height', height + 'px');
+
+      var tabsTop = moveTabs ? targetTop - tabGap : naturalTabsTop;
+      tabs.style.setProperty('--bw-tabs-rise', (tabsTop - naturalTabsTop) + 'px');
+      tabs.classList.toggle('is-floating', moveTabs || (motion && fromTabs.top !== tabsTop));
+
+      var layout = { host: host, signature: signature };
+      homeLayout = layout;
+      function finish() {
+        if (homeLayout !== layout) return;
+        if (!expanded) {
+          host.classList.remove('is-expanded');
+          tabs.classList.remove('is-floating');
+          form.scrollTop = 0;
+          homeLayout = null;
+          return;
+        }
+        tabs.classList.toggle('is-floating', moveTabs);
+        var drawer = form.querySelector('.bw-drawer');
+        if (drawer) scrollInside(form, drawer);
+        form.querySelectorAll('.bw-address-results:not([hidden])').forEach(function (list) {
+          positionChoices(list, list.previousElementSibling);
+        });
+      }
+      if (!motion) {
+        finish();
+        return;
+      }
+
+      // Animate the glass edges, leaving the fields and text at their normal scale.
+      var startHeight = Math.min(start && !start.expanded ? homeCollapsedHeight : from.height, maxHeight);
+      var startTop = Math.max(top - (moveTabs ? tabGap : 0), Math.min(from.top, bottom - startHeight));
+      var timing = { duration: 260, easing: 'cubic-bezier(.22,.75,.26,1)' };
+      layout.animation = form.animate([
+        {top: (startTop - bounds.top) + 'px', height: startHeight + 'px'},
+        {top: (targetTop - bounds.top) + 'px', height: height + 'px'}
+      ], timing);
+      if (tabs.classList.contains('is-floating')) {
+        layout.tabAnimation = tabs.animate([
+          {top: (fromTabs.top - naturalTabsTop) + 'px'},
+          {top: (tabsTop - naturalTabsTop) + 'px'}
+        ], timing);
+      }
+      layout.animation.onfinish = finish;
+    }
+
+    function scrollInside(scroller, item) {
+      var box = scroller.getBoundingClientRect();
+      var rect = item.getBoundingClientRect();
+      if (rect.top < box.top) scroller.scrollTop += rect.top - box.top;
+      else if (rect.bottom > box.bottom) scroller.scrollTop += rect.bottom - box.bottom;
+    }
+
     function positionChoices(panel, trigger) {
       var parent = panel.offsetParent;
       if (!parent || !trigger || getComputedStyle(panel).position !== 'absolute') return;
@@ -416,6 +530,16 @@
       var height = viewport ? viewport.height : innerHeight;
       var width = viewport ? viewport.width : innerWidth;
       var gap = 8;
+      var floatingForm = trigger.closest('.bw-form-host.is-expanded .bw-glass-bar');
+      if (floatingForm) {
+        var formBox = floatingForm.getBoundingClientRect();
+        var right = Math.min(left + width, formBox.right);
+        var bottom = Math.min(top + height, formBox.bottom);
+        top = Math.max(top, formBox.top);
+        left = Math.max(left, formBox.left);
+        width = right - left;
+        height = bottom - top;
+      }
       var above = field.top - top - 2 * gap;
       var below = top + height - field.bottom - 2 * gap;
       panel.style.removeProperty('--bw-panel-room');
@@ -429,14 +553,17 @@
       panel.style.setProperty('--bw-panel-y', (y - origin.top - parent.clientTop) + 'px');
     }
 
-    function repositionChoices() {
+    function repositionChoices(event) {
+      positionHomeForm(event ? false : undefined);
       var drawer = container.querySelector('.bw-drawer');
       if (drawer && innerWidth >= 640) {
         var row = drawer.parentElement.getBoundingClientRect();
+        var guide = onPhoto && innerWidth >= 960 && container.querySelector('.bw-guide:not([hidden])');
+        var minLeft = guide ? guide.getBoundingClientRect().right : row.left;
         var field = panelTrigger(state.openPanel).parentElement.getBoundingClientRect();
         var width = drawer.offsetWidth;
         var start = state.openPanel.endsWith('time') ? field.right - width : field.left;
-        var offset = Math.max(0, Math.min(start - row.left, row.width - width));
+        var offset = Math.max(0, Math.min(start, row.right - width) - minLeft);
         drawer.style.setProperty('--bw-drawer-offset', offset + 'px');
       }
       container.querySelectorAll('.bw-picker-panel:not([hidden]), .bw-address-results:not([hidden])').forEach(function (panel) {
@@ -462,7 +589,7 @@
         else {
           list.children[index].setAttribute('aria-selected', 'true');
           input.setAttribute('aria-activedescendant', list.children[index].id);
-          list.children[index].scrollIntoView({ block: 'nearest' });
+          scrollInside(list, list.children[index]);
         }
       }
       function filter() {
@@ -498,7 +625,7 @@
       function open() {
         input.value = '';
         panel.hidden = false;
-        if (onPhoto) state.guideField = airport ? '' : role;
+        if (onPhoto) state.guideField = '';
         updateGuide();
         filter();
         button.setAttribute('aria-expanded', 'true');
@@ -675,42 +802,70 @@
       if (!onPhoto) return;
       var guide = container.querySelector('.bw-guide');
       if (!guide) return;
-      guide.hidden = Boolean(state.openPanel ||
-        container.querySelector('.bw-picker-panel:not([hidden]), .bw-address-results:not([hidden])'));
+      if (state.guideField || state.openPanel) container.classList.remove('home-enter');
+      var host = container.querySelector('.bw-form-host');
+      if (!host.classList.contains('is-expanded') && !state.openPanel) {
+        homeCollapsedHeight = host.offsetHeight;
+        if (state.guideField && !homeStart) {
+          homeStart = {
+            form: host.firstElementChild.getBoundingClientRect(),
+            tabs: host.previousElementSibling.getBoundingClientRect(),
+            expanded: false
+          };
+        }
+      }
+      var context = state.guideField;
+      guide.hidden = !context ||
+        Boolean(container.querySelector('.bw-picker-panel:not([hidden]), .bw-address-results:not([hidden])'));
+      if (!context) {
+        guide.removeAttribute('data-guide-context');
+        positionHomeForm();
+        return;
+      }
 
       var arrival = state.tab === 'airport' && state.airportDir === 'pickup';
       var intercity = state.tab === 'charter' && state.charterType === 'INTERCITY_TRIP';
-      var context = state.guideField;
-      if (!context) {
-        if (state.tab === 'airport' && !arrival) context = 'airportDropoff';
-        else context = intercity ? 'intercity' : state.tab;
-      } else if (context === 'dest' && arrival) {
-        context = 'arrivalDest';
+      if (context === 'origin') {
+        if (state.tab === 'airport') context = 'airportDropoff';
+        else if (intercity) context = 'intercityOrigin';
+        else if (state.tab === 'charter') context = 'charterOrigin';
+      } else if (context === 'dest') {
+        if (arrival) context = 'arrivalDest';
+        else if (intercity) context = 'intercityDest';
       } else if (context === 'schedule') {
         if (arrival) context = 'arrivalSchedule';
         else if (intercity && state.direction === 'ROUND_TRIP') context = 'roundTripSchedule';
       }
-      if (guide.dataset.guideContext === context) return;
+      if (guide.dataset.guideContext === context) {
+        positionHomeForm();
+        return;
+      }
 
       var [titleEn, titleZh, detailEn, detailZh] = GUIDE_COPY[context];
-      var drawing;
-      if (state.guideField === 'schedule' || context === 'charter') {
-        drawing = '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>';
-      } else if (context === 'airport' || context === 'airportDropoff') {
-        drawing = '<path d="m2.5 11.5 2 4 12.8 3c1.6.4 3.2-.2 4.2-1.5l-7.2-2.8-3.7-8.1-2-.6 1.1 7.2-4.6-1.4-1.5-2.2zM3 21h18"/>';
-      } else {
-        drawing = '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/>';
-      }
+      var drawing = state.guideField === 'schedule'
+        ? '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>'
+        : '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/>';
       guide.dataset.guideContext = context;
       guide.querySelector('.bw-guide__icon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + drawing + '</svg>';
       guide.querySelector('.bw-guide__title').textContent = t(titleEn, titleZh);
       guide.querySelector('.bw-guide__detail').textContent = t(detailEn, detailZh);
+      positionHomeForm();
     }
 
     function render() {
       // Only the first home render enters. Leave controls in place throughout a pointer click.
       if (onPhoto && container.firstElementChild) container.classList.remove('home-enter');
       if (!ready || destroyed) return;
+      var lastHost = onPhoto && container.querySelector('.bw-form-host');
+      if (lastHost) {
+        var wasExpanded = lastHost.classList.contains('is-expanded');
+        if (!wasExpanded) homeCollapsedHeight = lastHost.offsetHeight;
+        homeStart = {
+          form: lastHost.firstElementChild.getBoundingClientRect(),
+          tabs: lastHost.previousElementSibling.getBoundingClientRect(),
+          expanded: wasExpanded
+        };
+      }
       var isIntercity = state.tab === 'charter' && state.charterType === 'INTERCITY_TRIP';
       var showDest = state.tab === 'city' || isIntercity;
       var isSingleLoc = state.tab === 'charter' && !isIntercity;
@@ -823,6 +978,7 @@
               '<button type="button" class="bw-jelly-btn" role="radio" aria-checked="' + (state.tab === 'charter') + '" data-tab="charter">' + escHtml(t('Charter', '包车·跨城')) + '</button>' +
             '</div>' +
           '</div>' +
+          (onPhoto ? '<div class="bw-form-host">' : '') +
           '<form class="' + barClass + '" novalidate>' +
             (onPhoto ? '<span class="bw-rim-light" aria-hidden="true"></span>' : '') +
             (subBar || '<div class="bw-subrow" aria-hidden="true"></div>') +
@@ -830,6 +986,9 @@
               locCols +
               dateCol +
               timeCol +
+              (onPhoto ? '<div class="bw-guide" hidden>' +
+                '<span class="bw-guide__icon" aria-hidden="true"></span>' +
+                '<p class="bw-guide__title"></p><p class="bw-guide__detail"></p></div>' : '') +
               drawerHtml +
               '<div class="bw-submit-col">' +
                 '<button type="submit" class="ly-btn ly-btn--primary bw-submit-btn">' +
@@ -837,11 +996,9 @@
                 '</button>' +
               '</div>' +
             '</div>' +
-            (onPhoto ? '<div class="bw-guide"' + (state.openPanel ? ' hidden' : '') + '>' +
-              '<span class="bw-guide__icon" aria-hidden="true"></span>' +
-              '<p class="bw-guide__title"></p><p class="bw-guide__detail"></p></div>' : '') +
             fbHtml +
           '</form>' +
+          (onPhoto ? '</div>' : '') +
           '<p class="home-hero__subcaption bw-help-line' + (onPhoto ? '' : ' bw-help-line--light') + '">' +
             '<a class="bw-quote-action" data-bw-quote target="_blank" rel="noopener noreferrer" title="' + escHtml(chatLabel) + '" aria-label="' + escHtml(chatLabel) + '" href="' + escHtml(quoteChat.url) + '">' +
               global.LyctBookingConcierge.chatIcon(quoteChat) + escHtml(t('Ask for a quote', '微信询价')) + '</a>' +
@@ -885,6 +1042,7 @@
         fromSuggestion: true,
       };
       state.openPanel = null;
+      state.guideField = '';
 
       state.feedback = '';
       render();
@@ -907,7 +1065,8 @@
       if (list && choice) {
         list.scrollTop = choice.offsetTop - (list.clientHeight - choice.offsetHeight) / 2 + 12;
       }
-      drawer.scrollIntoView({ block: 'nearest' });
+      var form = drawer.closest('.bw-form-host.is-expanded .bw-glass-bar');
+      if (!form) drawer.scrollIntoView({ block: 'nearest' });
     }
 
     function bindEvents() {
@@ -977,8 +1136,8 @@
         btn.addEventListener('click', function () {
           timeEdited = true;
           var p = btn.getAttribute('data-open-panel');
-          if (onPhoto) state.guideField = 'schedule';
           state.openPanel = btn.getAttribute('aria-expanded') === 'true' ? null : p;
+          if (onPhoto) state.guideField = state.openPanel ? 'schedule' : '';
           if (p === 'date' || p === 'rdate') {
             var ds = p === 'rdate' && state.returnDate >= state.date ? state.returnDate : state.date;
             if (ds) {
@@ -1042,7 +1201,7 @@
         choices[index].tabIndex = -1;
         choices[next].tabIndex = 0;
         choices[next].focus({ preventScroll: true });
-        choices[next].scrollIntoView({ block: 'nearest' });
+        scrollInside(timeList, choices[next]);
       });
 
       container.querySelectorAll('[data-pick-time]').forEach(function (btn) {
@@ -1056,6 +1215,7 @@
             updateSoftLeadHint();
           }
           state.openPanel = null;
+          state.guideField = '';
           render();
           panelTrigger(target).focus({ preventScroll: true });
         });
@@ -1066,18 +1226,18 @@
         var list = input.parentElement.querySelector('.bw-address-results');
         var items = [];
         var active = -1;
-        if (onPhoto) input.addEventListener('focus', function () {
+        function revealAddressGuide() {
+          if (!onPhoto || restoringAddressFocus || state.guideField === role) return;
+          if (state.openPanel) closeDrawer(false);
           state.guideField = role;
           updateGuide();
-          var guide = container.querySelector('.bw-guide:not([hidden])');
-          if (!guide) return;
-          var viewport = global.visualViewport;
-          var top = viewport ? viewport.offsetTop : 0;
-          var bottom = top + (viewport ? viewport.height : innerHeight);
-          var needed = guide.getBoundingClientRect().bottom + 12 - bottom;
-          var room = input.getBoundingClientRect().top - top - 80;
-          if (needed > 0 && room > 0) global.scrollBy(0, Math.min(needed, room));
-        });
+        }
+        if (onPhoto) {
+          input.addEventListener('focus', function () {
+            if (!pointerDown) revealAddressGuide();
+          });
+          input.addEventListener('click', revealAddressGuide);
+        }
         function close() {
           list.hidden = true;
           input.setAttribute('aria-expanded', 'false');
@@ -1088,12 +1248,15 @@
         function select(index) {
           if (!items[index]) return;
           pickSuggestion(role, items[index]);
+          restoringAddressFocus = true;
           container.querySelector('[data-addr-input="' + role + '"]').focus({ preventScroll: true });
+          restoringAddressFocus = false;
         }
         var column = input.parentElement.parentElement;
         var status = column.querySelector('.bw-search-status');
         var queryInput, composing = false;
         function queueSuggestions(event) {
+          revealAddressGuide();
           var q = input.value.trim();
           var inComposition = composing || event.isComposing;
           if (event.type === 'input' && !inComposition && q === queryInput) return;
@@ -1236,13 +1399,14 @@
           close();
         });
         input.addEventListener('keydown', function (e) {
-          if (list.hidden || e.isComposing || e.keyCode === 229) return;
+          if (e.isComposing || e.keyCode === 229) return;
           if (e.key === 'Escape') {
-            e.preventDefault();
+            if (!list.hidden) e.preventDefault();
             if (suggestController) suggestController.abort();
             close();
             return;
           }
+          if (list.hidden) return;
           if (e.key === 'Enter' && active >= 0) { e.preventDefault(); select(active); return; }
           if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
           e.preventDefault();
@@ -1250,7 +1414,7 @@
             (active < 0 ? items.length - 1 : (active + items.length - 1) % items.length);
           Array.from(list.children).forEach(function (li, i) { li.setAttribute('aria-selected', String(i === active)); });
           input.setAttribute('aria-activedescendant', list.children[active].id);
-          list.children[active].scrollIntoView({ block: 'nearest' });
+          scrollInside(list, list.children[active]);
         });
         list.addEventListener('mousedown', function (e) { e.preventDefault(); });
         list.addEventListener('click', function (e) {
@@ -1275,6 +1439,8 @@
     }
 
     function handleSubmit() {
+      state.openPanel = null;
+      state.guideField = '';
       state.feedback = '';
       state.feedbackType = '';
 
@@ -1391,30 +1557,57 @@
       }
     }
 
-    function dismissDrawer(e) {
-      if (!state.openPanel) return;
-      if (e.type === 'keydown' && e.key !== 'Escape') return;
-      if (e.type === 'click' && e.composedPath().includes(container) &&
-          e.target.closest('.bw-drawer, [data-open-panel]')) return;
+    function closeDrawer(restoreFocus) {
       var panel = state.openPanel;
       state.openPanel = null;
-      // Leave the fields intact so the clicked control keeps focus.
+      state.guideField = '';
       var drawer = container.querySelector('.bw-drawer');
       if (drawer) drawer.remove();
-      var trigger = panelTrigger(panel);
+      var trigger = panel && panelTrigger(panel);
       if (trigger) {
         trigger.setAttribute('aria-expanded', 'false');
         trigger.removeAttribute('aria-controls');
         trigger.parentElement.classList.remove('is-open');
-        if (e.type === 'keydown') trigger.focus();
+        if (restoreFocus) trigger.focus({ preventScroll: true });
       }
       updateGuide();
       repositionChoices();
     }
+
+    var pointerDown = false;
+    function markPointer(e) {
+      pointerDown = e.type === 'pointerdown';
+    }
+
+    function dismissDrawer(e) {
+      if (e.type === 'click') pointerDown = false;
+      if (e.type === 'focusin' && pointerDown) return;
+      if (!state.openPanel && !state.guideField) return;
+      if (e.type === 'keydown') {
+        if (e.key !== 'Escape' || e.isComposing) return;
+      } else if (e.composedPath().includes(container) &&
+          e.target.closest(e.type === 'focusin' && !state.openPanel
+            ? '[data-addr-input], .bw-picker-panel, .bw-address-results'
+            : '.bw-drawer, [data-open-panel], [data-addr-input], .bw-picker-panel, .bw-address-results, .bw-submit-btn')) {
+        return;
+      }
+      if (state.guideField && suggestController) suggestController.abort();
+      closeDrawer(e.type === 'keydown');
+    }
     container.ownerDocument.addEventListener('click', dismissDrawer);
     container.ownerDocument.addEventListener('keydown', dismissDrawer);
+    if (onPhoto) {
+      container.ownerDocument.addEventListener('pointerdown', markPointer, true);
+      container.ownerDocument.addEventListener('keydown', markPointer, true);
+      container.ownerDocument.addEventListener('pointercancel', markPointer, true);
+      container.ownerDocument.addEventListener('focusin', dismissDrawer);
+    }
     global.addEventListener('resize', repositionChoices);
-    if (global.visualViewport) global.visualViewport.addEventListener('resize', repositionChoices);
+    if (onPhoto) global.addEventListener('scroll', repositionChoices, { passive: true });
+    if (global.visualViewport) {
+      global.visualViewport.addEventListener('resize', repositionChoices);
+      if (onPhoto) global.visualViewport.addEventListener('scroll', repositionChoices);
+    }
 
     var mo = new MutationObserver(function () { render(); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
@@ -1427,8 +1620,20 @@
       if (suggestController) suggestController.abort();
       container.ownerDocument.removeEventListener('click', dismissDrawer);
       container.ownerDocument.removeEventListener('keydown', dismissDrawer);
+      if (onPhoto) {
+        container.ownerDocument.removeEventListener('pointerdown', markPointer, true);
+        container.ownerDocument.removeEventListener('keydown', markPointer, true);
+        container.ownerDocument.removeEventListener('pointercancel', markPointer, true);
+        container.ownerDocument.removeEventListener('focusin', dismissDrawer);
+      }
+      if (homeLayout && homeLayout.animation) homeLayout.animation.cancel();
+      if (homeLayout && homeLayout.tabAnimation) homeLayout.tabAnimation.cancel();
       global.removeEventListener('resize', repositionChoices);
-      if (global.visualViewport) global.visualViewport.removeEventListener('resize', repositionChoices);
+      if (onPhoto) global.removeEventListener('scroll', repositionChoices);
+      if (global.visualViewport) {
+        global.visualViewport.removeEventListener('resize', repositionChoices);
+        if (onPhoto) global.visualViewport.removeEventListener('scroll', repositionChoices);
+      }
 
     } };
   }
