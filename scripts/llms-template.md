@@ -1,0 +1,43 @@
+# Lyctrides (光年出行)
+
+> Lyctrides provides pre-booked business car services in mainland China, Hong Kong and Macau, with online booking and estimates once you enter your route.
+
+## Services
+
+- [Airport transfers](https://www.lyctai.com/services/airport.html): Pre-book pickup or drop-off, with flight tracking and arrivals meet-and-greet.
+- [City rides](https://www.lyctai.com/services/cityrides.html): Point-to-point rides between hotels, offices, venues and other city stops.
+- [Hourly and daily hire](https://www.lyctai.com/services/hourly.html): Half-day or full-day car hire for meetings and multi-stop trips.
+- [Intercity and cross-border rides](https://www.lyctai.com/services/citytocity.html): Door-to-door journeys, including Hong Kong and Macau crossings.
+- [Airport and high-speed rail concierge](https://www.lyctai.com/services/airport-rail.html): Enquire about meet-and-greet, luggage assistance and bilingual escort.
+- [Long-term charter](https://www.lyctai.com/services/longterm.html): Enquire about annual car service for recurring travel.
+- [Business and event transportation](https://www.lyctai.com/services/events.html): Enquire about cars and chauffeurs for trade shows, conferences and roadshows.
+- [Private jet and travel concierge](https://www.lyctai.com/services/privatejet.html): Enquire about private jet bookings and travel concierge services.
+
+## Prices
+
+{{STARTING_PRICES}}
+- Prices checked {{PRICE_MONTH}} against the national default rate card. Rates can vary by city. Use the [booking page](https://www.lyctai.com/book.html) for a live estimate for your route.
+
+## How to book
+
+- [Book a ride](https://www.lyctai.com/book.html): Enter your route and trip details to see vehicle options and an estimate. The concierge confirms the vehicle and final price.
+- [Enterprise accounts](https://www.lyctai.com/enterprise.html): Corporate bank transfer and consolidated monthly invoicing are available.
+- [Payment for individual travellers](https://www.lyctai.com/contact.html): The concierge explains the payment method when confirming the itinerary.
+
+## Coverage
+
+- [Service areas](https://www.lyctai.com/coverage.html): 300+ cities, with cross-border travel between mainland China and Hong Kong or Macau.
+
+## Contact
+
+- [Bookings](mailto:booking@lyctai.com): booking@lyctai.com
+- [Business enquiries](mailto:bd@lyctai.com): bd@lyctai.com
+- [Contact page](https://www.lyctai.com/contact.html): Enquiry form and telephone +86 158 2291 8415.
+
+## Company
+
+- [About Lyctrides](https://www.lyctai.com/about.html): LyctRides Car Service Co., Ltd. / 光年（广州）汽车服务有限责任公司, Guangzhou, China.
+
+## 中文
+
+- [中文官网](https://www.lyctai.com/zh-cn/)：光年出行在中国内地、香港及澳门提供提前预约的商务用车服务，填写路线后可在线查看估价。

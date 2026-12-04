@@ -242,24 +242,112 @@ class BookingInteractions(unittest.TestCase):
         self.assertEqual(requests, [])
         self.assertEqual(errors, [])
 
-    def test_booking_mail_and_liability_link(self):
+    def test_public_booking_preselects_service_in_both_languages(self):
+        p = self.page
+        for prefix in ('', '/zh-cn'):
+            path = self.base + prefix + '/book.html'
+            checked = p.locator('#public-booking-widget [aria-checked=true]')
+            active_tab = p.locator('#public-booking-widget [data-tab][aria-checked=true]')
+            with self.subTest(locale=prefix, service='unknown'):
+                p.goto(path)
+                expect(active_tab).to_have_count(1)
+                default = checked.all_text_contents()
+                p.goto(path + '?service=unknown')
+                expect(active_tab).to_have_count(1)
+                self.assertEqual(checked.all_text_contents(), default)
+            for service, tab, subtype in (
+                ('airport', 'airport', '[data-airport-dir=pickup]'),
+                ('city', 'city', None),
+                ('hourly', 'charter', '[data-charter-type=HALF_DAY_CHARTER]'),
+                ('intercity', 'charter', '[data-charter-type=INTERCITY_TRIP]'),
+            ):
+                with self.subTest(locale=prefix, service=service):
+                    p.goto(path + '?service=' + service)
+                    expect(p.locator(f'[data-tab={tab}]')).to_have_attribute('aria-checked', 'true')
+                    if subtype:
+                        expect(p.locator(subtype)).to_have_attribute('aria-checked', 'true')
+
+    def test_contact_preselects_service_in_both_languages(self):
+        p = self.page
+        select = p.locator('#cf-service')
+        selected = select.locator('option:checked')
+        for prefix in ('', '/zh-cn'):
+            for service, en, zh in (
+                ('corporate', 'Corporate Account', '企业账户'),
+                ('transfer', 'Single Transfer', '单次接送'),
+                ('hourly', 'Hourly & Daily Hire', '按时按日包车'),
+                ('intercity', 'City-to-City & Cross-Border', '跨城与跨境'),
+                ('longterm', 'Long-Term Charter', '长期包车'),
+                ('events', 'Business & Events', '会议活动用车'),
+                ('privatejet', 'Private Jet', '公务机'),
+                ('airport-vip', 'Airport & Rail VIP', '机场高铁贵宾通道'),
+            ):
+                with self.subTest(locale=prefix, service=service):
+                    url = self.base + prefix + '/contact.html?service=' + service
+                    p.goto(url)
+                    value = f'{en} / {zh}'
+                    expect(select).to_have_value(value)
+                    expect(selected).to_have_text(zh if prefix else en)
+                    if service == 'longterm':
+                        language = p.locator('[data-ly-lang-toggle]:visible').first
+                        language.click()
+                        other_prefix = '' if prefix else '/zh-cn'
+                        expect(p).to_have_url(self.base + other_prefix + '/contact.html?service=longterm')
+                        expect(select).to_have_value(value)
+                        expect(selected).to_have_text(en if prefix else zh)
+                        edited_value = 'Airport & Rail VIP / 机场高铁贵宾通道'
+                        select.select_option(value=edited_value)
+                        language.click()
+                        expect(p).to_have_url(url)
+                        expect(select).to_have_value(edited_value)
+
+    def test_unknown_contact_service_keeps_required_placeholder(self):
+        p = self.page
+        for prefix, placeholder in (('', 'Please select'), ('/zh-cn', '请选择')):
+            with self.subTest(locale=prefix):
+                url = self.base + prefix + '/contact.html?service=unknown'
+                p.goto(url)
+                select = p.locator('#cf-service')
+                expect(select).to_have_value('')
+                expect(select.locator('option:checked')).to_have_text(placeholder)
+                p.locator('#cf-name').fill('Demo Passenger')
+                p.locator('#cf-email').fill('travel@example.com')
+                p.locator('#contact-submit').click()
+                expect(select).to_be_focused()
+                self.assertTrue(select.evaluate('field => field.validity.valueMissing && !!field.validationMessage'))
+                expect(p).to_have_url(url)
+
+    def test_booking_mail_and_consent_links(self):
         p = self.page
         p.goto(self.base + '/booking.html?mock=pending')
         p.locator('[data-vehicle-select="LUXURY_SEDAN_5"]').click()
         p.locator('[data-bk-concierge]').first.click()
         expect(p.locator('dialog[open] [data-chat-email]')).to_have_attribute('href', re.compile(r'^mailto:booking@lyctai\.com\?'))
         p.keyboard.press("Escape")
-        with p.expect_popup() as opened:
-            p.locator('#bk-liability-notice a').click()
-        terms = opened.value
-        expect(terms.locator('#liability')).to_be_in_viewport()
-        terms.close()
+        consent = p.locator('.bk-consent')
+        expect(consent.get_by_role('checkbox')).to_have_count(2)
+        expect(consent.get_by_role('link')).to_have_count(2)
+        for label, path, heading in (
+            ('Terms of Service', '/terms.html', 'User Agreement'),
+            ('Privacy Policy', '/privacy.html', 'Privacy Policy'),
+        ):
+            with p.expect_popup() as opened:
+                consent.get_by_role('link', name=label).click()
+            policy = opened.value
+            expect(policy).to_have_url(self.base + path)
+            expect(policy.get_by_role('heading', name=heading, exact=True)).to_be_visible()
+            expect(policy.get_by_role('heading', name=re.compile('Disclaimers and liability'))).to_have_count(0)
+            if path == '/terms.html':
+                expect(policy.get_by_role('heading', name=re.compile('Liability and events beyond our control'))).to_have_count(1)
+            policy.close()
         p.locator('#bk-pname').fill("Sample Passenger")
         p.locator('#bk-pemail').fill('travel@example.com')
         p.locator('#bk-pphone').fill("13800138000")
         p.locator('#bk-flight').fill("CZ3101")
-        for field in ("consentTerms", "consentPrivacy"):
-            p.locator(f'[data-f={field}]').check()
+        p.locator('[data-f=consentTerms]').check()
+        p.locator('#bk-submit-form [type=submit]').click()
+        expect(p.locator('[data-ferr=consent]')).to_contain_text('Please agree to both')
+        p.locator('[data-f=consentPrivacy]').check()
         p.locator('#bk-submit-form [type=submit]').click()
         p.locator('.bk-confirmed [data-bk-concierge]').click()
         expect(p.locator('dialog[open] [data-chat-email]')).to_have_attribute('href', re.compile(r'^mailto:booking@lyctai\.com\?'))
@@ -289,8 +377,8 @@ class BookingInteractions(unittest.TestCase):
         p.goto(self.base + "/")
         p.locator('header a[data-nav-key="booking"]').click()
         expect(p.get_by_role("heading", name="Book a ride")).to_be_visible()
-        self.assertEqual(urlsplit(p.url).path, "/booking.html")
-        expect(p.locator('#ly-mobile-menu a[href*="booking.html"]')).to_have_attribute("aria-current", "page")
+        self.assertEqual(urlsplit(p.url).path, "/book.html")
+        expect(p.locator('#ly-mobile-menu a[href*="/book.html"]')).to_have_attribute("aria-current", "page")
         p.locator('[data-tab="charter"]').click()
         p.locator('[data-addr-input="origin"]').fill("Station pickup")
         p.locator('.bw-submit-btn').click()
@@ -1591,7 +1679,7 @@ class BookingInteractions(unittest.TestCase):
         body = p.evaluate('window.testPayload')
         self.assertEqual(body['passenger']['phone'], '+861088888888')
         self.assertEqual(body['flightNo'], 'CHARTERFLIGHT')
-        self.assertEqual(body['consent']['version'], '2026-12')
+        self.assertEqual(body['consent']['version'], '2026-12.2')
 
     def test_date_and_time_picker_offers_ten_minute_steps_in_one_column(self):
         p = self.page

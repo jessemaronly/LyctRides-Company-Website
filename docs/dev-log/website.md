@@ -2,6 +2,30 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-05 | 官网发布 | PR #42 → #43 · e775af4 | 上线服务入口预选与 SEO、GEO 更新
+
+先合并 W2.8，再将最新 `main` 合入 W3.3，依次运行 `npm run sync:partials` 和 `npm run sync:seo`。`npm run check:seo` 与 `git diff --check` 通过。ECS 用 `/root/deploy-website.sh` 发布至 `e775af4`。公网 26 个地址均返回 HTTP 200，响应内容与发布提交逐字节一致，涵盖中英文预订、联系、服务页和 IndexNow 验证文件。记录：Codex。
+
+## 2026-12-04 | SEO W3.3 | codex/w3.3-seo-geo | 生成起价与双语结构化数据，跨城不写起价
+
+放开 AI 爬虫，从生产价目接口生成 `llms.txt` 的起价，追加 16 个 Service 和 2 个 FAQPage 节点，提供手动 IndexNow 脚本。4 页 Schema.org 校验和 56 项预约交互已通过。白云机场接机和广州市内样本分别报 ¥220、¥200，与起价一致。广州南站至佛山陈村样本报 ¥750，跨城基础价 ¥200 还要计里程并受全日包车下限约束。验收后只发布接送机、市内出行、半日包车和全日包车的起价，从原价目快照删除跨城，复用其余数据。同步更新活动用车和私人飞机的英文文案。PR #43 保持 Draft。记录：Codex。
+
+## 2026-12-04 | 官网发布 | PR #40 · 434cb94 | 上线中英文公开预订页和 SEO 更新
+
+发布脚本将生产更新到 `434cb94`。56 项预约浏览器回归、18 项埋点测试与 SEO 检查通过。公网 56 个地址与发布文件一致，站点地图含 48 个网址。桌面和手机均验证双语预订页切换时保留已填写地址，选车和私密行程页保留 `noindex`。记录：Codex。
+
+## 2026-12-04 | 法律文案 W2.6 | 用户协议、隐私政策与预约须知改为中性措辞
+
+按 W2.6 施工单重写 `terms.html`、`privacy.html`、`contact.html`、`holding.html`、`services.html` 及 `scripts/seo-pages.json` 中的否定限定与平台/中间商表述，在 `terms.html` 加回整段加粗的第六节「责任与不可抗力」（`#liability`），同步更新 `zh-cn/` 静态页与 `scripts/test-booking-interactions.py` 断言。版本保持 `2026-12.2`。记录：Antigravity。
+
+## 2026-12-04 | 预约协议 | 删除免责提示和条款
+
+预约页保留《用户协议》和《隐私政策》两项必选同意，删除额外的第六节提示和协议原免责条款。协议及隐私政策用乘客可理解的行程安排和信息共享措辞。预约同意记录升级到 2026-12.2。记录：Codex。
+
+## 2026-12-04 | Google SEO | 官网预订入口与双语收录
+
+Search Console 近 3 个月显示 1,690 次曝光、22 次点击。英文品牌搜索中企业平台在官网前，原预订链接带 noindex，新闻文章被 robots.txt 屏蔽。新增中英文公开预订入口并放在主导航首位，保持选车和私密行程的 noindex。21 对公开页采用独立网址及双向 hreflang，统一站点名称、搜索标题、描述、面包屑和站点地图。已用 Chrome 核对移动导航、双语网址和模拟选车流程。记录：Codex。
+
 ## 2026-12-04 | 整改方案讨论 | 提交全站整改方案 v1.3 设计与前端回应
 
 新增 [`docs/superpowers/specs/2026-12-04-site-refresh-antigravity-response.md`](../superpowers/specs/2026-12-04-site-refresh-antigravity-response.md)，逐条回应方案第十三节的 7 个问题，提出「实拍照片 + 轻量 Inline SVG」视觉语言、6 段服务页模板、「桌面嵌预订框 + 手机直链按钮」策略、5 处 `DESIGN-TOKENS.md` 冲突修订建议，以及机场接送页中英文去 AI 味对照样稿。记录：Antigravity。
