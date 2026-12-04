@@ -290,6 +290,9 @@
     var homeCollapsedHeight = 0;
     var homeStart;
     var homeLayout;
+    var pointerDown = false;
+    var pausedLayout;
+    var pointerReleaseTimer;
     var placeData = global.LyctBookingPlaces;
     var placeDataReady = placeData.load();
 
@@ -409,7 +412,7 @@
     }
 
     function positionHomeForm(animate) {
-      if (!onPhoto) return;
+      if (!onPhoto || pointerDown) return;
       var host = container.querySelector('.bw-form-host');
       if (!host) return;
       var form = host.firstElementChild;
@@ -1574,13 +1577,37 @@
       repositionChoices();
     }
 
-    var pointerDown = false;
+    function releasePointer() {
+      if (!pointerDown) return;
+      pointerDown = false;
+      clearTimeout(pointerReleaseTimer);
+      if (pausedLayout && homeLayout === pausedLayout) {
+        pausedLayout.animation.play();
+        if (pausedLayout.tabAnimation) pausedLayout.tabAnimation.play();
+      }
+      pausedLayout = null;
+      global.requestAnimationFrame(function () {
+        if (!destroyed && !pointerDown) repositionChoices();
+      });
+    }
+
     function markPointer(e) {
-      pointerDown = e.type === 'pointerdown';
+      if (e.type === 'pointerdown') {
+        pointerDown = true;
+        if (homeLayout && homeLayout.animation && homeLayout.animation.playState === 'running') {
+          pausedLayout = homeLayout;
+          pausedLayout.animation.pause();
+          if (pausedLayout.tabAnimation) pausedLayout.tabAnimation.pause();
+        }
+      } else if (e.type === 'pointerup') {
+        // Click handlers receive the original target before geometry can change.
+        pointerReleaseTimer = setTimeout(releasePointer, 0);
+      } else {
+        releasePointer();
+      }
     }
 
     function dismissDrawer(e) {
-      if (e.type === 'click') pointerDown = false;
       if (e.type === 'focusin' && pointerDown) return;
       if (!state.openPanel && !state.guideField) return;
       if (e.type === 'keydown') {
@@ -1598,6 +1625,8 @@
     container.ownerDocument.addEventListener('keydown', dismissDrawer);
     if (onPhoto) {
       container.ownerDocument.addEventListener('pointerdown', markPointer, true);
+      container.ownerDocument.addEventListener('pointerup', markPointer, true);
+      container.ownerDocument.addEventListener('click', markPointer, true);
       container.ownerDocument.addEventListener('keydown', markPointer, true);
       container.ownerDocument.addEventListener('pointercancel', markPointer, true);
       container.ownerDocument.addEventListener('focusin', dismissDrawer);
@@ -1621,7 +1650,10 @@
       container.ownerDocument.removeEventListener('click', dismissDrawer);
       container.ownerDocument.removeEventListener('keydown', dismissDrawer);
       if (onPhoto) {
+        clearTimeout(pointerReleaseTimer);
         container.ownerDocument.removeEventListener('pointerdown', markPointer, true);
+        container.ownerDocument.removeEventListener('pointerup', markPointer, true);
+        container.ownerDocument.removeEventListener('click', markPointer, true);
         container.ownerDocument.removeEventListener('keydown', markPointer, true);
         container.ownerDocument.removeEventListener('pointercancel', markPointer, true);
         container.ownerDocument.removeEventListener('focusin', dismissDrawer);
