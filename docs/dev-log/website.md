@@ -2,6 +2,14 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-05 | 官网发布 | PR #44 · 13428d0 | 上线 W2.7 全站文案和服务页预订入口
+
+合并前确认 PR 已包含最新 `main`，无冲突。`npm run check:seo` 和 `git diff --check` 通过。通过 `/root/deploy-website.sh` 将 ECS 更新到 `13428d0`。公网 63 个地址均返回 HTTP 200，响应内容与发布文件逐字节一致，涵盖站点地图的 48 个网址、其余改动页面、数据和 IndexNow 验证文件。发布后执行 `npm run indexnow`，服务端接受 48 个网址（HTTP 200）。记录：Codex。
+
+## 2026-12-04 | 文案改写 W2.7 | 全站文案去平台化与去 AI 味、服务页预订按钮、品牌名统一 Lyctrides
+
+按 W2.7 施工单在 `aty/w2.7-site-copy` 分支完成全站 20 页正文（首页正文按用户决定保持原文，仅首屏署名改为 `Lyctrides, Since 2018`）、`partials/`、`scripts/seo-pages.json`、`scripts/sync-seo.js`、`data/*.json` 及 `DESIGN-TOKENS.md` 改写：去掉平台/中间商/调度/供应商口吻，清除 AI 味空洞词（0 命中、破折号 `——` 共 1 处），车内备品统一收敛为瓶装水与充电线（不写纸巾），中文统一称「司机」「客服」，英文品牌名统一为 `Lyctrides`（法定名 `LyctRides Car Service Co., Ltd.` 与 JSON-LD `alternateName` 原样保留）；8 个服务页及 `enterprise.html` 补齐首屏与底部主按钮链接（`airport-rail.html` 不指向预订页）；保留全部既有业务数字且每页中英文字数均不超改前。合入最新 `origin/main`（含 W2.8、W3.3）并重跑 `sync:partials` / `sync:seo`。新增对照说明 `docs/superpowers/specs/2026-12-04-W2.7-copy-redline.md`。记录：Antigravity。
+
 ## 2026-12-05 | 官网发布 | PR #42 → #43 · e775af4 | 上线服务入口预选与 SEO、GEO 更新
 
 先合并 W2.8，再将最新 `main` 合入 W3.3，依次运行 `npm run sync:partials` 和 `npm run sync:seo`。`npm run check:seo` 与 `git diff --check` 通过。ECS 用 `/root/deploy-website.sh` 发布至 `e775af4`。公网 26 个地址均返回 HTTP 200，响应内容与发布提交逐字节一致，涵盖中英文预订、联系、服务页和 IndexNow 验证文件。记录：Codex。

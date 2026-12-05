@@ -7,7 +7,7 @@ const pages = require('./seo-pages.json');
 const news = require('../data/news.json');
 const site = 'https://www.lyctai.com';
 const zhPrefix = '/zh-cn';
-const brand = 'LyctRides';
+const brand = 'Lyctrides';
 const sharedPages = ['article.html', 'booking.html', 'brand-preview.html', 'holding.html'];
 const formPages = new Set(['index.html', 'book.html', 'contact.html', 'careers.html']);
 const check = process.argv.includes('--check');
@@ -79,7 +79,7 @@ function structuredData(file, url, lang, title, description) {
         '@type': 'Organization',
         ...org,
         name: brand,
-        alternateName: '光年出行',
+        alternateName: ['LyctRides', '光年出行'],
         legalName: 'LyctRides Car Service Co., Ltd.',
         url: site + '/',
         logo: site + '/assets/brand/icon-512-2026.png',
@@ -92,7 +92,7 @@ function structuredData(file, url, lang, title, description) {
         '@id': site + '/#website',
         url: site + '/',
         name: brand,
-        alternateName: '光年出行',
+        alternateName: ['LyctRides', '光年出行'],
         publisher: org,
         inLanguage: ['en', 'zh-CN'],
       },
