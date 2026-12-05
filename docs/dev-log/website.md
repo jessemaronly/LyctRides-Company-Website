@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-05 | 官网发布 | PR #41 · cf9b15e | 上线首页双语定稿
+
+PR #41 无冲突，经 squash 合并至 `main`。`npm run check:seo` 和 `git diff --check` 通过。通过 `/root/deploy-website.sh` 将 ECS 更新到 `cf9b15e`。公网 `/` 和 `/zh-cn/` 均返回 HTTP 200，与发布文件逐字节一致。浏览器实测中英文双向切换，确认首屏副标题与用户定稿一致，四张服务卡片各自显示「Learn more」或「了解更多」。记录：Codex。
+
 ## 2026-12-05 | 首页文案 | PR #41 | 首屏副标题和服务卡片链接文字改回用户定稿
 
 用户要求首页恢复自己定的版本。PR #40 为了 SEO 把首屏副标题改成「Bilingual chauffeur service across Greater China…／大中华区双语商务用车…」，把四个服务卡片的链接文字改成服务名称。现改回「Where technology elevates every mile. Executive chauffeur service across Greater China.／LyctAI 智能护航，礼遇每一程出行。」和「Learn more／了解更多」。首页正文与 #40 之前一致，只保留署名 `Lyctrides, Since 2018` 的品牌拼写。`check:seo`、`git diff --check` 通过，预约交互测试 59 条全部通过。`CLAUDE.md` 已写明定稿原文。记录：Claude。
