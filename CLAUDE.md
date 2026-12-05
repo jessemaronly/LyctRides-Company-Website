@@ -82,6 +82,7 @@ API 后端在 `~/WorkPlace/lyctrides-platform/apps/api`。
 
 ## 📋 Token Efficiency 规则
 
+- 和用户对话一律用中文（用户 2026-12-05 要求）
 - 简短。改完一句话确认。不复述刚做的事
 - 不重复已建立的上下文
 - 先执行再解释
