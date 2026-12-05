@@ -267,7 +267,12 @@
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var service = new URLSearchParams(location.search).get('service');
-      var orderType = { city: 'CITY_TRIP', hourly: 'HALF_DAY_CHARTER' }[service];
+      var orderType = {
+        airport: 'AIRPORT_PICKUP',
+        city: 'CITY_TRIP',
+        hourly: 'HALF_DAY_CHARTER',
+        intercity: 'INTERCITY_TRIP'
+      }[service];
       var initial = typeof orderType === 'string' ? { orderType: orderType } : null;
       LyctBookingWidget.mount(document.getElementById('public-booking-widget'), { initial: initial });
     });

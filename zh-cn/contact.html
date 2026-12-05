@@ -39,6 +39,52 @@
       "about": {
         "@id": "https://www.lyctai.com/#business"
       }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.lyctai.com/zh-cn/contact.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "你们多久回复咨询？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "我们在一个工作小时内回复，全年无休。紧急需求可直接拨打 +86 158 2291 8415，直通客服热线。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "你们覆盖哪些城市和地区？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "我们在大陆、香港、澳门及台湾 300+ 城市均可提供服务，城际路线覆盖 50+ 条，全部为门到门接送。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "支持哪些付款方式？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "企业客户支持对公转账和集中月结开票，账期可协商 Net-30 / Net-60。个人旅客的付款方式由客服在确认行程时告知。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "哪些客户可以咨询服务？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "企业客户和个人旅客均可预约我们的用车服务。个人及家庭旅客可直接前往预订用车页面提交预约，客服确认后安排行程；企业客户可联系我们开通企业账户。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "「单次预约」和「长包车」有什么区别？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "单次预约适用于机场接送、市内用车或短期包车，按次计费，无需长期签约。长包车为一年起签的合约，安排相对固定的司机与车辆，按月或按季度结算，适合有日常高频用车需求的高管。"
+          }
+        }
+      ]
     }
   ]
 }
@@ -864,13 +910,14 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
             <label class="ios-input-label" for="cf-service"><span class="lang-en">Service Interest</span><span class="lang-cn">服务意向</span></label>
             <select id="cf-service" class="ios-input" name="serviceInterest" required>
               <option value="" disabled selected data-opt-en="Please select" data-opt-cn="请选择">Please select / 请选择</option>
-              <option value="Corporate Account / 企业账户" data-opt-en="Corporate Account" data-opt-cn="企业账户">Corporate Account / 企业账户</option>
-              <option value="One-time VIP Transfer / 单次 VIP 接送" data-opt-en="One-time VIP Transfer" data-opt-cn="单次 VIP 接送">One-time VIP Transfer / 单次 VIP 接送</option>
-              <option value="Hourly & Daily Hire / 时租与日租" data-opt-en="Hourly &amp; Daily Hire" data-opt-cn="时租与日租">Hourly &amp; Daily Hire / 时租与日租</option>
-              <option value="City-to-City / 城际通行" data-opt-en="City-to-City" data-opt-cn="城际通行">City-to-City / 城际通行</option>
-              <option value="Long-term Charter / 长包车" data-opt-en="Long-term Charter" data-opt-cn="长包车">Long-term Charter / 长包车</option>
-              <option value="Event Operations / 活动出行" data-opt-en="Event Operations" data-opt-cn="活动出行">Event Operations / 活动出行</option>
-              <option value="Private Jet / 公务机" data-opt-en="Private Jet" data-opt-cn="公务机">Private Jet / 公务机</option>
+              <option value="Corporate Account / 企业账户" data-service="corporate" data-opt-en="Corporate Account" data-opt-cn="企业账户">Corporate Account / 企业账户</option>
+              <option value="Single Transfer / 单次接送" data-service="transfer" data-opt-en="Single Transfer" data-opt-cn="单次接送">Single Transfer / 单次接送</option>
+              <option value="Hourly &amp; Daily Hire / 按时按日包车" data-service="hourly" data-opt-en="Hourly &amp; Daily Hire" data-opt-cn="按时按日包车">Hourly &amp; Daily Hire / 按时按日包车</option>
+              <option value="City-to-City &amp; Cross-Border / 跨城与跨境" data-service="intercity" data-opt-en="City-to-City &amp; Cross-Border" data-opt-cn="跨城与跨境">City-to-City &amp; Cross-Border / 跨城与跨境</option>
+              <option value="Long-Term Charter / 长期包车" data-service="longterm" data-opt-en="Long-Term Charter" data-opt-cn="长期包车">Long-Term Charter / 长期包车</option>
+              <option value="Business &amp; Events / 会议活动用车" data-service="events" data-opt-en="Business &amp; Events" data-opt-cn="会议活动用车">Business &amp; Events / 会议活动用车</option>
+              <option value="Private Jet / 公务机" data-service="privatejet" data-opt-en="Private Jet" data-opt-cn="公务机">Private Jet / 公务机</option>
+              <option value="Airport &amp; Rail VIP / 机场高铁贵宾通道" data-service="airport-vip" data-opt-en="Airport &amp; Rail VIP" data-opt-cn="机场高铁贵宾通道">Airport &amp; Rail VIP / 机场高铁贵宾通道</option>
             </select>
           </div>
           <div>
@@ -1244,6 +1291,12 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
     var btn = document.getElementById('contact-submit');
     var msg = document.getElementById('contact-form-msg');
     if (!form) return;
+    var service = new URLSearchParams(location.search).get('service');
+    var serviceSelect = document.getElementById('cf-service');
+    var serviceOption = Array.from(serviceSelect.options).find(function(option) {
+      return option.dataset.service === service;
+    });
+    if (serviceOption) serviceSelect.value = serviceOption.value;
     // 反垃圾：互动时领取 token，后端校验签名和领取时间。
     var TOKEN_API = '/api/public/leads/form-token';
     var MIN_FILL_MS = 3500; // 比后端 3s 多留余量

@@ -4,7 +4,15 @@
 
 ## 2026-12-04 | 文案改写 W2.7 | 全站文案去平台化与去 AI 味、服务页预订按钮、品牌名统一 Lyctrides
 
-按 W2.7 施工单在 `aty/w2.7-site-copy` 分支完成全站 21 页正文、`partials/`、`scripts/seo-pages.json`、`scripts/sync-seo.js`、`data/*.json` 及 `DESIGN-TOKENS.md` 改写：去掉平台/中间商/调度/供应商口吻，清除 AI 味空洞词（0 命中、破折号 `——` 共 1 处），车内备品统一收敛为瓶装水与充电线（不写纸巾），中文统一称「司机」「客服」，英文品牌名统一为 `Lyctrides`（法定名 `LyctRides Car Service Co., Ltd.` 与 JSON-LD `alternateName` 原样保留）；8 个服务页及 `enterprise.html` 补齐首屏与底部主按钮链接（`airport-rail.html` 不指向预订页）；保留全部既有业务数字且每页中英文字数均不超改前。新增对照说明 `docs/superpowers/specs/2026-12-04-W2.7-copy-redline.md`。记录：Antigravity。
+按 W2.7 施工单在 `aty/w2.7-site-copy` 分支完成全站 20 页正文（首页正文按用户决定保持原文，仅首屏署名改为 `Lyctrides, Since 2018`）、`partials/`、`scripts/seo-pages.json`、`scripts/sync-seo.js`、`data/*.json` 及 `DESIGN-TOKENS.md` 改写：去掉平台/中间商/调度/供应商口吻，清除 AI 味空洞词（0 命中、破折号 `——` 共 1 处），车内备品统一收敛为瓶装水与充电线（不写纸巾），中文统一称「司机」「客服」，英文品牌名统一为 `Lyctrides`（法定名 `LyctRides Car Service Co., Ltd.` 与 JSON-LD `alternateName` 原样保留）；8 个服务页及 `enterprise.html` 补齐首屏与底部主按钮链接（`airport-rail.html` 不指向预订页）；保留全部既有业务数字且每页中英文字数均不超改前。合入最新 `origin/main`（含 W2.8、W3.3）并重跑 `sync:partials` / `sync:seo`。新增对照说明 `docs/superpowers/specs/2026-12-04-W2.7-copy-redline.md`。记录：Antigravity。
+
+## 2026-12-05 | 官网发布 | PR #42 → #43 · e775af4 | 上线服务入口预选与 SEO、GEO 更新
+
+先合并 W2.8，再将最新 `main` 合入 W3.3，依次运行 `npm run sync:partials` 和 `npm run sync:seo`。`npm run check:seo` 与 `git diff --check` 通过。ECS 用 `/root/deploy-website.sh` 发布至 `e775af4`。公网 26 个地址均返回 HTTP 200，响应内容与发布提交逐字节一致，涵盖中英文预订、联系、服务页和 IndexNow 验证文件。记录：Codex。
+
+## 2026-12-04 | SEO W3.3 | codex/w3.3-seo-geo | 生成起价与双语结构化数据，跨城不写起价
+
+放开 AI 爬虫，从生产价目接口生成 `llms.txt` 的起价，追加 16 个 Service 和 2 个 FAQPage 节点，提供手动 IndexNow 脚本。4 页 Schema.org 校验和 56 项预约交互已通过。白云机场接机和广州市内样本分别报 ¥220、¥200，与起价一致。广州南站至佛山陈村样本报 ¥750，跨城基础价 ¥200 还要计里程并受全日包车下限约束。验收后只发布接送机、市内出行、半日包车和全日包车的起价，从原价目快照删除跨城，复用其余数据。同步更新活动用车和私人飞机的英文文案。PR #43 保持 Draft。记录：Codex。
 
 ## 2026-12-04 | 官网发布 | PR #40 · 434cb94 | 上线中英文公开预订页和 SEO 更新
 
