@@ -82,6 +82,7 @@ API 后端在 `~/WorkPlace/lyctrides-platform/apps/api`。
 
 ## 📋 Token Efficiency 规则
 
+- 和用户对话一律用中文（用户 2026-12-05 要求）
 - 简短。改完一句话确认。不复述刚做的事
 - 不重复已建立的上下文
 - 先执行再解释
@@ -93,6 +94,8 @@ API 后端在 `~/WorkPlace/lyctrides-platform/apps/api`。
 
 ## 🚫 不要做的事
 
+- ❌ 改首页 `index.html` 的正文文案：首页文案用户已确认（2026-12-04 重申「首页不要再动了」）。施工单不得把首页正文列入范围，除非用户明确要求。全站共用的导航、页脚模板和用户定的品牌名拼写 `Lyctrides` 不受此限
+  - 用户定稿的首屏副标题：英文 `Where technology elevates every mile. Executive chauffeur service across Greater China.`，中文 `LyctAI 智能护航，礼遇每一程出行。`；四个服务卡片的链接文字是 `Learn more / 了解更多`。PR #40 为了 SEO 改过这几处，用户 2026-12-05 要求改回，以后 SEO 也不要动
 - ❌ 把 Netlify 当作部署或预览来源：Netlify 早已停用（用户 2026-12-04 再次强调），PR 上 netlify[bot] 的评论和检查与官网无关，不要汇报，也不要据此判断上线状态。生产只看 ECS 与 lyctai.com
 - ❌ 使用 `DESIGN-TOKENS.md` 以外的颜色（旧的 `#0A0A0A` / `#FAFAF7` / `#C6A45C` 停用）；金色不做文字底色、不做按钮
 - ❌ 使用「零担」物流术语（公司不做物流；零担 = on-demand order，单次出行）

@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-05 | 首页文案 | PR #41 | 首屏副标题和服务卡片链接文字改回用户定稿
+
+用户要求首页恢复自己定的版本。PR #40 为了 SEO 把首屏副标题改成「Bilingual chauffeur service across Greater China…／大中华区双语商务用车…」，把四个服务卡片的链接文字改成服务名称。现改回「Where technology elevates every mile. Executive chauffeur service across Greater China.／LyctAI 智能护航，礼遇每一程出行。」和「Learn more／了解更多」。首页正文与 #40 之前一致，只保留署名 `Lyctrides, Since 2018` 的品牌拼写。`check:seo`、`git diff --check` 通过，预约交互测试 59 条全部通过。`CLAUDE.md` 已写明定稿原文。记录：Claude。
+
 ## 2026-12-05 | 官网发布 | PR #44 · 13428d0 | 上线 W2.7 全站文案和服务页预订入口
 
 合并前确认 PR 已包含最新 `main`，无冲突。`npm run check:seo` 和 `git diff --check` 通过。通过 `/root/deploy-website.sh` 将 ECS 更新到 `13428d0`。公网 63 个地址均返回 HTTP 200，响应内容与发布文件逐字节一致，涵盖站点地图的 48 个网址、其余改动页面、数据和 IndexNow 验证文件。发布后执行 `npm run indexnow`，服务端接受 48 个网址（HTTP 200）。记录：Codex。
@@ -33,6 +37,14 @@
 ## 2026-12-04 | Google SEO | 官网预订入口与双语收录
 
 Search Console 近 3 个月显示 1,690 次曝光、22 次点击。英文品牌搜索中企业平台在官网前，原预订链接带 noindex，新闻文章被 robots.txt 屏蔽。新增中英文公开预订入口并放在主导航首位，保持选车和私密行程的 noindex。21 对公开页采用独立网址及双向 hreflang，统一站点名称、搜索标题、描述、面包屑和站点地图。已用 Chrome 核对移动导航、双语网址和模拟选车流程。记录：Codex。
+
+## 2026-12-04 | 整改方案讨论 | 提交全站整改方案 v1.3 设计与前端回应
+
+新增 [`docs/superpowers/specs/2026-12-04-site-refresh-antigravity-response.md`](../superpowers/specs/2026-12-04-site-refresh-antigravity-response.md)，逐条回应方案第十三节的 7 个问题，提出「实拍照片 + 轻量 Inline SVG」视觉语言、6 段服务页模板、「桌面嵌预订框 + 手机直链按钮」策略、5 处 `DESIGN-TOKENS.md` 冲突修订建议，以及机场接送页中英文去 AI 味对照样稿。记录：Antigravity。
+
+## 2026-12-04 | 法律文本口径 | 用户协议和隐私政策不写"我们不做什么"
+
+用户决定：对外的协议、隐私政策和预约须知不再写「不从事网约车 / 不招募司机 / 不承担承运人责任」等否定性限定，也不声称没有的资质，只写现在和以后都属实的事（车辆和司机由我们或合作伙伴提供）。公司计划自购车辆、自聘司机。取代 2026-07-04 设计稿「7 条法律定性表述一字不改」。施工单 `docs/superpowers/plans/2026-12-04-W2.6-legal-neutral-wording.md`，派 Antigravity。记录：Claude。
 
 ## 2026-12-04 | 手机预约 | 键盘上方保留下车地址、联想与客服
 
