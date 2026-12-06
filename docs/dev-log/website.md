@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-06 | SEO | Search Console CSV | 归档官网近三个月的查询和网页数据
+
+从 Google Search Console 的 lyctai.com 网域资源导出「过去 3 个月」的网页搜索数据，覆盖 2026-09-05 至 2026-12-04。原始 CSV 存于 `docs/seo/gsc-2026-12/`，含 77 条查询与 20 条网页记录。记录：Codex。
+
 ## 2026-12-05 | 官网发布 | PR #41 · cf9b15e | 上线首页双语定稿
 
 PR #41 无冲突，经 squash 合并至 `main`。`npm run check:seo` 和 `git diff --check` 通过。通过 `/root/deploy-website.sh` 将 ECS 更新到 `cf9b15e`。公网 `/` 和 `/zh-cn/` 均返回 HTTP 200，与发布文件逐字节一致。浏览器实测中英文双向切换，确认首屏副标题与用户定稿一致，四张服务卡片各自显示「Learn more」或「了解更多」。记录：Codex。
