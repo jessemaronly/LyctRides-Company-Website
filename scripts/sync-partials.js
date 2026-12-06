@@ -114,6 +114,6 @@ for (const [relPath, pageKey, overHero] of PAGES) {
   }
 }
 
-require('./sync-seo');
+process.exitCode = require('./sync-seo').run({ check: process.argv.includes('--check') });
 
 console.log(`sync-partials: checked ${PAGES.length} pages, updated ${changed}`);
