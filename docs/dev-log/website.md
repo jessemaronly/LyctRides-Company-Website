@@ -2,6 +2,12 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-06 | 验收 | PR #47 · #48 · #46 | W3.6 通过；W3.0 有 3 处要改；Search Console 数据结论
+
+- #47（W3.6，Codex）通过：`test:seo` 8 项全过，`check:seo` 通过，现有页面零变化。和 #48 合并试跑后，机场页生成 6 条 `FAQPage` 和 `Service.offers`（起价 220，来自 `price-from.json`）。
+- #48（W3.0，Antigravity）：正文字数、颜色、首页、问答出处都合格。要改 3 处：英文问答第 2 条写成「手机号或邮箱」，实际手机号必填、邮箱选填；中文问答第 1 条把接机写成「包车」；手机上车型卡一行一张，和它写进 `DESIGN-TOKENS.md` 7.13 的「2–3 列」不一致。#47 合并后要 rebase 并提交 `sync:seo` 的输出。
+- #46（Search Console 2026-09-05 至 12-04）：机场页曝光 836 次、平均排名 41；跨城跨境页曝光 515 次、平均排名 59，几乎都在第 5 页以后。跨境的搜索词集中在 cross border limo / limousine / private car、cross border car service hong kong、hong kong to china car service；机场是 airport taxi / cab、airport transfer china。还有义乌机场接机、「buyers in china」这类采购商搜索。结论：样板页确认后，W3.1 先做跨城跨境页，标题和首句用上这些词；义乌是否服务先问运营。记录：Claude
+
 ## 2026-12-06 | 派工 | 施工单 W3.6、W3.0 | 先做内容和 SEO/GEO，照片以后补
 
 用户 2026-12-05 决定：实拍照片收集一段时间再补，眼下先把网站内容、SEO 和 GEO 做好。W3.0 的照片门槛取消，首屏沿用现有图片占位；3 个服务承诺数字运营还没确认，这期不写。派工：Codex 做 W3.6（任何页面的 FAQ 生成 `FAQPage`，起价标记由脚本从 `data/price-from.json` 填写，`check:seo` 拦手写金额，`Service` 按页面上的起价加 `offers`）；Antigravity 做 W3.0 机场接送样板页（答案式摘要、接机时间线示意图、5–6 条 FAQ、正文字数压到上限内）。W3.6 先合并，用户看过机场样板页再做 W3.1。记录：Claude
