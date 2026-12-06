@@ -46,6 +46,7 @@
 - W2.6 复检 NEEDS-FIX 第 1 条选**做法 B**：隐私政策先改成能兑现的说法；供应商协议补个人信息和保密条款（做法 A）另外排期。
 - 英文品牌名全站统一成 `Lyctrides`，见下方「需要用户拍板」第 1 点。
 - 机场接送页中文样稿风格认可，按它铺开全站；车内备品不写「纸巾」。施工单已派：W2.7 `docs/superpowers/plans/2026-12-04-W2.7-site-copy.md`、W2.8 `…/2026-12-04-W2.8-booking-entry.md`、W3.3 `…/2026-12-04-W3.3-seo-geo-basics.md`。
+- **2026-12-05**：实拍照片以后再补，先做内容、SEO 和 GEO。W3.0 不等照片，首屏用现有图片占位；服务承诺数字没确认前不写。施工单：W3.6 `docs/superpowers/plans/2026-12-06-W3.6-faq-price-pipeline.md`（Codex）、W3.0 `…/2026-12-06-W3.0-airport-template.md`（Antigravity），W3.6 先合并。
 
 ### Claude 对回应的修正
 
