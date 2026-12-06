@@ -1,6 +1,6 @@
 /* ==========================================================================
    Lyctrides 光年出行 · Service Page Template (assets/service-template.css)
-   Implements DESIGN-TOKENS.md §5 & §7.10–7.14 (W3.0)
+   Editorial luxury architecture — DESIGN-TOKENS.md §5 & §7.10–7.14 (W3.0)
    ========================================================================== */
 
 .ly-svc-main {
@@ -8,7 +8,7 @@
   color: var(--lyct-ink);
 }
 
-/* ── Container & Section Rhythm (§5) ────────────────────────────────────── */
+/* ── Container & Editorial Rhythm (§5) ──────────────────────────────────── */
 .ly-svc-wrap {
   max-width: var(--container-wide);
   margin-inline: auto;
@@ -32,37 +32,44 @@
   border-top: 1px solid var(--lyct-line);
 }
 
+.ly-svc-section--white {
+  background-color: var(--lyct-white);
+}
+
 @media (min-width: 768px) {
   .ly-svc-section {
     padding-block: 88px;
   }
 }
 
+/* 12-column editorial split (left heading 4 cols, right content 8 cols) */
+.ly-svc-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+@media (min-width: 960px) {
+  .ly-svc-split {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 56px;
+    align-items: start;
+  }
+
+  .ly-svc-split__lead {
+    position: sticky;
+    top: 104px;
+  }
+}
+
 .ly-svc-section__head {
-  margin-bottom: 32px;
+  margin-bottom: 36px;
 }
 
 @media (min-width: 768px) {
   .ly-svc-section__head {
-    margin-bottom: 40px;
+    margin-bottom: 48px;
   }
-}
-
-.ly-svc-eyebrow {
-  display: inline-block;
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--lyct-muted);
-  margin: 0 0 12px;
-}
-
-html[lang^="zh"] .ly-svc-eyebrow {
-  letter-spacing: 0.04em;
-  text-transform: none;
 }
 
 .ly-svc-section__title {
@@ -70,7 +77,7 @@ html[lang^="zh"] .ly-svc-eyebrow {
   margin: 0;
 }
 
-/* ── 1. Service Hero (Bright photo, navy typography, zero dark scrim) ───── */
+/* ── 1. Service Hero ────────────────────────────────────────────────────── */
 .ly-svc-hero {
   position: relative;
   overflow: hidden;
@@ -82,9 +89,9 @@ html[lang^="zh"] .ly-svc-eyebrow {
 
 @media (min-width: 768px) {
   .ly-svc-hero {
-    padding-top: 128px;
-    padding-bottom: 96px;
-    min-height: 520px;
+    padding-top: 132px;
+    padding-bottom: 104px;
+    min-height: 540px;
     display: flex;
     align-items: center;
   }
@@ -105,7 +112,6 @@ html[lang^="zh"] .ly-svc-eyebrow {
   }
 }
 
-/* Soft paper veil on narrow viewports so navy text keeps >= 10:1 contrast over the car */
 .ly-svc-hero__media::after {
   content: "";
   position: absolute;
@@ -118,9 +124,9 @@ html[lang^="zh"] .ly-svc-eyebrow {
     background-color: transparent;
     background-image: linear-gradient(
       90deg,
-      rgba(245, 243, 238, 0.92) 0%,
-      rgba(245, 243, 238, 0.72) 44%,
-      rgba(245, 243, 238, 0) 68%
+      rgba(245, 243, 238, 0.90) 0%,
+      rgba(245, 243, 238, 0.62) 38%,
+      rgba(245, 243, 238, 0) 62%
     );
   }
 }
@@ -138,7 +144,7 @@ html[lang^="zh"] .ly-svc-eyebrow {
   font-size: 13px;
   font-weight: 500;
   color: var(--lyct-muted);
-  margin: 0 0 24px;
+  margin: 0 0 28px;
   padding: 0;
   list-style: none;
 }
@@ -156,11 +162,11 @@ html[lang^="zh"] .ly-svc-eyebrow {
 }
 
 .ly-svc-breadcrumb__sep {
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
 .ly-svc-hero__content {
-  max-width: 620px;
+  max-width: 580px;
 }
 
 .ly-svc-hero__title {
@@ -173,8 +179,8 @@ html[lang^="zh"] .ly-svc-eyebrow {
   font-size: 17px;
   line-height: 1.55;
   color: var(--lyct-ink);
-  max-width: 56ch;
-  margin: 0 0 32px;
+  max-width: 52ch;
+  margin: 0 0 36px;
 }
 
 @media (min-width: 768px) {
@@ -190,36 +196,24 @@ html[lang^="zh"] .ly-svc-eyebrow {
   gap: 16px;
 }
 
-/* ── 2. Diagram Card & Timeline (.ly-diagram-card / .ly-timeline) (§7.10–11) */
+/* ── 2. Architectural Arrival Timeline (.ly-diagram-card / .ly-timeline) ── */
 .ly-diagram-card {
-  background-color: var(--lyct-white);
-  border: 1px solid var(--lyct-line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
-  padding: 24px;
+  /* Full-width architectural band on surface — no generic floating SaaS box */
+  border-top: 1px solid var(--lyct-line);
+  padding-top: 32px;
 }
 
-@media (min-width: 768px) {
-  .ly-diagram-card {
-    padding: 36px 40px 40px;
-  }
-}
-
-.ly-timeline {
-  position: relative;
-}
-
-.ly-timeline__track {
+.ly-timeline__svg {
   display: none;
 }
 
 @media (min-width: 768px) {
-  .ly-timeline__track {
+  .ly-timeline__svg {
     display: block;
     width: 100%;
-    height: 44px;
+    height: auto;
     color: var(--lyct-navy);
-    margin-bottom: 16px;
+    margin-bottom: 24px;
   }
 }
 
@@ -229,164 +223,131 @@ html[lang^="zh"] .ly-svc-eyebrow {
   padding: 0;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
-  position: relative;
-}
-
-@media (max-width: 767px) {
-  .ly-timeline__steps::before {
-    content: "";
-    position: absolute;
-    left: 19px;
-    top: 20px;
-    bottom: 20px;
-    width: 1.5px;
-    background-color: var(--lyct-line);
-  }
 }
 
 @media (min-width: 768px) {
   .ly-timeline__steps {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 16px;
+    gap: 24px;
   }
 }
 
 .ly-timeline__step {
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--lyct-line);
+}
+
+.ly-timeline__step:last-child {
+  border-bottom: 0;
 }
 
 @media (min-width: 768px) {
   .ly-timeline__step {
+    display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 12px;
-  }
-}
-
-.ly-timeline__icon {
-  position: relative;
-  z-index: 1;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: var(--r-pill);
-  background-color: var(--lyct-paper);
-  border: 1px solid var(--lyct-line);
-  color: var(--lyct-navy);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ly-timeline__step--highlight .ly-timeline__icon {
-  border-color: var(--lyct-navy);
-  background-color: var(--lyct-white);
-}
-
-.ly-timeline__dot {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--r-pill);
-  background-color: var(--lyct-gold);
-}
-
-.ly-timeline__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 2px;
-}
-
-@media (min-width: 768px) {
-  .ly-timeline__meta {
-    align-items: center;
-    padding-top: 0;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 0;
+    border-bottom: 0;
   }
 }
 
 .ly-timeline__num {
-  font-family: var(--font-body);
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  line-height: 1;
   color: var(--lyct-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.ly-timeline__step--highlight .ly-timeline__num {
+  color: var(--lyct-navy);
+}
+
+.ly-timeline__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background-color: var(--lyct-gold);
+  flex-shrink: 0;
 }
 
 .ly-timeline__label {
   font-family: var(--font-body);
   font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-weight: 500;
+  line-height: 1.45;
   color: var(--lyct-navy);
   margin: 0;
 }
 
-/* ── 3. Inclusions Icon Grid (.ly-inclusions) (§7.12) ───────────────────── */
+/* ── 3. Inclusions Editorial Ledger (.ly-inclusions) (§7.12) ────────────── */
 .ly-inclusions {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 28px 24px;
-}
-
-@media (min-width: 640px) {
-  .ly-inclusions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .ly-inclusions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 36px 32px;
-  }
+  border-top: 1px solid var(--lyct-line);
 }
 
 .ly-inclusions__item {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 16px;
+  row-gap: 6px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--lyct-line);
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .ly-inclusions__item {
+    grid-template-columns: 24px minmax(160px, 210px) 1fr;
+    column-gap: 24px;
+    padding: 26px 0;
+    align-items: baseline;
+  }
 }
 
 .ly-inclusions__icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-md);
-  background-color: var(--lyct-white);
-  border: 1px solid var(--lyct-line);
   color: var(--lyct-navy);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding-top: 2px;
 }
 
 .ly-inclusions__title {
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
   color: var(--lyct-navy);
-  margin: 2px 0 0;
+  margin: 0;
 }
 
 .ly-inclusions__desc {
+  grid-column: 2;
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.55;
   color: var(--lyct-muted);
   margin: 0;
-  max-width: 34ch;
+  max-width: 48ch;
+}
+
+@media (min-width: 640px) {
+  .ly-inclusions__desc {
+    grid-column: 3;
+  }
 }
 
 /* ── 4. Fleet Showcase Strip (.ly-fleet-strip) (§7.13) ──────────────────── */
@@ -396,28 +357,23 @@ html[lang^="zh"] .ly-svc-eyebrow {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 20px 12px;
 }
 
 @media (min-width: 640px) {
   .ly-fleet-strip {
-    gap: 20px;
+    gap: 32px 24px;
   }
 }
 
 @media (min-width: 1024px) {
   .ly-fleet-strip {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    gap: 40px 28px;
   }
 }
 
 .ly-fleet-card {
-  background-color: var(--lyct-white);
-  border: 1px solid var(--lyct-line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
-  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -425,6 +381,7 @@ html[lang^="zh"] .ly-svc-eyebrow {
 .ly-fleet-card__stage {
   aspect-ratio: 5 / 3;
   background-color: var(--lyct-paper);
+  border-radius: var(--r-md);
   padding: 12px 10px 6px;
   display: flex;
   align-items: center;
@@ -433,7 +390,8 @@ html[lang^="zh"] .ly-svc-eyebrow {
 
 @media (min-width: 640px) {
   .ly-fleet-card__stage {
-    padding: 16px 20px 10px;
+    border-radius: var(--r-lg);
+    padding: 18px 20px 10px;
   }
 }
 
@@ -453,16 +411,16 @@ html[lang^="zh"] .ly-svc-eyebrow {
 }
 
 .ly-fleet-card__body {
-  padding: 12px 12px 14px;
+  padding: 12px 2px 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 @media (min-width: 640px) {
   .ly-fleet-card__body {
-    padding: 18px 20px 20px;
-    gap: 8px;
+    padding: 16px 4px 0;
+    gap: 6px;
   }
 }
 
@@ -470,7 +428,7 @@ html[lang^="zh"] .ly-svc-eyebrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
+  gap: 4px 8px;
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
@@ -481,7 +439,6 @@ html[lang^="zh"] .ly-svc-eyebrow {
 
 @media (min-width: 640px) {
   .ly-fleet-card__name {
-    gap: 8px;
     font-size: 17px;
   }
 }
@@ -489,21 +446,20 @@ html[lang^="zh"] .ly-svc-eyebrow {
 .ly-fleet-card__badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
+  padding: 1px 6px;
   border-radius: var(--r-sm);
-  background-color: var(--lyct-paper);
   border: 1px solid var(--lyct-line);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--lyct-navy);
+  color: var(--lyct-muted);
 }
 
 .ly-fleet-card__specs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 6px 12px;
   font-family: var(--font-body);
   font-size: 12px;
   color: var(--lyct-muted);
@@ -520,46 +476,40 @@ html[lang^="zh"] .ly-svc-eyebrow {
 .ly-fleet-card__spec {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-}
-
-@media (min-width: 640px) {
-  .ly-fleet-card__spec {
-    gap: 6px;
-  }
+  gap: 5px;
 }
 
 /* ── 5. Coverage & Related Services ─────────────────────────────────────── */
-.ly-coverage-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-  margin-bottom: 56px;
-}
-
-@media (min-width: 768px) {
-  .ly-coverage-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px;
-    margin-bottom: 64px;
-  }
-}
-
-.ly-coverage-col {
-  padding-top: 16px;
+.ly-coverage-list {
   border-top: 1px solid var(--lyct-line);
 }
 
-.ly-coverage-col__label {
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--lyct-navy);
-  margin: 0 0 8px;
+.ly-coverage-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--lyct-line);
 }
 
-.ly-coverage-col__text {
+@media (min-width: 640px) {
+  .ly-coverage-row {
+    grid-template-columns: 180px 1fr;
+    gap: 24px;
+    padding: 24px 0;
+    align-items: baseline;
+  }
+}
+
+.ly-coverage-row__label {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lyct-navy);
+  margin: 0;
+}
+
+.ly-coverage-row__text {
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.55;
@@ -567,76 +517,114 @@ html[lang^="zh"] .ly-svc-eyebrow {
   margin: 0;
 }
 
+.ly-related {
+  margin-top: 56px;
+  padding-top: 40px;
+  border-top: 1px solid var(--lyct-line);
+}
+
+@media (min-width: 768px) {
+  .ly-related {
+    margin-top: 64px;
+    padding-top: 48px;
+  }
+}
+
 .ly-related__title {
-  color: var(--lyct-navy);
-  margin: 0 0 20px;
+  color: var(--lyct-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 24px;
+}
+
+html[lang^="zh"] .ly-related__title {
+  letter-spacing: 0.04em;
+  text-transform: none;
 }
 
 .ly-related-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 0;
+  border-top: 1px solid var(--lyct-line);
 }
 
 @media (min-width: 768px) {
   .ly-related-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    gap: 32px;
+    border-top: 0;
   }
 }
 
 .ly-related-card {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  background-color: var(--lyct-white);
-  border: 1px solid var(--lyct-line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
-  padding: 24px;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--lyct-line);
   text-decoration: none;
   color: var(--lyct-navy);
-  transition: transform var(--lyct-dur-fast) var(--lyct-ease),
-              border-color var(--lyct-dur-fast) var(--lyct-ease),
-              box-shadow var(--lyct-dur-fast) var(--lyct-ease);
+  transition: border-color var(--lyct-dur-fast) var(--lyct-ease);
+}
+
+@media (min-width: 768px) {
+  .ly-related-card {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 0 8px;
+    border-top: 1px solid var(--lyct-line);
+    border-bottom: 0;
+  }
 }
 
 .ly-related-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--lyct-line-strong);
-  box-shadow: 0 4px 12px rgba(0, 10, 30, 0.08), 0 12px 28px rgba(0, 10, 30, 0.08);
+  border-color: var(--lyct-navy);
 }
 
 .ly-related-card__name {
-  font-family: var(--font-body);
-  font-size: 18px;
+  font-family: var(--font-display);
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   color: var(--lyct-navy);
   margin: 0;
+}
+
+html[lang^="zh"] .ly-related-card__name {
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .ly-related-card__action {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 15px;
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 500;
   color: var(--lyct-navy);
+  white-space: nowrap;
+}
+
+.ly-related-card:hover .ly-related-card__action {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* ── 6. Native FAQ Accordion (.ly-faq / .faq-item) (§7.14) ──────────────── */
 .ly-faq {
-  background-color: var(--lyct-white);
-  border: 1px solid var(--lyct-line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
-  overflow: hidden;
+  border-top: 1px solid var(--lyct-line);
 }
 
-.faq-item + .faq-item {
-  border-top: 1px solid var(--lyct-line);
+.faq-item {
+  border-bottom: 1px solid var(--lyct-line);
 }
 
 .faq-item summary {
@@ -644,28 +632,28 @@ html[lang^="zh"] .ly-svc-eyebrow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
   min-height: 56px;
-  padding: 18px 24px;
+  padding: 20px 0;
   font-family: var(--font-body);
   font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 1.45;
   color: var(--lyct-navy);
   cursor: pointer;
   user-select: none;
-  transition: background-color var(--lyct-dur-fast) var(--lyct-ease);
+  transition: color var(--lyct-dur-fast) var(--lyct-ease);
 }
 
 @media (min-width: 768px) {
   .faq-item summary {
-    padding: 20px 28px;
+    padding: 24px 0;
     font-size: 17px;
   }
 }
 
 .faq-item summary:hover {
-  background-color: var(--lyct-paper);
+  color: var(--lyct-navy-hover);
 }
 
 .faq-item summary::-webkit-details-marker {
@@ -673,40 +661,32 @@ html[lang^="zh"] .ly-svc-eyebrow {
 }
 
 .faq-item .faq-icon {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--lyct-line-strong);
   color: var(--lyct-navy);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--lyct-dur-fast) var(--lyct-ease),
-              background-color var(--lyct-dur-fast) var(--lyct-ease),
-              border-color var(--lyct-dur-fast) var(--lyct-ease),
-              color var(--lyct-dur-fast) var(--lyct-ease);
+  transition: transform var(--lyct-dur-fast) var(--lyct-ease);
 }
 
 .faq-item[open] .faq-icon {
-  background-color: var(--lyct-navy);
-  border-color: var(--lyct-navy);
-  color: var(--lyct-white);
   transform: rotate(45deg);
 }
 
 .faq-item .faq-body {
-  padding: 0 24px 22px;
+  padding: 0 32px 24px 0;
   font-family: var(--font-body);
   font-size: 15px;
-  line-height: 1.6;
-  color: var(--lyct-ink);
-  max-width: 68ch;
+  line-height: 1.65;
+  color: var(--lyct-muted);
+  max-width: 64ch;
 }
 
 @media (min-width: 768px) {
   .faq-item .faq-body {
-    padding: 0 28px 24px;
+    padding: 0 48px 28px 0;
     font-size: 16px;
   }
 }
@@ -719,7 +699,7 @@ html[lang^="zh"] .ly-svc-eyebrow {
 
 /* ── Bottom CTA Band (inside Section 6) ─────────────────────────────────── */
 .ly-svc-cta {
-  margin-top: 48px;
+  margin-top: 56px;
   padding-top: 48px;
   border-top: 1px solid var(--lyct-line);
   display: flex;
@@ -729,7 +709,7 @@ html[lang^="zh"] .ly-svc-eyebrow {
 
 @media (min-width: 768px) {
   .ly-svc-cta {
-    margin-top: 64px;
+    margin-top: 72px;
     padding-top: 56px;
     flex-direction: row;
     align-items: center;
@@ -746,7 +726,7 @@ html[lang^="zh"] .ly-svc-eyebrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 24px;
+  gap: 16px 28px;
 }
 
 .ly-svc-cta__contact {
@@ -766,21 +746,12 @@ html[lang^="zh"] .ly-svc-eyebrow {
   text-underline-offset: 4px;
 }
 
-.ly-svc-cta__contact img {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
 /* ── Reduced Motion (§9) ────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .ly-related-card,
   .faq-item summary,
   .faq-item .faq-icon {
     transition-duration: 0.01ms !important;
-    transform: none !important;
-  }
-  .ly-related-card:hover {
     transform: none !important;
   }
 }

@@ -96,7 +96,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/albert-sans-400-latin-2026.woff2" crossorigin />
 <link rel="stylesheet" href="/assets/brand.css?v=20261204seo" />
 <link rel="stylesheet" href="/assets/tw.css?v=20261206" />
-<link rel="stylesheet" href="/assets/service-template.css?v=20261206" />
+<link rel="stylesheet" href="/assets/service-template.css?v=20261206b" />
   <!-- AD:head -->
   <script defer src="/assets/ad-consent.js?v=2" data-version="2026-12"></script>
   <!-- AD:end-head -->
@@ -256,77 +256,62 @@
       </div>
       <div class="ly-diagram-card">
         <div class="ly-timeline">
-          <svg class="ly-timeline__track" viewBox="0 0 1000 44" fill="none" preserveAspectRatio="none" aria-hidden="true">
-            <line x1="100" y1="22" x2="900" y2="22" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.22" />
-            <line x1="100" y1="22" x2="700" y2="22" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.65" />
-            <path d="M294 17L300 22L294 27M494 17L500 22L494 27M694 17L700 22L694 27M894 17L900 22L894 27" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55" />
-            <circle cx="100" cy="22" r="4" fill="var(--lyct-white)" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="300" cy="22" r="4" fill="var(--lyct-white)" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="500" cy="22" r="4" fill="var(--lyct-white)" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="700" cy="22" r="5" fill="var(--lyct-gold)" />
-            <circle cx="900" cy="22" r="4" fill="var(--lyct-navy)" />
+          <svg class="ly-timeline__svg" viewBox="0 0 1104 72" fill="none" aria-hidden="true">
+            <!-- Flight descent arc from step 3 to step 4 (arrivals) -->
+            <path d="M460 16 C560 16, 610 42, 680 48" stroke="currentColor" stroke-width="1.25" stroke-dasharray="3 4" stroke-opacity="0.45" />
+            <!-- Minimalist aircraft silhouette on the descent arc -->
+            <path d="M558 24 L570 29 L562 31 L557 35 L558 30 L552 28 L558 24 Z" fill="currentColor" fill-opacity="0.72" />
+            <!-- Main horizontal route rail -->
+            <line x1="12" y1="48" x2="1092" y2="48" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.22" />
+            <line x1="12" y1="48" x2="680" y2="48" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.85" />
+            <!-- Five vertical hairline ticks aligning with the 5 left-aligned columns -->
+            <line x1="12" y1="48" x2="12" y2="70" stroke="currentColor" stroke-width="1" stroke-opacity="0.32" />
+            <line x1="238" y1="48" x2="238" y2="70" stroke="currentColor" stroke-width="1" stroke-opacity="0.32" />
+            <line x1="464" y1="48" x2="464" y2="70" stroke="currentColor" stroke-width="1" stroke-opacity="0.32" />
+            <line x1="690" y1="48" x2="690" y2="70" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.65" />
+            <line x1="916" y1="48" x2="916" y2="70" stroke="currentColor" stroke-width="1" stroke-opacity="0.32" />
+            <!-- Nodes -->
+            <circle cx="12" cy="48" r="3.5" fill="var(--lyct-paper)" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="238" cy="48" r="3.5" fill="var(--lyct-paper)" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="464" cy="48" r="3.5" fill="var(--lyct-paper)" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="690" cy="48" r="4.5" fill="var(--lyct-gold)" />
+            <circle cx="916" cy="48" r="3.5" fill="currentColor" />
           </svg>
           <ol class="ly-timeline__steps">
             <li class="ly-timeline__step">
-              <span class="ly-timeline__icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              </span>
-              <div class="ly-timeline__meta">
-                <span class="ly-timeline__num">01</span>
-                <p class="ly-timeline__label">
-                  <span class="lang-en">Book online</span>
-                  <span class="lang-cn">在线预约</span>
-                </p>
-              </div>
+              <span class="ly-timeline__num">01</span>
+              <p class="ly-timeline__label">
+                <span class="lang-en">Book online</span>
+                <span class="lang-cn">在线预约</span>
+              </p>
             </li>
             <li class="ly-timeline__step">
-              <span class="ly-timeline__icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-              </span>
-              <div class="ly-timeline__meta">
-                <span class="ly-timeline__num">02</span>
-                <p class="ly-timeline__label">
-                  <span class="lang-en">Fare confirmed, driver sent</span>
-                  <span class="lang-cn">确认车价，行前发司机</span>
-                </p>
-              </div>
+              <span class="ly-timeline__num">02</span>
+              <p class="ly-timeline__label">
+                <span class="lang-en">Fare confirmed, driver sent</span>
+                <span class="lang-cn">确认车价，行前发司机</span>
+              </p>
             </li>
             <li class="ly-timeline__step">
-              <span class="ly-timeline__icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
-              </span>
-              <div class="ly-timeline__meta">
-                <span class="ly-timeline__num">03</span>
-                <p class="ly-timeline__label">
-                  <span class="lang-en">Real-time flight tracking</span>
-                  <span class="lang-cn">实时跟踪航班</span>
-                </p>
-              </div>
+              <span class="ly-timeline__num">03</span>
+              <p class="ly-timeline__label">
+                <span class="lang-en">Real-time flight tracking</span>
+                <span class="lang-cn">实时跟踪航班</span>
+              </p>
             </li>
             <li class="ly-timeline__step ly-timeline__step--highlight">
-              <span class="ly-timeline__icon" aria-hidden="true">
-                <span class="ly-timeline__dot"></span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="12" y1="16" x2="12" y2="21"/></svg>
-              </span>
-              <div class="ly-timeline__meta">
-                <span class="ly-timeline__num">04</span>
-                <p class="ly-timeline__label">
-                  <span class="lang-en">Name-board pickup at arrivals</span>
-                  <span class="lang-cn">到达口举牌接机</span>
-                </p>
-              </div>
+              <span class="ly-timeline__num">04<span class="ly-timeline__dot" aria-hidden="true"></span></span>
+              <p class="ly-timeline__label">
+                <span class="lang-en">Name-board pickup at arrivals</span>
+                <span class="lang-cn">到达口举牌接机</span>
+              </p>
             </li>
             <li class="ly-timeline__step">
-              <span class="ly-timeline__icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><line x1="9" y1="12" x2="9" y2="16"/><line x1="15" y1="12" x2="15" y2="16"/></svg>
-              </span>
-              <div class="ly-timeline__meta">
-                <span class="ly-timeline__num">05</span>
-                <p class="ly-timeline__label">
-                  <span class="lang-en">Luggage loaded, direct ride</span>
-                  <span class="lang-cn">帮拿行李上车</span>
-                </p>
-              </div>
+              <span class="ly-timeline__num">05</span>
+              <p class="ly-timeline__label">
+                <span class="lang-en">Luggage loaded, direct ride</span>
+                <span class="lang-cn">帮拿行李上车</span>
+              </p>
             </li>
           </ol>
         </div>
@@ -337,84 +322,86 @@
   <!-- 3. WHAT'S INCLUDED -->
   <section class="ly-svc-section" aria-labelledby="inclusions-heading">
     <div class="ly-svc-wrap">
-      <div class="ly-svc-section__head">
-        <h2 id="inclusions-heading" class="ly-h2 ly-svc-section__title">
-          <span class="lang-en">What's included.</span>
-          <span class="lang-cn">服务包含</span>
-        </h2>
+      <div class="ly-svc-split">
+        <div class="ly-svc-split__lead">
+          <h2 id="inclusions-heading" class="ly-h2 ly-svc-section__title">
+            <span class="lang-en">What's included.</span>
+            <span class="lang-cn">服务包含</span>
+          </h2>
+        </div>
+        <ul class="ly-inclusions">
+          <li class="ly-inclusions__item">
+            <span class="ly-inclusions__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            </span>
+            <h3 class="ly-inclusions__title">
+              <span class="lang-en">Flight tracking</span>
+              <span class="lang-cn">航班实时跟踪</span>
+            </h3>
+            <p class="ly-inclusions__desc">
+              <span class="lang-en">Pickup adjusts automatically if your flight is early or delayed.</span>
+              <span class="lang-cn">早到或延误自动调整。</span>
+            </p>
+          </li>
+          <li class="ly-inclusions__item">
+            <span class="ly-inclusions__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="12" y1="16" x2="12" y2="21"/></svg>
+            </span>
+            <h3 class="ly-inclusions__title">
+              <span class="lang-en">Name-board pickup</span>
+              <span class="lang-cn">到达口举牌</span>
+            </h3>
+            <p class="ly-inclusions__desc">
+              <span class="lang-en">Chauffeur greets you at arrivals; company logo on request.</span>
+              <span class="lang-cn">到达大厅举牌，可按需印公司标识。</span>
+            </p>
+          </li>
+          <li class="ly-inclusions__item">
+            <span class="ly-inclusions__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <h3 class="ly-inclusions__title">
+              <span class="lang-en">Post-landing waiting</span>
+              <span class="lang-cn">落地等候</span>
+            </h3>
+            <p class="ly-inclusions__desc">
+              <span class="lang-en">Time for immigration and baggage; waiting terms confirmed before your trip.</span>
+              <span class="lang-cn">预留通关取行李时间，规则确认时说明。</span>
+            </p>
+          </li>
+          <li class="ly-inclusions__item">
+            <span class="ly-inclusions__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <h3 class="ly-inclusions__title">
+              <span class="lang-en">Driver details ahead</span>
+              <span class="lang-cn">行前推送司机</span>
+            </h3>
+            <p class="ly-inclusions__desc">
+              <span class="lang-en">Name, phone, and plate sent via WhatsApp, WeChat, or email.</span>
+              <span class="lang-cn">落地前发司机电话与车牌。</span>
+            </p>
+          </li>
+          <li class="ly-inclusions__item">
+            <span class="ly-inclusions__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
+            <h3 class="ly-inclusions__title">
+              <span class="lang-en">Cabin essentials</span>
+              <span class="lang-cn">车内备品</span>
+            </h3>
+            <p class="ly-inclusions__desc">
+              <span class="lang-en">Bottled water and phone chargers included. Child seats on request.</span>
+              <span class="lang-cn">配瓶装水与充电线，可备注儿童座椅。</span>
+            </p>
+          </li>
+        </ul>
       </div>
-      <ul class="ly-inclusions">
-        <li class="ly-inclusions__item">
-          <span class="ly-inclusions__icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-          </span>
-          <h3 class="ly-inclusions__title">
-            <span class="lang-en">Flight tracking</span>
-            <span class="lang-cn">航班实时跟踪</span>
-          </h3>
-          <p class="ly-inclusions__desc">
-            <span class="lang-en">Pickup adjusts automatically if your flight is early or delayed.</span>
-            <span class="lang-cn">早到或延误自动调整。</span>
-          </p>
-        </li>
-        <li class="ly-inclusions__item">
-          <span class="ly-inclusions__icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="12" y1="16" x2="12" y2="21"/></svg>
-          </span>
-          <h3 class="ly-inclusions__title">
-            <span class="lang-en">Name-board pickup</span>
-            <span class="lang-cn">到达口举牌</span>
-          </h3>
-          <p class="ly-inclusions__desc">
-            <span class="lang-en">Chauffeur greets you at arrivals; company logo on request.</span>
-            <span class="lang-cn">到达大厅举牌，可按需印公司标识。</span>
-          </p>
-        </li>
-        <li class="ly-inclusions__item">
-          <span class="ly-inclusions__icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </span>
-          <h3 class="ly-inclusions__title">
-            <span class="lang-en">Post-landing waiting</span>
-            <span class="lang-cn">落地等候</span>
-          </h3>
-          <p class="ly-inclusions__desc">
-            <span class="lang-en">Time for immigration and baggage; waiting terms confirmed before your trip.</span>
-            <span class="lang-cn">预留通关取行李时间，规则确认时说明。</span>
-          </p>
-        </li>
-        <li class="ly-inclusions__item">
-          <span class="ly-inclusions__icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </span>
-          <h3 class="ly-inclusions__title">
-            <span class="lang-en">Driver details ahead</span>
-            <span class="lang-cn">行前推送司机</span>
-          </h3>
-          <p class="ly-inclusions__desc">
-            <span class="lang-en">Name, phone, and plate sent via WhatsApp, WeChat, or email.</span>
-            <span class="lang-cn">落地前发司机电话与车牌。</span>
-          </p>
-        </li>
-        <li class="ly-inclusions__item">
-          <span class="ly-inclusions__icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          </span>
-          <h3 class="ly-inclusions__title">
-            <span class="lang-en">Cabin essentials</span>
-            <span class="lang-cn">车内备品</span>
-          </h3>
-          <p class="ly-inclusions__desc">
-            <span class="lang-en">Bottled water and phone chargers included. Child seats on request.</span>
-            <span class="lang-cn">配瓶装水与充电线，可备注儿童座椅。</span>
-          </p>
-        </li>
-      </ul>
     </div>
   </section>
 
   <!-- 4. VEHICLES -->
-  <section class="ly-svc-section" aria-labelledby="vehicles-heading">
+  <section class="ly-svc-section ly-svc-section--white" aria-labelledby="vehicles-heading">
     <div class="ly-svc-wrap">
       <div class="ly-svc-section__head">
         <h2 id="vehicles-heading" class="ly-h2 ly-svc-section__title">
@@ -571,47 +558,49 @@
   <!-- 5. COVERAGE & RELATED SERVICES -->
   <section class="ly-svc-section" aria-labelledby="coverage-heading">
     <div class="ly-svc-wrap">
-      <div class="ly-svc-section__head">
-        <h2 id="coverage-heading" class="ly-h2 ly-svc-section__title">
-          <span class="lang-en">Coverage.</span>
-          <span class="lang-cn">覆盖范围</span>
-        </h2>
-      </div>
-      <div class="ly-coverage-grid">
-        <div class="ly-coverage-col">
-          <h3 class="ly-coverage-col__label">
-            <span class="lang-en">Mainland China</span>
-            <span class="lang-cn">中国内地</span>
-          </h3>
-          <p class="ly-coverage-col__text">
-            <span class="lang-en">Beijing (PEK/PKX), Shanghai (PVG/SHA), Guangzhou (CAN), Shenzhen (SZX), Chengdu (CTU), Hangzhou (HGH), and 300+ cities.</span>
-            <span class="lang-cn">北京、上海、广州、深圳、成都、杭州等 300+ 城市机场。</span>
-          </p>
+      <div class="ly-svc-split">
+        <div class="ly-svc-split__lead">
+          <h2 id="coverage-heading" class="ly-h2 ly-svc-section__title">
+            <span class="lang-en">Coverage.</span>
+            <span class="lang-cn">覆盖范围</span>
+          </h2>
         </div>
-        <div class="ly-coverage-col">
-          <h3 class="ly-coverage-col__label">
-            <span class="lang-en">Hong Kong &amp; Macau</span>
-            <span class="lang-cn">港澳跨境</span>
-          </h3>
-          <p class="ly-coverage-col__text">
-            <span class="lang-en">HKG and MFM, with dual-plate cross-border transfers.</span>
-            <span class="lang-cn">香港、澳门机场，支持港深、澳珠双牌直达。</span>
-          </p>
-        </div>
-        <div class="ly-coverage-col">
-          <h3 class="ly-coverage-col__label">
-            <span class="lang-en">Taiwan</span>
-            <span class="lang-cn">台湾地区</span>
-          </h3>
-          <p class="ly-coverage-col__text">
-            <span class="lang-en">TPE, TSA, and KHH with bilingual chauffeurs.</span>
-            <span class="lang-cn">台北桃园、松山及高雄机场，配双语司机。</span>
-          </p>
+        <div class="ly-coverage-list">
+          <div class="ly-coverage-row">
+            <h3 class="ly-coverage-row__label">
+              <span class="lang-en">Mainland China</span>
+              <span class="lang-cn">中国内地</span>
+            </h3>
+            <p class="ly-coverage-row__text">
+              <span class="lang-en">Beijing (PEK/PKX), Shanghai (PVG/SHA), Guangzhou (CAN), Shenzhen (SZX), Chengdu (CTU), Hangzhou (HGH), and 300+ cities.</span>
+              <span class="lang-cn">北京、上海、广州、深圳、成都、杭州等 300+ 城市机场。</span>
+            </p>
+          </div>
+          <div class="ly-coverage-row">
+            <h3 class="ly-coverage-row__label">
+              <span class="lang-en">Hong Kong &amp; Macau</span>
+              <span class="lang-cn">港澳跨境</span>
+            </h3>
+            <p class="ly-coverage-row__text">
+              <span class="lang-en">HKG and MFM, with dual-plate cross-border transfers.</span>
+              <span class="lang-cn">香港、澳门机场，支持港深、澳珠双牌直达。</span>
+            </p>
+          </div>
+          <div class="ly-coverage-row">
+            <h3 class="ly-coverage-row__label">
+              <span class="lang-en">Taiwan</span>
+              <span class="lang-cn">台湾地区</span>
+            </h3>
+            <p class="ly-coverage-row__text">
+              <span class="lang-en">TPE, TSA, and KHH with bilingual chauffeurs.</span>
+              <span class="lang-cn">台北桃园、松山及高雄机场，配双语司机。</span>
+            </p>
+          </div>
         </div>
       </div>
 
-      <div>
-        <h3 class="ly-h3 ly-related__title">
+      <div class="ly-related">
+        <h3 class="ly-related__title">
           <span class="lang-en">Related services</span>
           <span class="lang-cn">相关服务</span>
         </h3>
@@ -652,99 +641,101 @@
   </section>
 
   <!-- 6. FAQ + BOTTOM CTA -->
-  <section class="ly-svc-section" aria-labelledby="faq-heading">
+  <section class="ly-svc-section ly-svc-section--white" aria-labelledby="faq-heading">
     <div class="ly-svc-wrap">
-      <div class="ly-svc-section__head">
-        <h2 id="faq-heading" class="ly-h2 ly-svc-section__title">
-          <span class="lang-en">Frequently asked questions.</span>
-          <span class="lang-cn">常见问题</span>
-        </h2>
-      </div>
+      <div class="ly-svc-split">
+        <div class="ly-svc-split__lead">
+          <h2 id="faq-heading" class="ly-h2 ly-svc-section__title">
+            <span class="lang-en">Frequently asked questions.</span>
+            <span class="lang-cn">常见问题</span>
+          </h2>
+        </div>
 
-      <div class="ly-faq">
-        <details class="faq-item">
-          <summary>
-            <span class="lang-en">How do I get from Guangzhou Baiyun Airport (CAN) to the city centre by private car?</span>
-            <span class="lang-cn">从广州白云机场去市区，怎么预约接机？</span>
-            <span class="faq-icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </span>
-          </summary>
-          <div class="faq-body">
-            <span class="lang-en">Book online with your flight number and destination, and your chauffeur will meet you at arrivals with a name board. Airport transfers start from <span data-price-from="AIRPORT_TRANSFER">¥220</span> (prices as of <span data-price-as-of="en">December 2026</span>). Enter your route on the booking page to see an estimated fare; our team confirms the final price.</span>
-            <span class="lang-cn">在官网预订页填写航班号与目的地提交预约，司机将在到达口举牌接机。接送机起价 <span data-price-from="AIRPORT_TRANSFER">¥220</span>（价格截至 <span data-price-as-of="cn">2026 年 12 月</span>）。填写路线后预订页会显示预估价，最终价格由客服确认。</span>
-          </div>
-        </details>
+        <div class="ly-faq">
+          <details class="faq-item">
+            <summary>
+              <span class="lang-en">How do I get from Guangzhou Baiyun Airport (CAN) to the city centre by private car?</span>
+              <span class="lang-cn">从广州白云机场去市区，怎么预约接机？</span>
+              <span class="faq-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <span class="lang-en">Book online with your flight number and destination, and your chauffeur will meet you at arrivals with a name board. Airport transfers start from <span data-price-from="AIRPORT_TRANSFER">¥220</span> (prices as of <span data-price-as-of="en">December 2026</span>). Enter your route on the booking page to see an estimated fare; our team confirms the final price.</span>
+              <span class="lang-cn">在官网预订页填写航班号与目的地提交预约，司机将在到达口举牌接机。接送机起价 <span data-price-from="AIRPORT_TRANSFER">¥220</span>（价格截至 <span data-price-as-of="cn">2026 年 12 月</span>）。填写路线后预订页会显示预估价，最终价格由客服确认。</span>
+            </div>
+          </details>
 
-        <details class="faq-item">
-          <summary>
-            <span class="lang-en">Do I need a Chinese phone number or an app to book?</span>
-            <span class="lang-cn">没有中国大陆手机号也能预订吗？</span>
-            <span class="faq-icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </span>
-          </summary>
-          <div class="faq-body">
-            <span class="lang-en">No Chinese number is required. Book directly on our website with a mobile number from any country or region; adding an email address is optional. Driver details are sent via WhatsApp, WeChat, or email before arrival.</span>
-            <span class="lang-cn">可以，直接在官网预订页下单即可。填写联系方式时可选择国际区号输入手机号，也可以留邮箱；司机姓名、电话和车牌会在落地前通过微信、WhatsApp 或邮件发送。</span>
-          </div>
-        </details>
+          <details class="faq-item">
+            <summary>
+              <span class="lang-en">Do I need a Chinese phone number or an app to book?</span>
+              <span class="lang-cn">没有中国大陆手机号也能预订吗？</span>
+              <span class="faq-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <span class="lang-en">No Chinese number is required. Book directly on our website with a mobile number from any country or region; adding an email address is optional. Driver details are sent via WhatsApp, WeChat, or email before arrival.</span>
+              <span class="lang-cn">可以，直接在官网预订页下单即可。填写联系方式时可选择国际区号输入手机号，也可以留邮箱；司机姓名、电话和车牌会在落地前通过微信、WhatsApp 或邮件发送。</span>
+            </div>
+          </details>
 
-        <details class="faq-item">
-          <summary>
-            <span class="lang-en">What happens if my flight is delayed?</span>
-            <span class="lang-cn">如果航班延误了怎么办？</span>
-            <span class="faq-icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </span>
-          </summary>
-          <div class="faq-body">
-            <span class="lang-en">We track your flight in real time and adjust your pickup time automatically if you land early or late. Waiting terms for immigration and baggage claim are confirmed with your itinerary.</span>
-            <span class="lang-cn">我们会实时跟踪航班动态，早到或延误时自动调整接机时间，无需反复联系。通关与取行李的等候规则会在确认行程时说明。</span>
-          </div>
-        </details>
+          <details class="faq-item">
+            <summary>
+              <span class="lang-en">What happens if my flight is delayed?</span>
+              <span class="lang-cn">如果航班延误了怎么办？</span>
+              <span class="faq-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <span class="lang-en">We track your flight in real time and adjust your pickup time automatically if you land early or late. Waiting terms for immigration and baggage claim are confirmed with your itinerary.</span>
+              <span class="lang-cn">我们会实时跟踪航班动态，早到或延误时自动调整接机时间，无需反复联系。通关与取行李的等候规则会在确认行程时说明。</span>
+            </div>
+          </details>
 
-        <details class="faq-item">
-          <summary>
-            <span class="lang-en">How do I pay as a foreign traveller?</span>
-            <span class="lang-cn">外籍或海外旅客怎么付款？</span>
-            <span class="faq-icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </span>
-          </summary>
-          <div class="faq-body">
-            <span class="lang-en">No payment is required when submitting your booking. Once our team confirms the final price, we email a secure payment link if you provided an email address, or contact you to confirm where to send it. Corporate accounts can pay by bank transfer with monthly billing.</span>
-            <span class="lang-cn">提交预约时无需付款。客服确认最终价格后，留了邮箱的旅客会收到安全支付链接；未留邮箱的，客服会先联系您确认接收方式。企业客户支持对公转账并按月结算。</span>
-          </div>
-        </details>
+          <details class="faq-item">
+            <summary>
+              <span class="lang-en">How do I pay as a foreign traveller?</span>
+              <span class="lang-cn">外籍或海外旅客怎么付款？</span>
+              <span class="faq-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <span class="lang-en">No payment is required when submitting your booking. Once our team confirms the final price, we email a secure payment link if you provided an email address, or contact you to confirm where to send it. Corporate accounts can pay by bank transfer with monthly billing.</span>
+              <span class="lang-cn">提交预约时无需付款。客服确认最终价格后，留了邮箱的旅客会收到安全支付链接；未留邮箱的，客服会先联系您确认接收方式。企业客户支持对公转账并按月结算。</span>
+            </div>
+          </details>
 
-        <details class="faq-item">
-          <summary>
-            <span class="lang-en">Can my company get invoices for airport transfers?</span>
-            <span class="lang-cn">企业用车可以月结并开具发票吗？</span>
-            <span class="faq-icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </span>
-          </summary>
-          <div class="faq-body">
-            <span class="lang-en">Yes. Corporate accounts support consolidated monthly billing with Mainland China VAT invoices and English receipts.</span>
-            <span class="lang-cn">可以。企业客户支持按月汇总结算，可提供中国内地增值税发票及英文收据，方便财务报销入账。</span>
-          </div>
-        </details>
+          <details class="faq-item">
+            <summary>
+              <span class="lang-en">Can my company get invoices for airport transfers?</span>
+              <span class="lang-cn">企业用车可以月结并开具发票吗？</span>
+              <span class="faq-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <span class="lang-en">Yes. Corporate accounts support consolidated monthly billing with Mainland China VAT invoices and English receipts.</span>
+              <span class="lang-cn">可以。企业客户支持按月汇总结算，可提供中国内地增值税发票及英文收据，方便财务报销入账。</span>
+            </div>
+          </details>
 
-        <details class="faq-item">
-          <summary>
-            <span class="lang-en">Can I book a transfer for a guest or colleague?</span>
-            <span class="lang-cn">可以帮同事或来访客人代订接送机吗？</span>
-            <span class="faq-icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </span>
-          </summary>
-          <div class="faq-body">
-            <span class="lang-en">Yes. On the booking page you can enter separate contact details for the booker and the passenger.</span>
-            <span class="lang-cn">可以。在官网预订页下单时，可以分别填写预订人与实际乘车人的联系信息。</span>
-          </div>
-        </details>
+          <details class="faq-item">
+            <summary>
+              <span class="lang-en">Can I book a transfer for a guest or colleague?</span>
+              <span class="lang-cn">可以帮同事或来访客人代订接送机吗？</span>
+              <span class="faq-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <span class="lang-en">Yes. On the booking page you can enter separate contact details for the booker and the passenger.</span>
+              <span class="lang-cn">可以。在官网预订页下单时，可以分别填写预订人与实际乘车人的联系信息。</span>
+            </div>
+          </details>
+        </div>
       </div>
 
       <div id="contact" class="ly-svc-cta">
