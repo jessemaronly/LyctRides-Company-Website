@@ -296,7 +296,7 @@
    - Do I need a Chinese phone number or app to book a car in China?
    - How do I pay for a private car in China as a foreigner?
    - Can my company get a fapiao (VAT invoice) for car services?
-   - How much is a private car from Shenzhen Airport to Hong Kong?（FAQ 回答写起价，并说明「在预订页填好路线即可看到准确价格」）
+   - How much is a private car from Shenzhen Airport to Hong Kong?（FAQ 回答写起价，并说明「在预订页填好路线即可看到预估价，客服确认最终价格」）
    - Can I hire a car and driver for a full day in Guangzhou?
    - Is there a chauffeur service for business travellers in Guangzhou?
 5. **品牌信息一致**：品牌名、联系方式、地址在页面、结构化数据、`llms.txt` 和站外资料里写法一致。
