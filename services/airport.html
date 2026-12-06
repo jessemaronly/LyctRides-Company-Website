@@ -85,643 +85,17 @@
 }
 </script>
 <!-- SEO:end -->
-<style>
-  body { font-family: 'Albert Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif; color: #0A0A0A; background: #FAFAF7; }
-  h1, h2, h3, h4 { font-family: 'Albert Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
-  html:not([lang^="zh"]) .lang-cn { display: none; }
-  html[lang^="zh"] .lang-en { display: none; }
-  /* signature: Always as Promised 签名行，Crimson italic 跟主标呼应 */
-  .hero-signature { font-family: 'Crimson Pro', serif; font-style: italic; font-weight: 400; font-size: clamp(1rem, 1.6vw, 1.25rem); color: rgba(10,10,10,0.7); letter-spacing: 0.02em; }
-  .hero-signature .lang-cn { font-family: 'Noto Serif SC', serif; font-style: normal; font-weight: 500; letter-spacing: 0.25em; color: rgba(10,10,10,0.75); }
-
-  /* ─────────────────────────────────────────────────────────────
-     iOS-inspired Design Tokens · 严格黑白 + Apple 质感
-     - 大圆角 (cards 16-20px / pills full)
-     - 柔和阴影（单层、扩散、低 alpha — 苹果不堆阴影）
-     - 弹性 easing（轻微 overshoot 但不夸张）
-     - Liquid-style glass on nav / floating chrome
-     ────────────────────────────────────────────────────────────── */
-  :root {
-    --container-max: 1280px;
-    /* 密度调整：从 80/128 收紧到 56/88 — 内容更紧凑，焦点更集中 */
-    --section-pad-y: 56px;
-    --section-pad-y-lg: 88px;
-
-    --fs-display: clamp(2.25rem, 5vw, 4rem);
-    --fs-h1: clamp(1.75rem, 3.5vw, 2.625rem);
-    --fs-h2: clamp(1.25rem, 2vw, 1.5rem);
-    --fs-body-lg: 1.0625rem;
-    --fs-body: 1rem;
-    --fs-label: 0.6875rem;
-
-    --tracking-tight: -0.015em;
-    --tracking-label: 0.2em;
-    --lh-tight: 1.1;
-    --lh-body: 1.55;
-    --lh-loose: 1.65;
-
-    /* iOS radii */
-    --r-sm: 8px;
-    --r-md: 12px;
-    --r-lg: 18px;
-    --r-xl: 22px;
-    --r-pill: 999px;
-
-    /* iOS shadows — 多层（外阴影 + 内高光），仿 iOS / macOS 控件 */
-    --shadow-card: 0 1px 2px rgba(10,10,10,0.04), 0 6px 20px rgba(10,10,10,0.04);
-    --shadow-card-hover: 0 2px 6px rgba(10,10,10,0.06), 0 18px 50px rgba(10,10,10,0.10);
-    --shadow-card-press: inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 4px rgba(10,10,10,0.04);
-    --shadow-glass: 0 1px 0 rgba(10,10,10,0.04);
-    --inner-highlight: inset 0 1px 0 rgba(255,255,255,0.7);
-
-    /* iOS spring easings — 多档，弹性差异化 */
-    --ease-spring: cubic-bezier(0.34, 1.56, 0.36, 1);     /* 强弹性 — hover lift */
-    --ease-spring-soft: cubic-bezier(0.25, 1.25, 0.5, 1); /* 软弹性 — 内部元素 */
-    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);           /* iOS 系统转场 */
-    --dur-fast: 200ms;
-    --dur-base: 380ms;
-    --dur-spring: 540ms;
-    --dur-slow: 720ms;
-  }
-
-  /* Layout primitives */
-  .section-pad { padding-top: var(--section-pad-y); padding-bottom: var(--section-pad-y); }
-  @media (min-width: 768px) { .section-pad { padding-top: var(--section-pad-y-lg); padding-bottom: var(--section-pad-y-lg); } }
-  .section-container { max-width: var(--container-max); margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; }
-  @media (min-width: 768px) { .section-container { padding-left: 48px; padding-right: 48px; } }
-  .section-divider { border-top: 1px solid rgba(10,10,10,.06); }
-
-  /* Typography */
-  .eyebrow {
-    font-size: var(--fs-label);
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: rgba(10,10,10,.55);
-    line-height: 1.4;
-  }
-  .section-head {
-    font-size: var(--fs-h1);
-    font-weight: 500;
-    letter-spacing: var(--tracking-tight);
-    line-height: var(--lh-tight);
-    color: #0A0A0A;
-    text-wrap: balance;
-    margin: 0;
-  }
-  .section-head .lang-cn { font-family: 'Noto Serif SC', serif; font-weight: 500; letter-spacing: 0; line-height: 1.25; }
-  .section-intro {
-    font-size: var(--fs-body-lg);
-    font-weight: 300;
-    line-height: var(--lh-loose);
-    color: rgba(10,10,10,.7);
-    max-width: 680px;
-    text-wrap: pretty;
-  }
-
-  /* iOS-Card · 大圆角 + 多层阴影 + 内高光 + spring hover */
-  .ios-card {
-    background: #ffffff;
-    border-radius: var(--r-lg);
-    border: 1px solid rgba(10,10,10,0.05);
-    box-shadow: var(--shadow-card), var(--inner-highlight);
-    transition: transform var(--dur-spring) var(--ease-spring),
-                box-shadow var(--dur-base) var(--ease-ios),
-                border-color var(--dur-base) var(--ease-out);
-    will-change: transform;
-  }
-  .ios-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card-hover), var(--inner-highlight);
-    border-color: rgba(10,10,10,0.1);
-  }
-  .ios-card:active { transform: translateY(-1px); }
-
-  /* iOS-Pill · 黑底白字药丸 + 强 spring + 内高光 + 渐变 underlay */
-  .ios-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    position: relative;
-    background: linear-gradient(180deg, #1c1917 0%, #0A0A0A 100%);
-    color: #FAFAF7;
-    font-size: var(--fs-label);
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    padding: 13px 26px;
-    border-radius: var(--r-pill);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 4px 16px rgba(10,10,10,0.18);
-    transition: transform var(--dur-fast) var(--ease-spring),
-                box-shadow var(--dur-base) var(--ease-ios);
-    overflow: hidden;
-  }
-  .ios-pill:hover {
-    transform: scale(1.04);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.12) inset, 0 8px 28px rgba(10,10,10,0.28);
-  }
-  .ios-pill:active { transform: scale(0.96); }
-  .ios-pill svg { transition: transform var(--dur-base) var(--ease-spring-soft); }
-  .ios-pill:hover svg { transform: translateX(4px); }
-
-  .ios-pill-outline {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: rgba(10,10,10,0.05);
-    color: #0A0A0A;
-    font-size: var(--fs-label);
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    padding: 13px 26px;
-    border-radius: var(--r-pill);
-    border: 1px solid rgba(10,10,10,0.08);
-    transition: transform var(--dur-fast) var(--ease-spring),
-                background var(--dur-fast) var(--ease-out);
-  }
-  .ios-pill-outline:hover { transform: scale(1.04); background: rgba(10,10,10,0.1); }
-  .ios-pill-outline:active { transform: scale(0.96); }
-
-  /* iOS glass nav — 加重 blur + 提升饱和度 + 顶部 1px 高光 */
-  .ios-glass {
-    background: rgba(250,250,247,0.65);
-    backdrop-filter: saturate(110%) blur(32px);
-    -webkit-backdrop-filter: saturate(110%) blur(32px);
-    box-shadow: 0 1px 0 rgba(10,10,10,0.04), inset 0 1px 0 rgba(255,255,255,0.5);
-    border-bottom: 1px solid rgba(10,10,10,0.05);
-  }
-  .ios-glass.scrolled {
-    background: rgba(250,250,247,0.85);
-    border-bottom-color: rgba(10,10,10,0.08);
-  }
-
-  /* iOS hero strip — 顶部 vibrancy + 微 gradient */
-  .ios-hero-strip {
-    background:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(10,10,10,0.04) 0%, transparent 60%),
-      linear-gradient(180deg, #FAFAF7 0%, #f5f5f0 100%);
-    border-bottom: 1px solid rgba(10,10,10,0.05);
-    position: relative;
-    overflow: hidden;
-  }
-
-  /* iOS service tile — 强 spring + 内高光 + icon 微动 */
-  .ios-tile {
-    background: #ffffff;
-    border-radius: var(--r-xl);
-    border: 1px solid rgba(10,10,10,0.04);
-    box-shadow: var(--shadow-card), var(--inner-highlight);
-    padding: 24px;
-    cursor: pointer;
-    transition: transform var(--dur-spring) var(--ease-spring),
-                box-shadow var(--dur-base) var(--ease-ios),
-                border-color var(--dur-base) var(--ease-out);
-    position: relative;
-    overflow: hidden;
-    will-change: transform;
-  }
-  @media (min-width: 768px) { .ios-tile { padding: 32px; } }
-  .ios-tile:hover {
-    transform: translateY(-6px) scale(1.005);
-    box-shadow: var(--shadow-card-hover), var(--inner-highlight);
-    border-color: rgba(10,10,10,0.1);
-  }
-  .ios-tile:active { transform: translateY(-2px); }
-  /* iOS shimmer effect on hover — 一道斜光扫过卡片表面 */
-  .ios-tile::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.5) 50%, transparent 60%);
-    transform: translateX(-100%);
-    transition: transform var(--dur-slow) var(--ease-ios);
-    pointer-events: none;
-    border-radius: var(--r-xl);
-  }
-  .ios-tile:hover::before { transform: translateX(100%); }
-
-  .ios-tile-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: var(--r-md);
-    background: rgba(10,10,10,0.05);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #0A0A0A;
-    transition: background var(--dur-base) var(--ease-ios),
-                color var(--dur-base) var(--ease-ios),
-                transform var(--dur-spring) var(--ease-spring);
-  }
-  .ios-tile:hover .ios-tile-icon {
-    background: #0A0A0A;
-    color: #ffffff;
-    transform: scale(1.08) rotate(-4deg);
-  }
-
-  /* iOS eyebrow capsule */
-  .ios-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    border-radius: var(--r-pill);
-    background: rgba(10,10,10,0.04);
-    border: 1px solid rgba(10,10,10,0.06);
-    color: #0A0A0A;
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    line-height: 1;
-  }
-  .ios-eyebrow-dot {
-    width: 6px; height: 6px; border-radius: 999px; background: #0A0A0A;
-    box-shadow: 0 0 0 0 rgba(10,10,10,0.4);
-    animation: pulse-dot 2.4s var(--ease-out) infinite;
-  }
-  @keyframes pulse-dot {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(10,10,10,0.2); }
-    50% { box-shadow: 0 0 0 5px rgba(10,10,10,0); }
-  }
-
-  /* Stats row — 紧凑信任徽标条（替代大段留白） */
-  .stat-chip {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .stat-chip .stat-num {
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: #0A0A0A;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  .stat-chip .stat-label {
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: rgba(10,10,10,0.55);
-  }
-
-  /* Scroll-revealed fade-up · 用 IntersectionObserver 触发 .is-visible */
-  .reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.7s var(--ease-ios), transform 0.7s var(--ease-spring-soft);
-  }
-  .reveal.is-visible { opacity: 1; transform: translateY(0); }
-  /* Stagger delays for grid cards */
-  .reveal[data-delay="1"] { transition-delay: 60ms; }
-  .reveal[data-delay="2"] { transition-delay: 120ms; }
-  .reveal[data-delay="3"] { transition-delay: 180ms; }
-  .reveal[data-delay="4"] { transition-delay: 240ms; }
-  .reveal[data-delay="5"] { transition-delay: 300ms; }
-
-  /* Smooth scroll on whole page */
-  html { scroll-behavior: smooth; }
-
-  /* ─────────────────────────────────────────────────────────────
-     LIQUID GLASS · iOS 26 / visionOS 风
-     ───────────────────────────────────────────────────────────── */
-
-  /* 暗色液态玻璃 — 适合在 hero photo / 暗背景 / dropdown 上 */
-  .liquid-glass-dark {
-    background:
-      linear-gradient(135deg, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0.45) 100%);
-    backdrop-filter: saturate(180%) blur(40px);
-    -webkit-backdrop-filter: saturate(180%) blur(40px);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: var(--r-xl);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.18),
-      inset 0 -1px 0 rgba(255,255,255,0.04),
-      0 12px 40px rgba(10,10,10,0.35);
-    position: relative;
-    overflow: hidden;
-    color: rgba(255,255,255,0.92);
-  }
-  /* 折射光带：顶部一道半透明白色椭圆光，模拟玻璃边缘对环境的折射高光 */
-  .liquid-glass-dark::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 60% 30% at 50% 0%, rgba(255,255,255,0.18) 0%, transparent 70%),
-      radial-gradient(ellipse 40% 20% at 50% 100%, rgba(255,255,255,0.05) 0%, transparent 70%);
-    pointer-events: none;
-    border-radius: inherit;
-  }
-
-  /* 亮色液态玻璃 — 用在亮背景上方（hero stats 等场景） */
-  .liquid-glass-light {
-    background:
-      linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.4) 100%);
-    backdrop-filter: saturate(110%) blur(30px);
-    -webkit-backdrop-filter: saturate(110%) blur(30px);
-    border: 1px solid rgba(255,255,255,0.5);
-    border-radius: var(--r-lg);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.8),
-      0 8px 24px rgba(10,10,10,0.06);
-    position: relative;
-    overflow: hidden;
-  }
-  .liquid-glass-light::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse 50% 30% at 30% 0%, rgba(255,255,255,0.5) 0%, transparent 70%);
-    pointer-events: none;
-    border-radius: inherit;
-  }
-
-  /* ─── Nav Services Dropdown ─── */
-
-  /* ─── Floating Action Button (iOS Control Center 风) ─── */
-
-  /* Animated conic gradient under hero — 极慢的"环境光"效果 */
-  @keyframes ambient-shift { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  .ambient-glow {
-    position: absolute;
-    inset: -200px;
-    background: conic-gradient(from 0deg at 50% 50%,
-      rgba(10,10,10,0.03) 0deg,
-      rgba(10,10,10,0) 90deg,
-      rgba(10,10,10,0.05) 180deg,
-      rgba(10,10,10,0) 270deg,
-      rgba(10,10,10,0.03) 360deg);
-    animation: ambient-shift 40s linear infinite;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* Reduce motion */
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-    .reveal { opacity: 1; transform: none; }
-    html { scroll-behavior: auto; }
-  }
-
-  /* ─── Floating contact links · 替代旧 .fab-glass ─── */
-  /* 2026-06-06 FAB safe area */
-  .fab-group {
-    position: fixed;
-    right: 20px;
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-    z-index: 40;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 12px;
-  }
-  .fab-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 22px 14px 18px;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: none;
-    color: white;
-    border-radius: var(--r-pill);
-    transition: transform var(--dur-spring) var(--ease-spring), box-shadow var(--dur-base) var(--ease-ios);
-    text-decoration: none;
-  }
-  .fab-pill:hover { transform: translateY(-2px) scale(1.04); }
-  .fab-pill:active { transform: scale(0.96); }
-
-  .fab-popover {
-    width: 260px;
-    padding: 16px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(8px) scale(0.96);
-    transform-origin: bottom right;
-    transition: opacity var(--dur-base) var(--ease-ios),
-                transform var(--dur-spring) var(--ease-spring),
-                visibility var(--dur-base);
-    pointer-events: none;
-  }
-  .fab-group:hover .fab-popover,
-  .fab-group:focus-within .fab-popover {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
-  }
-
-  .fab-contact-row {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .fab-contact-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: rgba(255,255,255,0.85);
-    text-decoration: none;
-    letter-spacing: 0.04em;
-    transition: color var(--dur-fast) var(--ease-ios);
-  }
-  .fab-contact-link:hover { color: white; }
-  .fab-contact-link svg { opacity: 0.6; flex-shrink: 0; }
-
-  @media (max-width: 767px) {
-    .fab-group { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-    .fab-pill { padding: 12px 16px; font-size: 12px; letter-spacing: 0.08em; }
-    .fab-popover { display: none; }
-  }
-
-  /* ─── Nav dropdown · 白色液态玻璃（Blacklane 风）─── */
-  .nav-dropdown {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    transform: translateY(-8px) scale(0.97);
-    transform-origin: top left;
-    width: 200px;
-    padding: 8px 0;
-    background: linear-gradient(180deg, #ffffff 0%, #f5f5f0 100%);
-    border: 1px solid rgba(10,10,10,0.28);
-    border-radius: 18px;
-    box-shadow: 0 16px 48px rgba(10,10,10,0.14), inset 0 1px 0 rgba(255,255,255,0.7);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--dur-base) var(--ease-ios),
-                transform var(--dur-spring) var(--ease-spring),
-                visibility var(--dur-base);
-    z-index: 60;
-  }
-  .nav-services-trigger { position: relative; }
-
-  /* nav-pill: 底色透明，hover / active 时玻璃 pill 高亮 */
-  .nav-pill {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 12px;
-    border-radius: 999px;
-    color: #50606f;
-    border: 1px solid transparent;
-    background: transparent;
-    transition: color var(--dur-fast) var(--ease-ios),
-                background var(--dur-base) var(--ease-ios),
-                border-color var(--dur-base) var(--ease-ios),
-                box-shadow var(--dur-base) var(--ease-ios);
-  }
-  .nav-pill:hover { color: #0A0A0A; background: rgba(10,10,10,0.04); }
-  .nav-pill-active {
-    color: #0A0A0A;
-    background: rgba(255,255,255,0.6);
-    border-color: rgba(10,10,10,0.08);
-    backdrop-filter: saturate(110%) blur(20px);
-    -webkit-backdrop-filter: saturate(110%) blur(20px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(10,10,10,0.04);
-  }
-  .nav-pill-active:hover {
-    background: rgba(255,255,255,0.78);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 4px 14px rgba(10,10,10,0.08);
-  }
-
-  .nav-services-trigger:hover .nav-dropdown,
-  .nav-services-trigger:focus-within .nav-dropdown {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-  }
-  .nav-dropdown-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    border-radius: 10px;
-    color: #0A0A0A;
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    text-transform: none;
-    transition: background var(--dur-fast) var(--ease-ios);
-  }
-  .nav-dropdown-item:hover {
-    background: rgba(10,10,10,0.06);
-  }
-  .nav-dropdown-item svg {
-    width: 14px;
-    height: 14px;
-    flex-shrink: 0;
-    opacity: 0;
-    transform: translateX(-4px);
-    color: rgba(10,10,10,0.55);
-    transition: opacity var(--dur-fast) var(--ease-ios), transform var(--dur-fast) var(--ease-ios);
-  }
-  .nav-dropdown-item:hover svg {
-    opacity: 0.55;
-    transform: translateX(0);
-  }
-
-
-  /* ─── Migrated from main:services/airport.html for detail-page interactions ─── */
-  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-  .fade-1 { animation: fadeUp .9s ease-out .1s both; }
-  .fade-2 { animation: fadeUp 1s ease-out .25s both; }
-  .ed-link { position:relative; padding-bottom:2px; }
-  .ed-link::after { content:''; position:absolute; left:0; bottom:0; width:100%; height:1px; background:currentColor; transform-origin:right; transform:scaleX(1); transition:transform .35s cubic-bezier(.7,0,.3,1); }
-  .ed-link:hover::after { transform-origin:left; transform:scaleX(0); }
-  .contact-icon { width:44px; height:44px; transition:transform .3s cubic-bezier(.2,.8,.2,1); }
-  @media (min-width: 768px) { .contact-icon { width:48px; height:48px; } }
-  .contact-row:hover .contact-icon, .contact-row:focus-within .contact-icon { transform:translateY(-2px) scale(1.06); }
-
-
-  /* ─── Unified hero strip height for sub-pages (excluding home) ─── */
-  .hero-fixed-h { min-height: 380px; display: flex; flex-direction: column; justify-content: center; }
-  @media (min-width: 768px) { .hero-fixed-h { min-height: 440px; } }
-
-</style>
-<style id="a11y-focus">/* keyboard focus rings · added 2026-06 */
-.skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:#0A0A0A;color:#FAFAF7;padding:12px 20px;font-size:13px;font-weight:600;text-decoration:none;border-radius:0 0 12px 0}
-.skip-link:focus-visible{left:0;outline:2px solid #FAFAF7;outline-offset:2px}
-:where(a,button,summary,input,select,textarea,[tabindex="0"]):focus-visible{outline:2px solid #0A0A0A;outline-offset:2px;border-radius:4px}
-.ios-pill:focus-visible,.ios-pill-outline:focus-visible,.nav-glass-pill:focus-visible,.nav-pill:focus-visible{outline-offset:3px;border-radius:999px}
-.ios-input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
-footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-visible,.svc-hero-on-image :focus-visible,#article-hero :focus-visible{outline-color:#FAFAF7}
-</style><noscript><style>.reveal,.fade-up,.fade-1,.fade-2{opacity:1!important;transform:none!important}</style></noscript>
-  <link rel="stylesheet" href="/assets/premium-motion.css?v=20260721">
-<style id="footer-cc">
-  /* ===== 多列页脚 ===== */
-  .footer-col-title { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:18px; }
-  .footer-col a { display:block; font-size:14px; color:rgba(255,255,255,.72); padding:7px 0; transition:color .2s; }
-  .footer-col a:hover { color:#fff; }
-  .footer-ic { position:relative; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:999px; border:1px solid rgba(255,255,255,.18); color:rgba(255,255,255,.75); transition:background-color .2s, color .2s, border-color .2s; cursor:pointer; }
-  .footer-ic:hover { background:rgba(255,255,255,.1); color:#fff; border-color:rgba(255,255,255,.42); }
-  .footer-ic svg { width:18px; height:18px; }
-  .footer-ic-pop { position:absolute; top:calc(100% + 14px); left:50%; transform:translateX(-50%) translateY(-6px); opacity:0; visibility:hidden; transition:opacity .2s var(--ease-ios,ease), transform .2s var(--ease-ios,ease), visibility .2s; background:#161616; border:1px solid rgba(255,255,255,.18); border-radius:16px; padding:14px; box-shadow:0 30px 70px -18px rgba(0,0,0,.92); z-index:60; }
-  .footer-has-pop:hover .footer-ic-pop, .footer-has-pop:focus-within .footer-ic-pop { opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
-  .footer-ic-pop img { width:124px; height:124px; border-radius:8px; display:block; }
-  .footer-ic-pop span { display:block; margin-top:8px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.55); text-align:center; }
-</style>
-<style id="nav-glass-cc">
-  .nav-glass-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 7px 14px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #0A0A0A;
-    background: rgba(255,255,255,0.55);
-    border: 1px solid rgba(10,10,10,0.08);
-    border-radius: 999px;
-    backdrop-filter: saturate(110%) blur(20px);
-    -webkit-backdrop-filter: saturate(110%) blur(20px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(10,10,10,0.04);
-    transition: background var(--dur-base) var(--ease-ios),
-                transform var(--dur-fast) var(--ease-spring),
-                box-shadow var(--dur-base) var(--ease-ios);
-    cursor: pointer;
-  }
-  .nav-glass-pill:hover {
-    background: rgba(255,255,255,0.78);
-    transform: scale(1.04);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 4px 14px rgba(10,10,10,0.08);
-  }
-  .nav-glass-pill:active { transform: scale(0.97); }
-</style>
-<style id="svc-hero-cc">
-  .svc-hero-on-image { overflow:hidden; isolation:isolate; }
-  .svc-hero-on-image .hero-bg-media { position:absolute; inset:0; z-index:0; background-size:cover; background-position:center; }
-  .svc-hero-on-image .hero-bg-media::after { content:''; position:absolute; inset:0;
-    background:
-      linear-gradient(90deg, rgba(10,10,10,.86) 0%, rgba(10,10,10,.64) 50%, rgba(10,10,10,.36) 100%),
-      linear-gradient(180deg, rgba(10,10,10,.36) 0%, rgba(10,10,10,.18) 40%, rgba(10,10,10,.52) 100%); }
-  .svc-hero-on-image .font-mono { color:rgba(250,250,247,.72) !important; }
-  .svc-hero-on-image h1, .svc-hero-on-image h1 span { color:#FAFAF7 !important; text-shadow:0 2px 30px rgba(10,10,10,.42); }
-  .svc-hero-on-image p, .svc-hero-on-image p span { color:rgba(250,250,247,.86) !important; text-shadow:0 1px 18px rgba(10,10,10,.38); }
-  .svc-hero-on-image .ios-pill { background:#FAFAF7 !important; color:#0A0A0A !important; }
-  .svc-hero-on-image .ios-pill-outline { border-color:rgba(250,250,247,.55) !important; color:#FAFAF7 !important; }
-  .svc-hero-on-image .font-mono span[class*="0A0A0A"] { color:rgba(250,250,247,.92) !important; }
-</style>
 <meta name="theme-color" content="#F5F3EE" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon-2026.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32-2026.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond-500-italic-latin-2026.woff2" crossorigin />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond-600-latin-2026.woff2" crossorigin />
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/albert-sans-400-latin-2026.woff2" crossorigin />
 <link rel="stylesheet" href="/assets/brand.css?v=20261204seo" />
-  <link rel="stylesheet" href="/assets/tw.css?v=20261130" />
+<link rel="stylesheet" href="/assets/tw.css?v=20261206" />
+<link rel="stylesheet" href="/assets/service-template.css?v=20261206" />
   <!-- AD:head -->
   <script defer src="/assets/ad-consent.js?v=2" data-version="2026-12"></script>
   <!-- AD:end-head -->
@@ -729,8 +103,6 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 <body data-page="services/airport">
 <a href="#main" class="skip-link"><span class="lang-en">Skip to content</span><span class="lang-cn">跳到正文</span></a>
 
-
-<!-- ─── iOS Glass Nav ─── -->
 <!-- NAV:start -->
 <header class="ly-nav" id="ly-site-nav" data-ly-nav>
   <div class="ly-nav__inner">
@@ -838,372 +210,549 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 </div>
 <!-- NAV:end -->
 
+<main id="main" class="ly-svc-main">
 
-<!-- HERO (image background · breadcrumb 并入图内) -->
-<section id="main" class="svc-hero-on-image px-5 md:px-12 pt-24 md:pt-28 pb-16 md:pb-24 relative">
-  <div class="hero-bg-media" style="background-image:url('/images/10-service%20general.jpg')" aria-hidden="true"></div>
-  <div class="max-w-[1280px] mx-auto relative mb-6 md:mb-8" style="z-index:2">
-    <div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 fade-1">
-      <a href="/" class="ed-link hover:text-[#0A0A0A]"><span class="lang-en">Home</span><span class="lang-cn">首页</span></a>
-      <span>›</span>
-      <a href="/services.html" class="ed-link hover:text-[#0A0A0A]"><span class="lang-en">Services</span><span class="lang-cn">服务</span></a>
-      <span>›</span>
-      <span class="text-[#0A0A0A]/65"><span class="lang-en">Airport Transfers</span><span class="lang-cn">机场接送</span></span>
-    </div>
-  </div>
-  <div class="max-w-[1280px] mx-auto grid md:grid-cols-12 gap-8 md:gap-16 relative" style="z-index:2">
-    <div class="md:col-span-2 fade-1">
-      <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-[#0A0A0A]/55">01 / Service</p>
-    </div>
-    <div class="md:col-span-10 fade-2">
-      <h1 class="font-serif font-normal text-[#0A0A0A] tracking-tight leading-[0.98] mb-8 md:mb-10" style="font-size:clamp(2.5rem, 7vw, 6rem); letter-spacing:-0.022em;">
-        <span class="lang-en">Private Airport <em class="italic">Transfers.</em></span>
-        <span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;letter-spacing:0.01em;line-height:1.18;">中国主要机场接送服务</span>
-      </h1>
-      <p class="font-serif italic font-light text-[#0A0A0A]/70 max-w-[42ch]" style="font-family:'Crimson Pro',serif;font-size:clamp(1.25rem, 2.4vw, 1.875rem); line-height:1.4;">
-        <span class="lang-en">Pre-booked airport pickups with flight tracking, name-board greeting, and English-speaking chauffeurs across China.</span>
-        <span class="lang-cn" style="font-style:normal;font-family:'Noto Serif SC',serif;font-weight:400;line-height:1.5;">覆盖内地及港澳主要机场，支持航班跟踪、举牌接机与英语沟通，企业可月结开票。</span>
-      </p>
-      <div class="mt-8 flex flex-col sm:flex-row gap-3">
-        <a href="/book.html?service=airport" class="ios-pill">
-          <span class="lang-en">See prices &amp; book</span><span class="lang-cn">查看价格并预订</span>
-          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
+  <!-- 1. HERO -->
+  <section class="ly-svc-hero">
+    <div class="ly-svc-hero__media" style="background-image:url('/images/10-service%20general.jpg')" aria-hidden="true"></div>
+    <div class="ly-svc-wrap ly-svc-hero__inner">
+      <nav aria-label="Breadcrumb">
+        <ol class="ly-svc-breadcrumb">
+          <li><a href="/"><span class="lang-en">Home</span><span class="lang-cn">首页</span></a></li>
+          <li class="ly-svc-breadcrumb__sep" aria-hidden="true">›</li>
+          <li><a href="/services.html"><span class="lang-en">Services</span><span class="lang-cn">服务</span></a></li>
+          <li class="ly-svc-breadcrumb__sep" aria-hidden="true">›</li>
+          <li aria-current="page"><span class="lang-en">Airport Transfers</span><span class="lang-cn">机场接送</span></li>
+        </ol>
+      </nav>
+      <div class="ly-svc-hero__content">
+        <h1 class="ly-h1 ly-svc-hero__title">
+          <span class="lang-en">Private Airport Transfers.</span>
+          <span class="lang-cn">中国主要机场接送服务</span>
+        </h1>
+        <p class="ly-svc-hero__lead">
+          <span class="lang-en">Lyctrides provides pre-booked airport transfers in Guangzhou, Shenzhen, Hong Kong and 300+ cities, with flight tracking and English-speaking chauffeurs.</span>
+          <span class="lang-cn">覆盖广州、深圳、香港及 300+ 城市机场，支持航班跟踪、举牌接机、英语沟通与企业月结。</span>
+        </p>
+        <div class="ly-svc-hero__actions">
+          <a href="/book.html?service=airport" class="ly-btn ly-btn--primary">
+            <span class="lang-en">See prices &amp; book</span><span class="lang-cn">查看价格并预订</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="airport-quick" class="px-5 md:px-12 py-8 md:py-10 border-b border-[#0A0A0A]/10 bg-[#FAFAF7]">
-  <div class="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 fade-2">
-    <div class="bg-white border border-[#0A0A0A]/8 rounded-md p-5 md:p-6">
-      <p class="font-mono text-[10px] tracking-[0.28em] uppercase text-[#0A0A0A]/60 mb-3"><span class="lang-en">Best for</span><span class="lang-cn">适合场景</span></p>
-      <p class="text-[15px] leading-[1.65] text-[#0A0A0A]/75"><span class="lang-en">International arrivals, visiting executives, Canton Fair buyers, and late-night flights.</span><span class="lang-cn">海外高管抵港、外宾接待、展会及红眼航班接机。</span></p>
-    </div>
-    <div class="bg-white border border-[#0A0A0A]/8 rounded-md p-5 md:p-6">
-      <p class="font-mono text-[10px] tracking-[0.28em] uppercase text-[#0A0A0A]/60 mb-3"><span class="lang-en">Booking</span><span class="lang-cn">预约方式</span></p>
-      <p class="text-[15px] leading-[1.65] text-[#0A0A0A]/75"><span class="lang-en">Book online with your flight number, terminal, and destination. Same-day requests are subject to availability.</span><span class="lang-cn">在线填写航班号、航站楼与目的地即可提交预约；当天用车视车辆情况确认。</span></p>
-    </div>
-    <div class="bg-white border border-[#0A0A0A]/8 rounded-md p-5 md:p-6">
-      <p class="font-mono text-[10px] tracking-[0.28em] uppercase text-[#0A0A0A]/60 mb-3"><span class="lang-en">Included</span><span class="lang-cn">接机保障</span></p>
-      <p class="text-[15px] leading-[1.65] text-[#0A0A0A]/75"><span class="lang-en">We track your flight, send chauffeur and plate details before landing, and wait through immigration and baggage claim.</span><span class="lang-cn">跟踪航班动态，落地前发司机与车牌，预留通关取行李时间。</span></p>
-    </div>
-  </div>
-</section>
-
-<!-- WHAT'S INCLUDED -->
-<section class="px-5 md:px-12 py-20 md:py-28 border-b border-[#0A0A0A]/10">
-  <div class="max-w-[1280px] mx-auto grid md:grid-cols-12 gap-8 md:gap-16">
-    <div class="md:col-span-4 md:sticky md:top-32 md:self-start fade-1">
-      <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-[#0A0A0A]/60 mb-4">§ 02 · Inclusions</p>
-      <h2 class="font-serif font-normal text-[#0A0A0A] tracking-tight leading-[1.05]" style="font-size:clamp(2rem, 4vw, 3rem);">
-        <span class="lang-en">What's <em class="italic">included.</em></span>
-        <span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">服务包含</span>
-      </h2>
-    </div>
-    <div class="md:col-span-8 fade-2">
-      <ul class="divide-y divide-[#0A0A0A]/10">
-        <li class="py-6 flex gap-5">
-          <span class="font-mono text-[12px] tracking-[0.2em] text-[#0A0A0A]/60 flex-shrink-0 pt-1 w-8">01</span>
-          <div>
-            <h3 class="text-[17px] font-bold text-[#0A0A0A] mb-2 tracking-tight">
-              <span class="lang-en">Real-time flight tracking</span><span class="lang-cn">航班实时跟踪</span>
-            </h3>
-            <p class="text-[15px] leading-[1.7] text-[#0A0A0A]/65">
-              <span class="lang-en">If your flight lands early or late, your chauffeur adjusts pickup time automatically.</span>
-              <span class="lang-cn">早到或延误时司机按实际落地调整，无需重复联系。</span>
-            </p>
-          </div>
-        </li>
-        <li class="py-6 flex gap-5">
-          <span class="font-mono text-[12px] tracking-[0.2em] text-[#0A0A0A]/60 flex-shrink-0 pt-1 w-8">02</span>
-          <div>
-            <h3 class="text-[17px] font-bold text-[#0A0A0A] mb-2 tracking-tight">
-              <span class="lang-en">Name-board meet &amp; greet</span><span class="lang-cn">到达口举牌</span>
-            </h3>
-            <p class="text-[15px] leading-[1.7] text-[#0A0A0A]/65">
-              <span class="lang-en">Your chauffeur waits at the arrivals hall with a name board (company logo available on request).</span>
-              <span class="lang-cn">司机在到达大厅举姓名牌等候，可按需印公司标识。</span>
-            </p>
-          </div>
-        </li>
-        <li class="py-6 flex gap-5">
-          <span class="font-mono text-[12px] tracking-[0.2em] text-[#0A0A0A]/60 flex-shrink-0 pt-1 w-8">03</span>
-          <div>
-            <h3 class="text-[17px] font-bold text-[#0A0A0A] mb-2 tracking-tight">
-              <span class="lang-en">Post-landing waiting time</span><span class="lang-cn">落地等候</span>
-            </h3>
-            <p class="text-[15px] leading-[1.7] text-[#0A0A0A]/65">
-              <span class="lang-en">Waiting allowance for immigration and baggage claim, with waiting terms confirmed before your trip.</span>
-              <span class="lang-cn">预留通关与取行李时间，等候规则在确认时说明。</span>
-            </p>
-          </div>
-        </li>
-        <li class="py-6 flex gap-5">
-          <span class="font-mono text-[12px] tracking-[0.2em] text-[#0A0A0A]/60 flex-shrink-0 pt-1 w-8">04</span>
-          <div>
-            <h3 class="text-[17px] font-bold text-[#0A0A0A] mb-2 tracking-tight">
-              <span class="lang-en">Driver details before landing</span><span class="lang-cn">行前推送司机</span>
-            </h3>
-            <p class="text-[15px] leading-[1.7] text-[#0A0A0A]/65">
-              <span class="lang-en">Receive your chauffeur's name, phone number, and licence plate via WhatsApp, WeChat, or email before arrival.</span>
-              <span class="lang-cn">落地前经微信、WhatsApp 或邮件发司机电话与车牌。</span>
-            </p>
-          </div>
-        </li>
-        <li class="py-6 flex gap-5">
-          <span class="font-mono text-[12px] tracking-[0.2em] text-[#0A0A0A]/60 flex-shrink-0 pt-1 w-8">05</span>
-          <div>
-            <h3 class="text-[17px] font-bold text-[#0A0A0A] mb-2 tracking-tight">
-              <span class="lang-en">Cabin essentials</span><span class="lang-cn">车内备品</span>
-            </h3>
-            <p class="text-[15px] leading-[1.7] text-[#0A0A0A]/65">
-              <span class="lang-en">Bottled water and phone chargers in every car. Child seats available on request.</span>
-              <span class="lang-cn">配瓶装水与充电线，儿童座椅可提前备注。</span>
-            </p>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- HOW IT WORKS -->
-<section class="px-5 md:px-12 py-20 md:py-28 border-b border-[#0A0A0A]/10">
-  <div class="max-w-[1280px] mx-auto">
-    <div class="grid md:grid-cols-12 gap-8 mb-12 md:mb-16 fade-1">
-      <div class="md:col-span-4">
-        <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-[#0A0A0A]/60 mb-4">§ 03 · Process</p>
-      </div>
-      <div class="md:col-span-8">
-        <h2 class="font-serif font-normal text-[#0A0A0A] tracking-tight leading-[1.05]" style="font-size:clamp(2rem, 4vw, 3rem);">
-          <span class="lang-en">How it <em class="italic">works.</em></span>
-          <span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">服务流程</span>
+  <!-- 2. DIAGRAM: ARRIVAL TIMELINE -->
+  <section class="ly-svc-section" aria-labelledby="timeline-heading">
+    <div class="ly-svc-wrap">
+      <div class="ly-svc-section__head">
+        <h2 id="timeline-heading" class="ly-h2 ly-svc-section__title">
+          <span class="lang-en">From booking to arrivals.</span>
+          <span class="lang-cn">从预约到上车</span>
         </h2>
       </div>
+      <div class="ly-diagram-card">
+        <div class="ly-timeline">
+          <svg class="ly-timeline__track" viewBox="0 0 1000 44" fill="none" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="100" y1="22" x2="900" y2="22" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.22" />
+            <line x1="100" y1="22" x2="700" y2="22" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.65" />
+            <path d="M294 17L300 22L294 27M494 17L500 22L494 27M694 17L700 22L694 27M894 17L900 22L894 27" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55" />
+            <circle cx="100" cy="22" r="4" fill="var(--lyct-white)" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="300" cy="22" r="4" fill="var(--lyct-white)" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="500" cy="22" r="4" fill="var(--lyct-white)" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="700" cy="22" r="5" fill="var(--lyct-gold)" />
+            <circle cx="900" cy="22" r="4" fill="var(--lyct-navy)" />
+          </svg>
+          <ol class="ly-timeline__steps">
+            <li class="ly-timeline__step">
+              <span class="ly-timeline__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <div class="ly-timeline__meta">
+                <span class="ly-timeline__num">01</span>
+                <p class="ly-timeline__label">
+                  <span class="lang-en">Book online</span>
+                  <span class="lang-cn">在线预约</span>
+                </p>
+              </div>
+            </li>
+            <li class="ly-timeline__step">
+              <span class="ly-timeline__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </span>
+              <div class="ly-timeline__meta">
+                <span class="ly-timeline__num">02</span>
+                <p class="ly-timeline__label">
+                  <span class="lang-en">Fare confirmed, driver sent</span>
+                  <span class="lang-cn">确认车价，行前发司机</span>
+                </p>
+              </div>
+            </li>
+            <li class="ly-timeline__step">
+              <span class="ly-timeline__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+              </span>
+              <div class="ly-timeline__meta">
+                <span class="ly-timeline__num">03</span>
+                <p class="ly-timeline__label">
+                  <span class="lang-en">Real-time flight tracking</span>
+                  <span class="lang-cn">实时跟踪航班</span>
+                </p>
+              </div>
+            </li>
+            <li class="ly-timeline__step ly-timeline__step--highlight">
+              <span class="ly-timeline__icon" aria-hidden="true">
+                <span class="ly-timeline__dot"></span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="12" y1="16" x2="12" y2="21"/></svg>
+              </span>
+              <div class="ly-timeline__meta">
+                <span class="ly-timeline__num">04</span>
+                <p class="ly-timeline__label">
+                  <span class="lang-en">Name-board pickup at arrivals</span>
+                  <span class="lang-cn">到达口举牌接机</span>
+                </p>
+              </div>
+            </li>
+            <li class="ly-timeline__step">
+              <span class="ly-timeline__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><line x1="9" y1="12" x2="9" y2="16"/><line x1="15" y1="12" x2="15" y2="16"/></svg>
+              </span>
+              <div class="ly-timeline__meta">
+                <span class="ly-timeline__num">05</span>
+                <p class="ly-timeline__label">
+                  <span class="lang-en">Luggage loaded, direct ride</span>
+                  <span class="lang-cn">帮拿行李上车</span>
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 fade-2">
-      <div class="bg-white border border-[#0A0A0A]/8 p-8 md:p-10 rounded-md">
-        <p class="font-mono text-[11px] tracking-[0.3em] uppercase text-[#0A0A0A]/55 mb-6">Step 01</p>
-        <h3 class="font-serif text-2xl md:text-[28px] font-normal mb-4 leading-tight" style="letter-spacing:-0.012em;">
-          <span class="lang-en">Book online.</span><span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">在线预约</span>
-        </h3>
-        <p class="text-[14px] leading-[1.7] text-[#0A0A0A]/65">
-          <span class="lang-en">Enter your flight, destination, and vehicle choice to see an estimated fare.</span>
-          <span class="lang-cn">填写航班号、目的地并选择车型，查看预估价格并提交。</span>
-        </p>
-      </div>
-      <div class="bg-white border border-[#0A0A0A]/8 p-8 md:p-10 rounded-md">
-        <p class="font-mono text-[11px] tracking-[0.3em] uppercase text-[#0A0A0A]/55 mb-6">Step 02</p>
-        <h3 class="font-serif text-2xl md:text-[28px] font-normal mb-4 leading-tight" style="letter-spacing:-0.012em;">
-          <span class="lang-en">Confirmation.</span><span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">客服确认</span>
-        </h3>
-        <p class="text-[14px] leading-[1.7] text-[#0A0A0A]/65">
-          <span class="lang-en">Our concierge confirms your vehicle, final fare, and sends chauffeur details before landing.</span>
-          <span class="lang-cn">客服确认车辆与最终价格，落地前发送司机姓名与车牌。</span>
-        </p>
-      </div>
-      <div class="bg-white border border-[#0A0A0A]/8 p-8 md:p-10 rounded-md">
-        <p class="font-mono text-[11px] tracking-[0.3em] uppercase text-[#0A0A0A]/55 mb-6">Step 03</p>
-        <h3 class="font-serif text-2xl md:text-[28px] font-normal mb-4 leading-tight" style="letter-spacing:-0.012em;">
-          <span class="lang-en">Meet &amp; ride.</span><span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">举牌接机</span>
-        </h3>
-        <p class="text-[14px] leading-[1.7] text-[#0A0A0A]/65">
-          <span class="lang-en">Your chauffeur meets you at arrivals, assists with luggage, and drives you directly to your destination.</span>
-          <span class="lang-cn">司机在到达口迎接、协助搬运行李，直达目的地。</span>
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- VEHICLES + COVERAGE (or Past cases / Partners depending on service) -->
-<section class="px-5 md:px-12 py-20 md:py-28 border-b border-[#0A0A0A]/10">
-  <div class="max-w-[1280px] mx-auto grid md:grid-cols-12 gap-8 md:gap-16">
-    <div class="md:col-span-6 fade-1">
-      <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-[#0A0A0A]/60 mb-5">§ 04 · Vehicles</p>
-      <h3 class="font-serif font-normal text-[#0A0A0A] tracking-tight leading-[1.1] mb-8" style="font-size:clamp(1.75rem, 3.5vw, 2.5rem);">
-        <span class="lang-en">Vehicles.</span><span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">车型选择</span>
-      </h3>
-      <ul class="space-y-4">
-        <li class="flex items-baseline justify-between gap-4 pb-3 border-b border-[#0A0A0A]/8">
-          <span class="text-[15px] font-medium text-[#0A0A0A]">Mercedes-Benz E-Class</span>
-          <span class="font-mono text-[10px] tracking-[0.25em] uppercase text-[#0A0A0A]/60"><span class="lang-en">4 pax · 4 lugg</span><span class="lang-cn">4 客 · 4 行李</span></span>
+  <!-- 3. WHAT'S INCLUDED -->
+  <section class="ly-svc-section" aria-labelledby="inclusions-heading">
+    <div class="ly-svc-wrap">
+      <div class="ly-svc-section__head">
+        <h2 id="inclusions-heading" class="ly-h2 ly-svc-section__title">
+          <span class="lang-en">What's included.</span>
+          <span class="lang-cn">服务包含</span>
+        </h2>
+      </div>
+      <ul class="ly-inclusions">
+        <li class="ly-inclusions__item">
+          <span class="ly-inclusions__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </span>
+          <h3 class="ly-inclusions__title">
+            <span class="lang-en">Flight tracking</span>
+            <span class="lang-cn">航班实时跟踪</span>
+          </h3>
+          <p class="ly-inclusions__desc">
+            <span class="lang-en">Pickup adjusts automatically if your flight is early or delayed.</span>
+            <span class="lang-cn">早到或延误自动调整。</span>
+          </p>
         </li>
-        <li class="flex items-baseline justify-between gap-4 pb-3 border-b border-[#0A0A0A]/8">
-          <span class="text-[15px] font-medium text-[#0A0A0A]">Mercedes-Benz S-Class</span>
-          <span class="font-mono text-[10px] tracking-[0.25em] uppercase text-[#0A0A0A]/60"><span class="lang-en">4 pax · 4 lugg</span><span class="lang-cn">4 客 · 4 行李</span></span>
+        <li class="ly-inclusions__item">
+          <span class="ly-inclusions__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="12" y1="16" x2="12" y2="21"/></svg>
+          </span>
+          <h3 class="ly-inclusions__title">
+            <span class="lang-en">Name-board pickup</span>
+            <span class="lang-cn">到达口举牌</span>
+          </h3>
+          <p class="ly-inclusions__desc">
+            <span class="lang-en">Chauffeur greets you at arrivals; company logo on request.</span>
+            <span class="lang-cn">到达大厅举牌，可按需印公司标识。</span>
+          </p>
         </li>
-        <li class="flex items-baseline justify-between gap-4 pb-3 border-b border-[#0A0A0A]/8">
-          <span class="text-[15px] font-medium text-[#0A0A0A]">Mercedes-Benz V-Class</span>
-          <span class="font-mono text-[10px] tracking-[0.25em] uppercase text-[#0A0A0A]/60"><span class="lang-en">6 pax · 6 lugg</span><span class="lang-cn">6 客 · 6 行李</span></span>
+        <li class="ly-inclusions__item">
+          <span class="ly-inclusions__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <h3 class="ly-inclusions__title">
+            <span class="lang-en">Post-landing waiting</span>
+            <span class="lang-cn">落地等候</span>
+          </h3>
+          <p class="ly-inclusions__desc">
+            <span class="lang-en">Time for immigration and baggage; waiting terms confirmed before your trip.</span>
+            <span class="lang-cn">预留通关取行李时间，规则确认时说明。</span>
+          </p>
         </li>
-        <li class="flex items-baseline justify-between gap-4 pb-3 border-b border-[#0A0A0A]/8">
-          <span class="text-[15px] font-medium text-[#0A0A0A]">ZEEKR 009 <span class="text-[10px] text-[#0A0A0A]/60 ml-1">EV</span></span>
-          <span class="font-mono text-[10px] tracking-[0.25em] uppercase text-[#0A0A0A]/60"><span class="lang-en">5 pax · 6 lugg</span><span class="lang-cn">5 客 · 6 行李</span></span>
+        <li class="ly-inclusions__item">
+          <span class="ly-inclusions__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <h3 class="ly-inclusions__title">
+            <span class="lang-en">Driver details ahead</span>
+            <span class="lang-cn">行前推送司机</span>
+          </h3>
+          <p class="ly-inclusions__desc">
+            <span class="lang-en">Name, phone, and plate sent via WhatsApp, WeChat, or email.</span>
+            <span class="lang-cn">落地前发司机电话与车牌。</span>
+          </p>
         </li>
-        <li class="flex items-baseline justify-between gap-4 pb-3 border-b border-[#0A0A0A]/8">
-          <span class="text-[15px] font-medium text-[#0A0A0A]">Buick GL8</span>
-          <span class="font-mono text-[10px] tracking-[0.25em] uppercase text-[#0A0A0A]/60"><span class="lang-en">6 pax · 4 lugg</span><span class="lang-cn">6 客 · 4 行李</span></span>
-        </li>
-        <li class="flex items-baseline justify-between gap-4 ">
-          <span class="text-[15px] font-medium text-[#0A0A0A]">Toyota Coaster</span>
-          <span class="font-mono text-[10px] tracking-[0.25em] uppercase text-[#0A0A0A]/60"><span class="lang-en">19–23 pax</span><span class="lang-cn">19–23 客</span></span>
+        <li class="ly-inclusions__item">
+          <span class="ly-inclusions__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </span>
+          <h3 class="ly-inclusions__title">
+            <span class="lang-en">Cabin essentials</span>
+            <span class="lang-cn">车内备品</span>
+          </h3>
+          <p class="ly-inclusions__desc">
+            <span class="lang-en">Bottled water and phone chargers included. Child seats on request.</span>
+            <span class="lang-cn">配瓶装水与充电线，可备注儿童座椅。</span>
+          </p>
         </li>
       </ul>
     </div>
-    <div class="md:col-span-6 fade-2">
-      <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-[#0A0A0A]/60 mb-5">§ 05 · Reach</p>
-      <h3 class="font-serif font-normal text-[#0A0A0A] tracking-tight leading-[1.1] mb-8" style="font-size:clamp(1.75rem, 3.5vw, 2.5rem);">
-        <span class="lang-en">Coverage.</span><span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">覆盖范围</span>
-      </h3>
-      <div class="space-y-6">
-        <div class="pb-5 border-b border-[#0A0A0A]/8">
-          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 mb-2">
-            <span class="lang-en">Mainland China</span><span class="lang-cn">中国内地</span>
-          </p>
-          <p class="text-[15px] leading-[1.7] text-[#0A0A0A]/75">
+  </section>
+
+  <!-- 4. VEHICLES -->
+  <section class="ly-svc-section" aria-labelledby="vehicles-heading">
+    <div class="ly-svc-wrap">
+      <div class="ly-svc-section__head">
+        <h2 id="vehicles-heading" class="ly-h2 ly-svc-section__title">
+          <span class="lang-en">Vehicles.</span>
+          <span class="lang-cn">车型选择</span>
+        </h2>
+      </div>
+      <ul class="ly-fleet-strip">
+        <li class="ly-fleet-card">
+          <div class="ly-fleet-card__stage">
+            <img src="/assets/booking/vehicles/e-class.png" alt="Mercedes-Benz E-Class" loading="lazy" decoding="async" />
+          </div>
+          <div class="ly-fleet-card__body">
+            <h3 class="ly-fleet-card__name">
+              <span class="lang-en">Mercedes-Benz E-Class</span>
+              <span class="lang-cn">奔驰 E 级</span>
+            </h3>
+            <div class="ly-fleet-card__specs">
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span class="lang-en">4 pax</span><span class="lang-cn">4 客</span>
+              </span>
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <span class="lang-en">4 lugg</span><span class="lang-cn">4 行李</span>
+              </span>
+            </div>
+          </div>
+        </li>
+        <li class="ly-fleet-card">
+          <div class="ly-fleet-card__stage">
+            <img src="/assets/booking/vehicles/s-class.png" alt="Mercedes-Benz S-Class" loading="lazy" decoding="async" />
+          </div>
+          <div class="ly-fleet-card__body">
+            <h3 class="ly-fleet-card__name">
+              <span class="lang-en">Mercedes-Benz S-Class</span>
+              <span class="lang-cn">奔驰 S 级</span>
+            </h3>
+            <div class="ly-fleet-card__specs">
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span class="lang-en">4 pax</span><span class="lang-cn">4 客</span>
+              </span>
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <span class="lang-en">4 lugg</span><span class="lang-cn">4 行李</span>
+              </span>
+            </div>
+          </div>
+        </li>
+        <li class="ly-fleet-card">
+          <div class="ly-fleet-card__stage">
+            <img src="/assets/booking/vehicles/v-class.png" alt="Mercedes-Benz V-Class" loading="lazy" decoding="async" />
+          </div>
+          <div class="ly-fleet-card__body">
+            <h3 class="ly-fleet-card__name">
+              <span class="lang-en">Mercedes-Benz V-Class</span>
+              <span class="lang-cn">奔驰 V 级</span>
+            </h3>
+            <div class="ly-fleet-card__specs">
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span class="lang-en">6 pax</span><span class="lang-cn">6 客</span>
+              </span>
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <span class="lang-en">6 lugg</span><span class="lang-cn">6 行李</span>
+              </span>
+            </div>
+          </div>
+        </li>
+        <li class="ly-fleet-card">
+          <div class="ly-fleet-card__stage">
+            <img src="/assets/booking/vehicles/zeekr009.png" alt="ZEEKR 009" loading="lazy" decoding="async" />
+          </div>
+          <div class="ly-fleet-card__body">
+            <h3 class="ly-fleet-card__name">
+              <span class="lang-en">ZEEKR 009</span>
+              <span class="lang-cn">极氪 009</span>
+              <span class="ly-fleet-card__badge">EV</span>
+            </h3>
+            <div class="ly-fleet-card__specs">
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span class="lang-en">5 pax</span><span class="lang-cn">5 客</span>
+              </span>
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <span class="lang-en">6 lugg</span><span class="lang-cn">6 行李</span>
+              </span>
+            </div>
+          </div>
+        </li>
+        <li class="ly-fleet-card">
+          <div class="ly-fleet-card__stage">
+            <img src="/assets/booking/vehicles/gl8.png" alt="Buick GL8" loading="lazy" decoding="async" />
+          </div>
+          <div class="ly-fleet-card__body">
+            <h3 class="ly-fleet-card__name">
+              <span class="lang-en">Buick GL8</span>
+              <span class="lang-cn">别克 GL8</span>
+            </h3>
+            <div class="ly-fleet-card__specs">
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span class="lang-en">6 pax</span><span class="lang-cn">6 客</span>
+              </span>
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <span class="lang-en">4 lugg</span><span class="lang-cn">4 行李</span>
+              </span>
+            </div>
+          </div>
+        </li>
+        <li class="ly-fleet-card">
+          <div class="ly-fleet-card__stage">
+            <img src="/assets/booking/vehicles/coaster.png" alt="Toyota Coaster" loading="lazy" decoding="async" />
+          </div>
+          <div class="ly-fleet-card__body">
+            <h3 class="ly-fleet-card__name">
+              <span class="lang-en">Toyota Coaster</span>
+              <span class="lang-cn">丰田柯斯达</span>
+            </h3>
+            <div class="ly-fleet-card__specs">
+              <span class="ly-fleet-card__spec">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span class="lang-en">19–23 pax</span><span class="lang-cn">19–23 客</span>
+              </span>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. COVERAGE & RELATED SERVICES -->
+  <section class="ly-svc-section" aria-labelledby="coverage-heading">
+    <div class="ly-svc-wrap">
+      <div class="ly-svc-section__head">
+        <h2 id="coverage-heading" class="ly-h2 ly-svc-section__title">
+          <span class="lang-en">Coverage.</span>
+          <span class="lang-cn">覆盖范围</span>
+        </h2>
+      </div>
+      <div class="ly-coverage-grid">
+        <div class="ly-coverage-col">
+          <h3 class="ly-coverage-col__label">
+            <span class="lang-en">Mainland China</span>
+            <span class="lang-cn">中国内地</span>
+          </h3>
+          <p class="ly-coverage-col__text">
             <span class="lang-en">Beijing (PEK/PKX), Shanghai (PVG/SHA), Guangzhou (CAN), Shenzhen (SZX), Chengdu (CTU), Hangzhou (HGH), and 300+ cities.</span>
-            <span class="lang-cn">覆盖北京（首都/大兴）、上海（浦东/虹桥）、广州白云、深圳宝安、成都、杭州等 300+ 城市主要机场。</span>
+            <span class="lang-cn">北京、上海、广州、深圳、成都、杭州等 300+ 城市机场。</span>
           </p>
         </div>
-        <div class="pb-5 border-b border-[#0A0A0A]/8">
-          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 mb-2">
-            <span class="lang-en">Hong Kong &amp; Macau</span><span class="lang-cn">港澳跨境</span>
-          </p>
-          <p class="text-[15px] leading-[1.7] text-[#0A0A0A]/75">
-            <span class="lang-en">HKG and MFM, with dual-plate cross-border transfers between Hong Kong/Shenzhen and Macau/Zhuhai.</span>
-            <span class="lang-cn">覆盖香港国际机场、澳门国际机场，支持港深、澳珠双牌车直达，过关无需换车。</span>
+        <div class="ly-coverage-col">
+          <h3 class="ly-coverage-col__label">
+            <span class="lang-en">Hong Kong &amp; Macau</span>
+            <span class="lang-cn">港澳跨境</span>
+          </h3>
+          <p class="ly-coverage-col__text">
+            <span class="lang-en">HKG and MFM, with dual-plate cross-border transfers.</span>
+            <span class="lang-cn">香港、澳门机场，支持港深、澳珠双牌直达。</span>
           </p>
         </div>
-        <div class="">
-          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 mb-2">
-            <span class="lang-en">Taiwan</span><span class="lang-cn">台湾地区</span>
-          </p>
-          <p class="text-[15px] leading-[1.7] text-[#0A0A0A]/75">
+        <div class="ly-coverage-col">
+          <h3 class="ly-coverage-col__label">
+            <span class="lang-en">Taiwan</span>
+            <span class="lang-cn">台湾地区</span>
+          </h3>
+          <p class="ly-coverage-col__text">
             <span class="lang-en">TPE, TSA, and KHH with bilingual chauffeurs.</span>
-            <span class="lang-cn">覆盖台北桃园、台北松山与高雄机场，配备双语司机。</span>
+            <span class="lang-cn">台北桃园、松山及高雄机场，配双语司机。</span>
           </p>
         </div>
       </div>
-    </div>
-  </div>
-</section>
 
-<!-- REAL EXAMPLE -->
-<section class="px-5 md:px-12 py-24 md:py-32 border-b border-[#0A0A0A]/10">
-  <div class="max-w-[1280px] mx-auto grid md:grid-cols-12 gap-8 md:gap-16 fade-1">
-    <div class="md:col-span-3">
-      <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-[#0A0A0A]/60 mb-4">§ 06 · Example</p>
-      <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-[#0A0A0A]/60">
-        <span class="lang-en">A recent case</span><span class="lang-cn">真实案例</span>
-      </p>
-    </div>
-    <div class="md:col-span-9">
-      <blockquote class="border-l-2 border-[#0A0A0A]/25 pl-6 md:pl-8">
-        <p class="lang-en font-serif italic text-[#0A0A0A]/85 leading-[1.55]" style="font-family:'Crimson Pro',serif;font-size:clamp(1.25rem, 2.4vw, 1.75rem);">
-          Late-night delayed arrival at Shanghai Pudong (PVG): flight landed at 23:50, chauffeur arrived at arrivals 12 minutes ahead, luggage loaded at 00:18, hotel arrival at 00:41. No extra calls needed.
-        </p>
-        <p class="lang-cn text-[#0A0A0A]/85 leading-[1.85]" style="font-family:'Noto Serif SC',serif;font-weight:400;font-size:clamp(1.125rem, 2vw, 1.5rem);">
-          上海浦东夜间延误接机记录：航班 23:50 落地，司机提前 12 分钟在到达大厅等候，00:18 装车出发，00:41 抵达酒店，中途无需再次联系。
-        </p>
-        <p class="font-mono text-[11px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 mt-6">
-          <span class="lang-en">Shanghai Pudong, March 2026</span><span class="lang-cn">上海浦东 · 2026 年 3 月</span>
-        </p>
-      </blockquote>
-    </div>
-  </div>
-</section>
-
-<!-- OTHER SERVICES -->
-<section class="px-5 md:px-12 py-20 md:py-28 border-b border-[#0A0A0A]/10">
-  <div class="max-w-[1280px] mx-auto">
-    <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-[#0A0A0A]/60 mb-8 md:mb-10">
-      <span class="lang-en">Other Services</span><span class="lang-cn">其他服务</span>
-    </p>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-      <a href="/services/hourly.html" class="group block p-5 md:p-6 bg-white border border-[#0A0A0A]/8 rounded-md hover:border-[#0A0A0A]/30 transition">
-        <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/55 mb-3">02</p>
-        <h4 class="font-serif text-xl font-normal text-[#0A0A0A] mb-1"><span class="lang-en">Hourly &amp; Daily Hire</span><span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">时租与日租</span></h4>
-        <span class="inline-flex items-center gap-1 mt-3 text-[11px] tracking-[0.2em] uppercase text-[#0A0A0A]/55 group-hover:text-[#0A0A0A]"><span class="lang-en">View</span><span class="lang-cn">查看</span> →</span>
-      </a>
-      <a href="/services/citytocity.html" class="group block p-5 md:p-6 bg-white border border-[#0A0A0A]/8 rounded-md hover:border-[#0A0A0A]/30 transition">
-        <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/55 mb-3">03</p>
-        <h4 class="font-serif text-xl font-normal text-[#0A0A0A] mb-1"><span class="lang-en">City-to-City Rides</span><span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">跨城与跨境</span></h4>
-        <span class="inline-flex items-center gap-1 mt-3 text-[11px] tracking-[0.2em] uppercase text-[#0A0A0A]/55 group-hover:text-[#0A0A0A]"><span class="lang-en">View</span><span class="lang-cn">查看</span> →</span>
-      </a>
-      <a href="/services/events.html" class="group block p-5 md:p-6 bg-white border border-[#0A0A0A]/8 rounded-md hover:border-[#0A0A0A]/30 transition">
-        <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/55 mb-3">04</p>
-        <h4 class="font-serif text-xl font-normal text-[#0A0A0A] mb-1"><span class="lang-en">Business &amp; Events</span><span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">商务与活动</span></h4>
-        <span class="inline-flex items-center gap-1 mt-3 text-[11px] tracking-[0.2em] uppercase text-[#0A0A0A]/55 group-hover:text-[#0A0A0A]"><span class="lang-en">View</span><span class="lang-cn">查看</span> →</span>
-      </a>
-      <a href="/services/privatejet.html" class="group block p-5 md:p-6 bg-white border border-[#0A0A0A]/8 rounded-md hover:border-[#0A0A0A]/30 transition">
-        <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/55 mb-3">05</p>
-        <h4 class="font-serif text-xl font-normal text-[#0A0A0A] mb-1"><span class="lang-en">Private Jet Booking</span><span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;">公务机预订</span></h4>
-        <span class="inline-flex items-center gap-1 mt-3 text-[11px] tracking-[0.2em] uppercase text-[#0A0A0A]/55 group-hover:text-[#0A0A0A]"><span class="lang-en">View</span><span class="lang-cn">查看</span> →</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- Contact the concierge -->
-<section id="contact" class="px-5 md:px-12 py-24 md:py-32">
-  <p class="flex items-center justify-center gap-4 mb-12 md:mb-16 max-w-[1280px] mx-auto">
-    <span class="w-10 h-px bg-[#0A0A0A]/25"></span>
-    <span class="hero-signature">
-      <span class="lang-en">Lyctrides</span>
-      <span class="lang-cn">光年出行</span>
-    </span>
-    <span class="w-10 h-px bg-[#0A0A0A]/25"></span>
-  </p>
-  <div class="max-w-[1280px] mx-auto grid md:grid-cols-12 gap-10 md:gap-16 items-center">
-
-    <!-- LEFT · heading + lead -->
-    <div class="md:col-span-7">
-      <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-[#0A0A0A]/60 mb-5">§ 07 · Contact</p>
-      <h2 class="font-serif font-normal text-[#0A0A0A] tracking-tight leading-[1] mb-7" style="font-size:clamp(2.5rem, 5.5vw, 4.5rem);">
-        <span class="lang-en">Ready to book your<br/><em class="italic">airport pickup?</em></span>
-        <span class="lang-cn" style="font-family:'Noto Serif SC',serif;font-weight:500;line-height:1.18;">需要预约接送机？</span>
-      </h2>
-      <p class="text-[15px] md:text-[16px] leading-[1.7] text-[#0A0A0A]/65 max-w-[48ch] font-light">
-        <span class="lang-en">Check prices online or message our 24/7 concierge on WhatsApp.</span>
-        <span class="lang-cn" style="font-family:'Noto Sans SC',sans-serif;">可在线查看价格并提交预约，或随时联系 24 小时客服。</span>
-      </p>
-    </div>
-
-    <!-- Concierge and email -->
-    <div class="md:col-span-5 flex flex-col gap-7">
       <div>
-        <a href="/book.html?service=airport" class="ios-pill">
-          <span class="lang-en">See prices &amp; book</span><span class="lang-cn">查看价格并预订</span>
-          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
+        <h3 class="ly-h3 ly-related__title">
+          <span class="lang-en">Related services</span>
+          <span class="lang-cn">相关服务</span>
+        </h3>
+        <div class="ly-related-grid">
+          <a href="/services/citytocity.html" class="ly-related-card">
+            <span class="ly-related-card__name">
+              <span class="lang-en">City-to-City &amp; Cross-Border</span>
+              <span class="lang-cn">跨城与港澳跨境</span>
+            </span>
+            <span class="ly-related-card__action">
+              <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
+              <span aria-hidden="true">›</span>
+            </span>
+          </a>
+          <a href="/services/hourly.html" class="ly-related-card">
+            <span class="ly-related-card__name">
+              <span class="lang-en">Hourly &amp; Daily Hire</span>
+              <span class="lang-cn">按时 / 按日包车</span>
+            </span>
+            <span class="ly-related-card__action">
+              <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
+              <span aria-hidden="true">›</span>
+            </span>
+          </a>
+          <a href="/services/airport-rail.html" class="ly-related-card">
+            <span class="ly-related-card__name">
+              <span class="lang-en">Airport &amp; Rail VIP</span>
+              <span class="lang-cn">机场高铁贵宾通道</span>
+            </span>
+            <span class="ly-related-card__action">
+              <span class="lang-en">Learn more</span><span class="lang-cn">了解更多</span>
+              <span aria-hidden="true">›</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FAQ + BOTTOM CTA -->
+  <section class="ly-svc-section" aria-labelledby="faq-heading">
+    <div class="ly-svc-wrap">
+      <div class="ly-svc-section__head">
+        <h2 id="faq-heading" class="ly-h2 ly-svc-section__title">
+          <span class="lang-en">Frequently asked questions.</span>
+          <span class="lang-cn">常见问题</span>
+        </h2>
       </div>
 
-      <a href="tel:+8615822918415" data-support-chat class="contact-row flex items-center gap-5">
-        <img data-support-icon hidden class="contact-icon flex-shrink-0" alt="" width="44" height="44">
-        <span data-support-name class="text-[14px] font-medium text-[#0A0A0A]"><span class="lang-en">Call the concierge</span><span class="lang-cn">致电 24 小时客服</span></span>
-      </a>
+      <div class="ly-faq">
+        <details class="faq-item">
+          <summary>
+            <span class="lang-en">How do I get from Guangzhou Baiyun Airport (CAN) to the city centre by private car?</span>
+            <span class="lang-cn">从广州白云机场（CAN）包车去市区怎么预约？</span>
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body">
+            <span class="lang-en">Book online with your flight number and destination, and your chauffeur will meet you at arrivals with a name board. Airport transfers start from <span data-price-from="AIRPORT_TRANSFER">¥220</span> (prices as of <span data-price-as-of="en">December 2026</span>). Enter your route on the booking page to see an estimated fare; our team confirms the final price.</span>
+            <span class="lang-cn">在官网预订页填写航班号与目的地提交预约，司机将在到达口举牌接机。接送机起价 <span data-price-from="AIRPORT_TRANSFER">¥220</span>（价格截至 <span data-price-as-of="cn">2026 年 12 月</span>）。填写路线后预订页会显示预估价，最终价格由客服确认。</span>
+          </div>
+        </details>
 
-      <!-- Mail -->
-      <a href="mailto:bd@lyctai.com" class="contact-row flex items-center gap-5 group">
-        <span class="contact-icon block flex-shrink-0">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-full h-full"><path fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.691 2.28 24 3.434 24 5.457"/></svg>
-        </span>
-        <div>
-          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-[#0A0A0A]/60 mb-1"><span class="lang-en">Email</span><span class="lang-cn">邮箱</span></p>
-          <p class="text-[14px] font-medium text-[#0A0A0A]">bd@lyctai.com</p>
+        <details class="faq-item">
+          <summary>
+            <span class="lang-en">Do I need a Chinese phone number or an app to book?</span>
+            <span class="lang-cn">没有中国大陆手机号也能预订吗？</span>
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body">
+            <span class="lang-en">No Chinese number is required. Book directly on our website using your international phone number with country code, or leave your email address. Driver details are sent via WhatsApp, WeChat, or email before arrival.</span>
+            <span class="lang-cn">可以，直接在官网预订页下单即可。填写联系方式时可选择国际区号输入手机号，也可以留邮箱；司机姓名、电话和车牌会在落地前通过微信、WhatsApp 或邮件发送。</span>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="lang-en">What happens if my flight is delayed?</span>
+            <span class="lang-cn">如果航班延误了怎么办？</span>
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body">
+            <span class="lang-en">We track your flight in real time and adjust your pickup time automatically if you land early or late. Waiting terms for immigration and baggage claim are confirmed with your itinerary.</span>
+            <span class="lang-cn">我们会实时跟踪航班动态，早到或延误时自动调整接机时间，无需反复联系。通关与取行李的等候规则会在确认行程时说明。</span>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="lang-en">How do I pay as a foreign traveller?</span>
+            <span class="lang-cn">外籍或海外旅客怎么付款？</span>
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body">
+            <span class="lang-en">No payment is required when submitting your booking. Once our team confirms the final price, we email a secure payment link if you provided an email address, or contact you to confirm where to send it. Corporate accounts can pay by bank transfer with monthly billing.</span>
+            <span class="lang-cn">提交预约时无需付款。客服确认最终价格后，留了邮箱的旅客会收到安全支付链接；未留邮箱的，客服会先联系您确认接收方式。企业客户支持对公转账并按月结算。</span>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="lang-en">Can my company get invoices for airport transfers?</span>
+            <span class="lang-cn">企业用车可以月结并开具发票吗？</span>
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body">
+            <span class="lang-en">Yes. Corporate accounts support consolidated monthly billing with Mainland China VAT invoices and English receipts.</span>
+            <span class="lang-cn">可以。企业客户支持按月汇总结算，可提供中国内地增值税发票及英文收据，方便财务报销入账。</span>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="lang-en">Can I book a transfer for a guest or colleague?</span>
+            <span class="lang-cn">可以帮同事或来访客人代订接送机吗？</span>
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body">
+            <span class="lang-en">Yes. On the booking page you can enter separate contact details for the booker and the passenger.</span>
+            <span class="lang-cn">可以。在官网预订页下单时，可以分别填写预订人与实际乘车人的联系信息。</span>
+          </div>
+        </details>
+      </div>
+
+      <div id="contact" class="ly-svc-cta">
+        <h2 class="ly-h2 ly-svc-cta__title">
+          <span class="lang-en">Book your airport transfer.</span>
+          <span class="lang-cn">预订机场接送</span>
+        </h2>
+        <div class="ly-svc-cta__actions">
+          <a href="/book.html?service=airport" class="ly-btn ly-btn--primary">
+            <span class="lang-en">See prices &amp; book</span><span class="lang-cn">查看价格并预订</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="tel:+8615822918415" data-support-chat class="ly-svc-cta__contact">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span data-support-name><span class="lang-en">Call the concierge</span><span class="lang-cn">联系 24 小时客服</span></span>
+          </a>
+          <a href="mailto:bd@lyctai.com" class="ly-svc-cta__contact">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+            <span>bd@lyctai.com</span>
+          </a>
         </div>
-      </a>
-
+      </div>
     </div>
+  </section>
 
-  </div>
-</section>
+</main>
 
-
-
-<!-- ─── Footer ─── -->
 <!-- FOOTER:start -->
 <footer class="ly-footer" data-surface="dark">
   <div class="ly-footer__inner">
@@ -1273,115 +822,7 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 </footer>
 <!-- FOOTER:end -->
 
-
-
-
-<!-- Contact the concierge -->
-<div class="fab-group">
-  <div class="fab-popover liquid-glass-dark">
-    <div class="fab-contact-row">
-      <a href="tel:+8615822918415" class="fab-contact-link">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        <span>+86 158 2291 8415</span>
-      </a>
-      <a href="mailto:bd@lyctai.com" class="fab-contact-link">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        <span>bd@lyctai.com</span>
-      </a>
-    </div>
-  </div>
-
-  <a href="tel:+8615822918415" data-support-chat class="fab-pill liquid-glass-dark">
-    <img data-support-icon hidden alt="" width="24" height="24">
-    <span data-support-name><span class="lang-en">Call us</span><span class="lang-cn">拨打电话</span></span>
-  </a>
-</div>
-
-<script>
-
-  // Mobile menu toggle
-  // Mobile menu toggle（统一：动态 top 贴合收拢导航、flex 布局、背景锁滚、Esc 关闭并还焦）
-  (function(){
-    var btn = document.getElementById('mobile-menu-btn');
-    var menu = document.getElementById('mobile-menu');
-    if (!btn || !menu) return;
-    var nav = document.querySelector('nav');
-    function openMenu(){
-      menu.style.top = (nav ? nav.offsetHeight : 62) + 'px';
-      menu.classList.remove('hidden');
-      menu.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-      btn.setAttribute('aria-expanded', 'true');
-    }
-    function closeMenu(){
-      menu.classList.add('hidden');
-      menu.classList.remove('flex');
-      menu.style.top = '';
-      document.body.style.overflow = '';
-      btn.setAttribute('aria-expanded', 'false');
-    }
-    btn.addEventListener('click', function(){
-      if (menu.classList.contains('hidden')) openMenu(); else closeMenu();
-    });
-    document.addEventListener('keydown', function(e){
-      if (e.key === 'Escape' && !menu.classList.contains('hidden')) { closeMenu(); btn.focus(); }
-    });
-  })();
-
-  /* ───────────────── iOS Animation Layer ───────────────── */
-
-  // 1. Nav glass — 滚动超过 8px 时加重底色（iOS Safari/Settings 同款）
-  //    同时控制 FAB 显隐：滚过 hero 后才出现（350px 阈值），上滚回 hero 隐藏
-  (function(){
-    var nav = document.querySelector('.ios-glass');
-    function onScroll(){
-      var y = window.scrollY;
-      if (nav) {
-        if (y > 8) nav.classList.add('scrolled');
-        else nav.classList.remove('scrolled');
-      }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  })();
-
-  // 2. Reveal on scroll — IntersectionObserver 触发 .is-visible
-  //    带 prefers-reduced-motion 兜底（系统设置开了"减少动效"就直接显示）
-  (function(){
-    var prefersReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var els = document.querySelectorAll('.reveal');
-    if (prefersReduce || !('IntersectionObserver' in window)) {
-      els.forEach(function(el){ el.classList.add('is-visible'); });
-      return;
-    }
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target); // 只触发一次，省 CPU
-        }
-      });
-    }, {
-      rootMargin: '0px 0px -80px 0px', // 元素进入视口下沿 80px 时触发
-      threshold: 0.05
-    });
-    els.forEach(function(el){ io.observe(el); });
-  })();
-
-  // 3. iOS-style tap feedback — 给所有 .ios-tile 在 touch 时加压感
-  //    （CSS 已有 :active 但 iOS Safari 移动端 :active 触发不稳定，JS 兜底）
-  (function(){
-    document.querySelectorAll('.ios-tile').forEach(function(tile){
-      tile.addEventListener('touchstart', function(){ tile.style.transform = 'translateY(-2px) scale(0.99)'; }, { passive: true });
-      tile.addEventListener('touchend', function(){ tile.style.transform = ''; }, { passive: true });
-      tile.addEventListener('touchcancel', function(){ tile.style.transform = ''; }, { passive: true });
-    });
-  })();
-</script>
-
   <script defer src="/assets/lyct-events.js"></script>
-
-  <script defer src="/assets/premium-motion.js?v=20260721"></script>
   <script defer src="/assets/brand-nav.js?v=20261204seo"></script>
   <script defer src="/assets/support-channel.js"></script>
   <script defer src="/assets/content-support.js"></script>

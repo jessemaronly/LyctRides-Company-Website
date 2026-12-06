@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-06 | 服务页样板 W3.0 | aty/w3.0-airport-template | 重建机场接送样板页并更新 DESIGN-TOKENS
+
+按 W3.0 施工单更新 `DESIGN-TOKENS.md`（第 4 节标题字数规则、第 5 节内容区间距 80–96px/56–64px、第 7 节新增时间线/示意图卡片/服务包含图标格/车型展示条/原生 FAQ 折叠 5 个组件），新增 `assets/service-template.css` 并重建 `services/airport.html`（由 `sync:seo` 生成 `zh-cn/services/airport.html`）：6 区块结构、内联 SVG 接机时间线（双语 HTML 标注）、5 项服务包含、6 款现成实车图、覆盖范围与 3 项相关服务、6 条默认折叠原生 FAQ（起价使用 `data-price-from="AIRPORT_TRANSFER"` 与 `data-price-as-of` 标记，无手写金额、无未确认运营数字）。清零旧色值与旧字体，正文英文 137 词（不含 H1 134 词）、中文 225 字（不含 H1 215 字）。待 W3.6 合并后 rebase 重跑 `sync:seo` 与 `test:seo`。记录：Antigravity。
+
 ## 2026-12-05 | 官网发布 | PR #41 · cf9b15e | 上线首页双语定稿
 
 PR #41 无冲突，经 squash 合并至 `main`。`npm run check:seo` 和 `git diff --check` 通过。通过 `/root/deploy-website.sh` 将 ECS 更新到 `cf9b15e`。公网 `/` 和 `/zh-cn/` 均返回 HTTP 200，与发布文件逐字节一致。浏览器实测中英文双向切换，确认首屏副标题与用户定稿一致，四张服务卡片各自显示「Learn more」或「了解更多」。记录：Codex。

@@ -1,0 +1,744 @@
+/* ==========================================================================
+   Lyctrides 光年出行 · Service Page Template (assets/service-template.css)
+   Implements DESIGN-TOKENS.md §5 & §7.10–7.14 (W3.0)
+   ========================================================================== */
+
+.ly-svc-main {
+  background-color: var(--lyct-paper);
+  color: var(--lyct-ink);
+}
+
+/* ── Container & Section Rhythm (§5) ────────────────────────────────────── */
+.ly-svc-wrap {
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 768px) {
+  .ly-svc-wrap {
+    padding-inline: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ly-svc-wrap {
+    padding-inline: 48px;
+  }
+}
+
+.ly-svc-section {
+  padding-block: 56px;
+  border-top: 1px solid var(--lyct-line);
+}
+
+@media (min-width: 768px) {
+  .ly-svc-section {
+    padding-block: 88px;
+  }
+}
+
+.ly-svc-section__head {
+  margin-bottom: 32px;
+}
+
+@media (min-width: 768px) {
+  .ly-svc-section__head {
+    margin-bottom: 40px;
+  }
+}
+
+.ly-svc-eyebrow {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lyct-muted);
+  margin: 0 0 12px;
+}
+
+html[lang^="zh"] .ly-svc-eyebrow {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.ly-svc-section__title {
+  color: var(--lyct-navy);
+  margin: 0;
+}
+
+/* ── 1. Service Hero (Bright photo, navy typography, zero dark scrim) ───── */
+.ly-svc-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--lyct-paper);
+  padding-top: 96px;
+  padding-bottom: 64px;
+}
+
+@media (min-width: 768px) {
+  .ly-svc-hero {
+    padding-top: 128px;
+    padding-bottom: 96px;
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+.ly-svc-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: 78% center;
+  background-repeat: no-repeat;
+}
+
+@media (min-width: 768px) {
+  .ly-svc-hero__media {
+    background-position: right center;
+  }
+}
+
+/* Soft paper veil on narrow viewports so navy text keeps >= 10:1 contrast over the car */
+.ly-svc-hero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(245, 243, 238, 0.82);
+}
+
+@media (min-width: 768px) {
+  .ly-svc-hero__media::after {
+    background-color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      rgba(245, 243, 238, 0.92) 0%,
+      rgba(245, 243, 238, 0.72) 44%,
+      rgba(245, 243, 238, 0) 68%
+    );
+  }
+}
+
+.ly-svc-hero__inner {
+  width: 100%;
+}
+
+.ly-svc-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lyct-muted);
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.ly-svc-breadcrumb a {
+  color: var(--lyct-muted);
+  text-decoration: none;
+  transition: color var(--lyct-dur-fast) var(--lyct-ease);
+}
+
+.ly-svc-breadcrumb a:hover {
+  color: var(--lyct-navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ly-svc-breadcrumb__sep {
+  opacity: 0.5;
+}
+
+.ly-svc-hero__content {
+  max-width: 620px;
+}
+
+.ly-svc-hero__title {
+  color: var(--lyct-navy);
+  margin: 0 0 20px;
+}
+
+.ly-svc-hero__lead {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--lyct-ink);
+  max-width: 56ch;
+  margin: 0 0 32px;
+}
+
+@media (min-width: 768px) {
+  .ly-svc-hero__lead {
+    font-size: 19px;
+  }
+}
+
+.ly-svc-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ── 2. Diagram Card & Timeline (.ly-diagram-card / .ly-timeline) (§7.10–11) */
+.ly-diagram-card {
+  background-color: var(--lyct-white);
+  border: 1px solid var(--lyct-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: 24px;
+}
+
+@media (min-width: 768px) {
+  .ly-diagram-card {
+    padding: 36px 40px 40px;
+  }
+}
+
+.ly-timeline {
+  position: relative;
+}
+
+.ly-timeline__track {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .ly-timeline__track {
+    display: block;
+    width: 100%;
+    height: 44px;
+    color: var(--lyct-navy);
+    margin-bottom: 16px;
+  }
+}
+
+.ly-timeline__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  position: relative;
+}
+
+@media (max-width: 767px) {
+  .ly-timeline__steps::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 20px;
+    bottom: 20px;
+    width: 1.5px;
+    background-color: var(--lyct-line);
+  }
+}
+
+@media (min-width: 768px) {
+  .ly-timeline__steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.ly-timeline__step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .ly-timeline__step {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+}
+
+.ly-timeline__icon {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--r-pill);
+  background-color: var(--lyct-paper);
+  border: 1px solid var(--lyct-line);
+  color: var(--lyct-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ly-timeline__step--highlight .ly-timeline__icon {
+  border-color: var(--lyct-navy);
+  background-color: var(--lyct-white);
+}
+
+.ly-timeline__dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background-color: var(--lyct-gold);
+}
+
+.ly-timeline__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+@media (min-width: 768px) {
+  .ly-timeline__meta {
+    align-items: center;
+    padding-top: 0;
+  }
+}
+
+.ly-timeline__num {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--lyct-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ly-timeline__label {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--lyct-navy);
+  margin: 0;
+}
+
+/* ── 3. Inclusions Icon Grid (.ly-inclusions) (§7.12) ───────────────────── */
+.ly-inclusions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px 24px;
+}
+
+@media (min-width: 640px) {
+  .ly-inclusions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ly-inclusions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 32px;
+  }
+}
+
+.ly-inclusions__item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ly-inclusions__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background-color: var(--lyct-white);
+  border: 1px solid var(--lyct-line);
+  color: var(--lyct-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ly-inclusions__title {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--lyct-navy);
+  margin: 2px 0 0;
+}
+
+.ly-inclusions__desc {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--lyct-muted);
+  margin: 0;
+  max-width: 34ch;
+}
+
+/* ── 4. Fleet Showcase Strip (.ly-fleet-strip) (§7.13) ──────────────────── */
+.ly-fleet-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 640px) {
+  .ly-fleet-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ly-fleet-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.ly-fleet-card {
+  background-color: var(--lyct-white);
+  border: 1px solid var(--lyct-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ly-fleet-card__stage {
+  aspect-ratio: 5 / 3;
+  background-color: var(--lyct-paper);
+  padding: 16px 20px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ly-fleet-card__stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ly-fleet-card__body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ly-fleet-card__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--lyct-navy);
+  margin: 0;
+}
+
+.ly-fleet-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--r-sm);
+  background-color: var(--lyct-paper);
+  border: 1px solid var(--lyct-line);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--lyct-navy);
+}
+
+.ly-fleet-card__specs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--lyct-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ly-fleet-card__spec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── 5. Coverage & Related Services ─────────────────────────────────────── */
+.ly-coverage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-bottom: 56px;
+}
+
+@media (min-width: 768px) {
+  .ly-coverage-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+    margin-bottom: 64px;
+  }
+}
+
+.ly-coverage-col {
+  padding-top: 16px;
+  border-top: 1px solid var(--lyct-line);
+}
+
+.ly-coverage-col__label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--lyct-navy);
+  margin: 0 0 8px;
+}
+
+.ly-coverage-col__text {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--lyct-muted);
+  margin: 0;
+}
+
+.ly-related__title {
+  color: var(--lyct-navy);
+  margin: 0 0 20px;
+}
+
+.ly-related-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .ly-related-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.ly-related-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background-color: var(--lyct-white);
+  border: 1px solid var(--lyct-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: 24px;
+  text-decoration: none;
+  color: var(--lyct-navy);
+  transition: transform var(--lyct-dur-fast) var(--lyct-ease),
+              border-color var(--lyct-dur-fast) var(--lyct-ease),
+              box-shadow var(--lyct-dur-fast) var(--lyct-ease);
+}
+
+.ly-related-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--lyct-line-strong);
+  box-shadow: 0 4px 12px rgba(0, 10, 30, 0.08), 0 12px 28px rgba(0, 10, 30, 0.08);
+}
+
+.ly-related-card__name {
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--lyct-navy);
+  margin: 0;
+}
+
+.ly-related-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lyct-navy);
+}
+
+/* ── 6. Native FAQ Accordion (.ly-faq / .faq-item) (§7.14) ──────────────── */
+.ly-faq {
+  background-color: var(--lyct-white);
+  border: 1px solid var(--lyct-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+
+.faq-item + .faq-item {
+  border-top: 1px solid var(--lyct-line);
+}
+
+.faq-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 18px 24px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--lyct-navy);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--lyct-dur-fast) var(--lyct-ease);
+}
+
+@media (min-width: 768px) {
+  .faq-item summary {
+    padding: 20px 28px;
+    font-size: 17px;
+  }
+}
+
+.faq-item summary:hover {
+  background-color: var(--lyct-paper);
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item .faq-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--lyct-line-strong);
+  color: var(--lyct-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--lyct-dur-fast) var(--lyct-ease),
+              background-color var(--lyct-dur-fast) var(--lyct-ease),
+              border-color var(--lyct-dur-fast) var(--lyct-ease),
+              color var(--lyct-dur-fast) var(--lyct-ease);
+}
+
+.faq-item[open] .faq-icon {
+  background-color: var(--lyct-navy);
+  border-color: var(--lyct-navy);
+  color: var(--lyct-white);
+  transform: rotate(45deg);
+}
+
+.faq-item .faq-body {
+  padding: 0 24px 22px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lyct-ink);
+  max-width: 68ch;
+}
+
+@media (min-width: 768px) {
+  .faq-item .faq-body {
+    padding: 0 28px 24px;
+    font-size: 16px;
+  }
+}
+
+.faq-item [data-price-from] {
+  font-weight: 600;
+  color: var(--lyct-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Bottom CTA Band (inside Section 6) ─────────────────────────────────── */
+.ly-svc-cta {
+  margin-top: 48px;
+  padding-top: 48px;
+  border-top: 1px solid var(--lyct-line);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .ly-svc-cta {
+    margin-top: 64px;
+    padding-top: 56px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.ly-svc-cta__title {
+  color: var(--lyct-navy);
+  margin: 0;
+}
+
+.ly-svc-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.ly-svc-cta__contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lyct-navy);
+  text-decoration: none;
+}
+
+.ly-svc-cta__contact:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ly-svc-cta__contact img {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* ── Reduced Motion (§9) ────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ly-related-card,
+  .faq-item summary,
+  .faq-item .faq-icon {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+  .ly-related-card:hover {
+    transform: none !important;
+  }
+}
