@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-07 | 官网发布 | PR #52 · 0958608 | 上线 W3.7 双语服务口径
+
+用户确认双语预览后，锁定 `e5484e1` 通过 9 项 SEO 测试并 squash 合并。ECS 执行 `/root/deploy-website.sh`，静态站从 `8b92090` 更新至 `0958608`。49 个公网响应返回 200，内容与发布提交逐字节一致。实际浏览器核对中英文机场页的结构化数据，以及联系页展开后的企业月结、对公转账和按月统一开票说明。部署脚本读裸域得到 301，已用 ECS 本机 www HTTPS 与公网 www 直接复核标题。记录：Codex。
+
 ## 2026-12-07 | 修复 | PR #52 W3.7 复核修订 | 解决台账冲突、区分四区一般用车与三区 limousine 口径、补齐英文企业月结说明
 
 解决合并 `main`（`7b42a37`）后的 `docs/dev-log/website.md` 冲突并保留 `#51` 蓝金 favicon 及发布记录。将一般商务用车四区覆盖（中国内地、香港、澳门、台湾地区）与 `limousine` 三区范围（中国内地、香港、澳门）分开表述：更新 `scripts/sync-seo.js` 的 `Organization.description`、`scripts/llms-template.md` 摘要、`services.html` 英文首屏，并为 `services/airport.html` 与 `services/citytocity.html` 补充结构化 `Service` 通用英文类型字段（保留原 SEO 标题与四区 `areaServed`）。`contact.html` 英文企业付款 FAQ 与 `scripts/llms-template.md` 补写 `monthly settlement`（不写固定账期天数，保留个人付款句及中文原文），并通过 `sync:partials` 与 `sync:seo` 同步生成产物。记录：agy。
