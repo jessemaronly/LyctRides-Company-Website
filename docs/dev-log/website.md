@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-07 | 验收 | PR #52 · e5484e1 | W3.7 口径验收：主体通过，7 处小修待补
+
+`sync:partials --check`、`sync:seo`（无新差异）、`check:seo`、`test:seo` 9/9 通过。W3.7 第 11 点禁词全清：台湾城市与机场代码、`大陆、香港`、账期天数、80+、直升机、嘉佩乐、安缦、同行名、48 小时。首页只改第 10 点那句加生成的标题、描述和结构化数据。limousine 英文正文每页至多 1 次，中文页面文字里没有。认可复核修订把 limousine 限定在内地、香港、澳门三地（用户原话），一般用车仍写四地。发布后待补 7 处：① `services/privatejet.html` 删案例后小节编号从 § 05 跳到 § 07；② `vehicles.html` 描述缺冠词（Compare the Lyctrides limousine fleet…）；③ `contact.html` 新 FAQ「With no platform in the middle」与「平台也通过我们安排用车」打架，改成直接向我们预订时没有中间平台；④ `holding.html:320` 仍写司机双语（noindex 页，但可公开访问）；⑤ `services.html` 企业卡片新增的「tailored trip reporting / 企业行程明细报表」不在 site-facts 表内；⑥ `privatejet` 中文「覆北京南」漏字；⑦ `services/airport.html`「专车送往机场」用了「专车」（W3.0 遗留）。云端会话的代理不放行 lyctai.com，线上响应头没能从这里复核，以 Codex 记录为准。记录：Claude。
+
 ## 2026-12-07 | SEO | PR #52 · 0958608 | 提交 W3.7 发布后的抓取请求
 
 `npm run indexnow` 执行一次，站点地图内 48 个网址获 HTTP 200。按发布差异与 canonical 核对，Search Console 的目标为 30 个网页（中英文各 15 个）。Google 已将英文首页 `/` 和英文机场接送页 `/services/airport.html` 加入优先抓取队列；中文机场接送页及中文首页提交时均提示超出当日配额。仍有 28 个待提交（中文 15 个、英文 13 个）。余下双语路径为 `/services.html`、`/services/citytocity.html`、`/contact.html`、`/coverage.html`、`/about.html`、`/enterprise.html`、`/vehicles.html`、`/services/airport-rail.html`、`/services/cityrides.html`、`/services/hourly.html`、`/services/events.html`、`/services/longterm.html`、`/services/privatejet.html`，中文网址使用 `/zh-cn` 前缀。记录：Codex。
