@@ -1,40 +1,24 @@
 #!/usr/bin/env node
 const fs = require('node:fs');
 const path = require('node:path');
+const { validatePriceData } = require('./fetch-price-from.js');
 
-const root = path.resolve(__dirname, '..');
-const pages = require('./seo-pages.json');
-const news = require('../data/news.json');
 const site = 'https://www.lyctai.com';
 const zhPrefix = '/zh-cn';
 const brand = 'Lyctrides';
 const sharedPages = ['article.html', 'booking.html', 'brand-preview.html', 'holding.html'];
 const formPages = new Set(['index.html', 'book.html', 'contact.html', 'careers.html']);
-const check = process.argv.includes('--check');
-const stale = [];
 const pagePath = file => file === 'index.html' ? '/' : '/' + file;
-const localizedPaths = new Set(Object.keys(pages).map(pagePath));
 const escapeHtml = value => value.replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[c]);
-
-function write(file, output) {
-  const target = path.join(root, file);
-  if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === output) return;
-  if (check) {
-    stale.push(file);
-    return;
-  }
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, output);
-}
 
 function normalizePath(pathname) {
   const unprefixed = pathname.replace(/^\/zh-cn(?=\/)/, '');
   return unprefixed === '/index.html' ? '/' : unprefixed;
 }
 
-function localizeLinks(html, route, zh, dynamic) {
+function localizeLinks(html, route, zh, dynamic, localizedPaths) {
   return html.replace(/<a\b[^>]*>/gi, link => {
     if (link.includes('data-ly-lang-toggle')) return link;
     return link.replace(/href=(["'])([^"'<>]+)\1(?: data-site-link="[^"]*")?/, (attribute, quote, href) => {
@@ -114,7 +98,7 @@ function structuredData(file, url, lang, title, description) {
   return graph;
 }
 
-function serviceData(file, url, title, zh) {
+function serviceData(file, url, title, enTitle, zh, rates) {
   const bookingServices = {
     'services/airport.html': 'airport',
     'services/cityrides.html': 'city',
@@ -123,72 +107,170 @@ function serviceData(file, url, title, zh) {
   };
   const path = bookingServices[file] ? `/book.html?service=${bookingServices[file]}` : '/contact.html';
   const serviceName = pageTitle => pageTitle.split(/[|｜]/, 1)[0].trim();
-  return {
+  const serviceUrl = site + (zh ? zhPrefix : '') + path;
+  const service = {
     '@type': 'Service',
     '@id': url + '#service',
     name: serviceName(title),
-    serviceType: serviceName(pages[file][0]),
+    serviceType: serviceName(enTitle),
     provider: { '@id': site + '/#business' },
     areaServed: zh ? ['中国内地', '香港', '澳门'] : ['Mainland China', 'Hong Kong', 'Macau'],
     url,
     availableChannel: {
       '@type': 'ServiceChannel',
-      serviceUrl: site + (zh ? zhPrefix : '') + path,
+      serviceUrl,
     },
   };
+  const offers = rates.map(rate => ({
+    '@type': 'Offer',
+    priceSpecification: { '@type': 'PriceSpecification', minPrice: rate.from, priceCurrency: 'CNY' },
+    url: serviceUrl,
+  }));
+  if (offers.length) service.offers = offers.length === 1 ? offers[0] : offers;
+  return service;
 }
 
-function htmlText(fragment) {
-  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', ndash: '–', mdash: '—',
+// Skip comments and raw-text elements when scanning for actual HTML tags.
+const htmlTag = /<!--[\s\S]*?-->|<(script|style|textarea|title)(?=[\s>])(?:"[^"]*"|'[^']*'|[^'"<>])*?>[\s\S]*?<\/\1\s*>|<(\/?)([a-z][\w:-]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'"<>])*)>/gi;
+
+function elements(source, tag) {
+  const found = [];
+  const open = [];
+  for (const match of source.matchAll(htmlTag)) {
+    const [markup, , closing, name, attributes] = match;
+    if (name?.toLowerCase() !== tag) continue;
+    if (!closing) {
+      const element = { attributes, start: match.index, contentStart: match.index + markup.length };
+      open.push(element);
+      found.push(element);
+    } else if (open.length) {
+      const element = open.pop();
+      element.contentEnd = match.index;
+      element.end = match.index + markup.length;
+      element.content = source.slice(element.contentStart, element.contentEnd);
+    }
+  }
+  return found.filter(element => element.end !== undefined);
+}
+
+function attribute(element, name) {
+  const attributes = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  for (const [, key, doubleQuoted, singleQuoted, unquoted] of element.attributes.matchAll(attributes)) {
+    if (key.toLowerCase() === name) return doubleQuoted ?? singleQuoted ?? unquoted ?? '';
+  }
+}
+
+function hasClass(element, className) {
+  return attribute(element, 'class')?.split(/\s+/).includes(className);
+}
+
+function faqItems(source) {
+  return elements(source, 'details').filter(item => hasClass(item, 'faq-item'));
+}
+
+function priceMarkers(source) {
+  return elements(source, 'span').flatMap(span => {
+    const type = attribute(span, 'data-price-from');
+    const locale = attribute(span, 'data-price-as-of');
+    return type === undefined && locale === undefined ? [] : [{ ...span, type, locale }];
+  });
+}
+
+function priceMonth(prices, locale) {
+  const month = new Intl.DateTimeFormat(locale === 'cn' ? 'zh-CN' : 'en', {
+    year: 'numeric', month: 'long', timeZone: 'Asia/Shanghai',
+  }).format(new Date(prices.fetchedAt));
+  return locale === 'cn' ? month.replace(/([年月])/g, ' $1 ').trim() : month;
+}
+
+function fillPrices(source, file, prices, check) {
+  const markers = priceMarkers(source);
+  if (!markers.length) return source;
+  const items = faqItems(source);
+  const replacements = [];
+  let cursor = 0;
+  for (const marker of markers) {
+    const { type, locale, content, contentStart, contentEnd } = marker;
+    const index = items.findIndex(item => item.start < marker.start && marker.end < item.end);
+    const location = index < 0 ? file : `${file} FAQ ${index + 1}`;
+    if (type !== undefined && locale !== undefined) {
+      throw new Error(`${location}: use separate spans for data-price-from and data-price-as-of.`);
+    }
+    const attributeName = type === undefined ? 'data-price-as-of' : 'data-price-from';
+    const value = type ?? locale;
+    const valid = type === undefined ? locale === 'en' || locale === 'cn' : Object.hasOwn(prices.services, type);
+    if (!valid) throw new Error(`${location}: unknown ${attributeName} value ${JSON.stringify(value)}.`);
+    if (contentStart < cursor) throw new Error(`${location}: price marker spans cannot be nested inside each other.`);
+    const expected = type === undefined ? priceMonth(prices, locale) : `¥${prices.services[type].from}`;
+    if (check && content !== expected) {
+      throw new Error(`${location}: ${attributeName}="${value}" should contain ${JSON.stringify(expected)}. Run npm run sync:seo.`);
+    }
+    replacements.push(source.slice(cursor, contentStart), expected);
+    cursor = contentEnd;
+  }
+  return replacements.join('') + source.slice(cursor);
+}
+
+function htmlText(fragment, location) {
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', yen: '¥', ndash: '–', mdash: '—',
     lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…' };
-  return fragment.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '')
+  return fragment.replace(htmlTag, (markup, raw, closing, tag) => tag?.toLowerCase() === 'br' ? ' ' : '')
     .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (_, entity) => {
       if (entity.startsWith('#')) {
         const number = entity.slice(1);
         return String.fromCodePoint(Number(/^x/i.test(number) ? '0' + number : number));
       }
-      if (!Object.hasOwn(entities, entity)) throw new Error(`Unsupported FAQ entity &${entity};`);
+      if (!Object.hasOwn(entities, entity)) throw new Error(`${location}: unsupported FAQ entity &${entity};`);
       return entities[entity];
     })
     .replace(/[\t\n\r ]+/g, ' ').trim();
 }
 
-function faqData(source, url, zh) {
+function faqData(source, file, url, zh, check) {
   const localeClass = zh ? 'lang-cn' : 'lang-en';
-  const localizedSpan = new RegExp(`<span\\b[^>]*\\bclass=(["'])(?:[^"']*\\s)?${localeClass}(?:\\s[^"']*)?\\1[^>]*>([\\s\\S]*?)<\\/span>`, 'i');
-  const details = [...source.matchAll(/<details\b[^>]*\bclass=(["'])(?:[^"']*\s)?faq-item(?:\s[^"']*)?\1[^>]*>([\s\S]*?)<\/details>/gi)];
-  if (!details.length) throw new Error('contact.html is missing its FAQ items.');
+  const localizedSpan = html => elements(html, 'span').find(span => hasClass(span, localeClass))?.content;
+  const priceTypes = new Set();
+  const questions = faqItems(source).map(({ content }, index) => {
+    const location = `${file} FAQ ${index + 1}`;
+    const [summary] = elements(content, 'summary');
+    const question = summary && localizedSpan(summary.content);
+    const answer = summary && localizedSpan(content.slice(summary.end));
+    const name = question && htmlText(question, location);
+    const text = answer && htmlText(answer, location);
+    if (!name || !text) throw new Error(`${location} has no ${localeClass} question or answer.`);
+
+    if (check) {
+      const markers = priceMarkers(content).filter(marker => marker.type !== undefined);
+      let outsidePrices = content;
+      for (const { start, end } of markers.reverse()) {
+        outsidePrices = outsidePrices.slice(0, start) + ' ' + outsidePrices.slice(end);
+      }
+      const manualPrice = htmlText(outsidePrices, location).match(/(?:[¥￥]|\b(?:RMB|CNY))\s*\d|\d\s*元/i);
+      if (manualPrice) throw new Error(`${location}: put handwritten prices in data-price-from spans.`);
+    }
+
+    for (const { type } of priceMarkers(answer)) {
+      if (type !== undefined) priceTypes.add(type);
+    }
+    return { '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } };
+  });
 
   return {
-    '@type': 'FAQPage',
-    '@id': url + '#faq',
-    mainEntity: details.map(([, , item], index) => {
-      const parts = item.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*)/i);
-      const question = parts?.[1].match(localizedSpan)?.[2];
-      const answer = parts?.[2].match(localizedSpan)?.[2];
-      const name = question && htmlText(question);
-      const text = answer && htmlText(answer);
-      if (!name || !text) throw new Error(`contact.html FAQ ${index + 1} has no ${localeClass} question or answer.`);
-      return { '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } };
-    }),
+    node: questions.length ? { '@type': 'FAQPage', '@id': url + '#faq', mainEntity: questions } : null,
+    priceTypes,
   };
 }
 
-function appendServiceAndFaq(graph, source, file, url, title, zh) {
-  if (file.startsWith('services/')) graph.push(serviceData(file, url, title, zh));
-  if (file === 'contact.html') graph.push(faqData(source, url, zh));
-}
-
-function renderLlms() {
-  const { priceFile, validatePriceData } = require('./fetch-price-from.js');
-  let prices;
+function loadPrices(root) {
   try {
-    prices = validatePriceData(JSON.parse(fs.readFileSync(priceFile, 'utf8')));
+    return validatePriceData(JSON.parse(fs.readFileSync(path.join(root, 'data/price-from.json'), 'utf8')));
   } catch (error) {
     throw new Error(`data/price-from.json: ${error.message} Run npm run fetch:prices.`);
   }
-  const fetchedAt = new Date(prices.fetchedAt);
-  if (check && Date.now() - fetchedAt.getTime() > 90 * 24 * 60 * 60 * 1000) {
+}
+
+function renderLlms(prices, check) {
+  if (check && Date.now() - Date.parse(prices.fetchedAt) > 90 * 24 * 60 * 60 * 1000) {
     console.warn('data/price-from.json is over 90 days old. Run npm run fetch:prices, then npm run sync:seo.');
   }
   const labels = {
@@ -203,13 +285,14 @@ function renderLlms() {
     const allowance = type.startsWith('CHARTER_') ? ` (includes ${price.includedHours} hours and ${price.includedKm} km)` : '';
     return [`- ${label}: from ¥${price.from}${allowance}.`];
   });
-  const month = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', timeZone: 'Asia/Shanghai' });
   return fs.readFileSync(path.join(__dirname, 'llms-template.md'), 'utf8')
     .replace('{{STARTING_PRICES}}', lines.join('\n'))
-    .replace('{{PRICE_MONTH}}', month.format(fetchedAt));
+    .replace('{{PRICE_MONTH}}', priceMonth(prices, 'en'));
 }
 
-function render(source, file, zh) {
+function render(source, file, zh, { pages, prices, check, localizedPaths }) {
+  const outputFile = zh ? 'zh-cn/' + file : file;
+  source = fillPrices(source, outputFile, prices, check);
   const route = pagePath(file);
   const locale = zh ? 'zh-CN' : 'en';
   const [enTitle, enDescription, zhTitle, zhDescription] = pages[file];
@@ -222,7 +305,12 @@ function render(source, file, zh) {
   const meta = (name, value, type = 'name') => `<meta ${type}="${name}" content="${escapeHtml(value)}" />`;
   const alternate = (code, href) => `<link rel="alternate" hreflang="${code}" href="${href}" />`;
   const graph = structuredData(file, url, locale, title, description);
-  appendServiceAndFaq(graph, source, file, url, title, zh);
+  const faq = faqData(source, outputFile, url, zh, check);
+  if (file.startsWith('services/')) {
+    const rates = [...faq.priceTypes].map(type => prices.services[type]);
+    graph.push(serviceData(file, url, title, enTitle, zh, rates));
+  }
+  if (faq.node) graph.push(faq.node);
   const parts = [
     '<!-- SEO:start -->',
     `<title>${escapeHtml(title)}</title>`,
@@ -245,7 +333,7 @@ function render(source, file, zh) {
     meta('twitter:card', 'summary_large_image'),
     meta('twitter:image', image),
     '<script type="application/ld+json">',
-    JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2),
+    JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2).replace(/</g, '\\u003c'),
     '</script>',
   ];
   if (formPages.has(file)) {
@@ -264,32 +352,61 @@ function render(source, file, zh) {
     .replace(/^[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>\r?\n/gm, '');
   const page = cleanHead
     .replace(/(<html\b[^>]*\blang=")[^"]+"/, `$1${locale}"`)
-    .replace(/(<meta [^>]*viewport[^>]*>\r?\n)/, '$1' + parts.join('\n') + '\n');
-  const output = switchLink(localizeLinks(page, route, zh, formPages.has(file)), zh ? route : zhPrefix + route, zh);
+    .replace(/<meta [^>]*viewport[^>]*>\r?\n/, viewport => viewport + parts.join('\n') + '\n');
+  const output = switchLink(localizeLinks(page, route, zh, formPages.has(file), localizedPaths), zh ? route : zhPrefix + route, zh);
   if (!zh) return output;
   return output.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- Generated by npm run sync:seo from ' + file + '. -->');
 }
 
-write('llms.txt', renderLlms());
-for (const file of Object.keys(pages)) {
-  const source = fs.readFileSync(path.join(root, file), 'utf8');
-  write(file, render(source, file, false));
-  write('zh-cn/' + file, render(source, file, true));
+function run({ root = path.resolve(__dirname, '..'), pages = require('./seo-pages.json'), check = false } = {}) {
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const exists = file => fs.existsSync(path.join(root, file));
+  const prices = loadPrices(root);
+  const localizedPaths = new Set(Object.keys(pages).map(pagePath));
+  const context = { pages, prices, check, localizedPaths };
+  const outputs = new Map([['llms.txt', renderLlms(prices, check)]]);
+  for (const file of Object.keys(pages)) {
+    const source = read(file);
+    const zhFile = 'zh-cn/' + file;
+    outputs.set(file, render(source, file, false, context));
+    const zhOutput = render(source, file, true, context);
+    outputs.set(zhFile, zhOutput);
+    if (check && exists(zhFile)) {
+      const current = read(zhFile);
+      if (current !== zhOutput) {
+        fillPrices(current, zhFile, prices, check);
+        faqData(current, zhFile, site + zhPrefix + pagePath(file), true, check);
+      }
+    }
+  }
+  for (const file of sharedPages) {
+    outputs.set(file, localizeLinks(read(file), pagePath(file), false, true, localizedPaths));
+  }
+  const paths = [...localizedPaths].flatMap(route => [route, zhPrefix + route]);
+  for (const article of JSON.parse(read('data/news.json'))) paths.push('/article.html?id=' + encodeURIComponent(article.id));
+  outputs.set('sitemap.xml', [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...paths.map(route => `  <url><loc>${escapeHtml(site + route)}</loc></url>`),
+    '</urlset>',
+    '',
+  ].join('\n'));
+
+  const stale = [];
+  for (const [file, output] of outputs) {
+    if (exists(file) && read(file) === output) continue;
+    if (check) {
+      stale.push(file);
+    } else {
+      const target = path.join(root, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, output);
+    }
+  }
+  if (stale.length) console.error('Run npm run sync:seo to refresh: ' + stale.join(', '));
+  return stale.length ? 1 : 0;
 }
-for (const file of sharedPages) {
-  const source = fs.readFileSync(path.join(root, file), 'utf8');
-  write(file, localizeLinks(source, pagePath(file), false, true));
-}
-const paths = [...localizedPaths].map(route => [route, zhPrefix + route]).flat();
-for (const article of news) paths.push('/article.html?id=' + encodeURIComponent(article.id));
-write('sitemap.xml', [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...paths.map(route => `  <url><loc>${escapeHtml(site + route)}</loc></url>`),
-  '</urlset>',
-  '',
-].join('\n'));
-if (stale.length) {
-  console.error('Run npm run sync:seo to refresh: ' + stale.join(', '));
-  process.exitCode = 1;
-}
+
+if (require.main === module) process.exitCode = run({ check: process.argv.includes('--check') });
+
+module.exports = { run };
