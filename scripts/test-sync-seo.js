@@ -51,8 +51,8 @@ function fixture(t, bodies) {
   return {
     read,
     write,
-    sync: () => run({ root, pages }),
-    check: () => run({ root, pages, check: true }),
+    sync: sourceOverrides => run({ root, pages, sourceOverrides }),
+    check: sourceOverrides => run({ root, pages, check: true, sourceOverrides }),
     schema: (file, type) => {
       const [, json] = read(file).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
       return JSON.parse(json)['@graph'].find(node => node['@type'] === type);
@@ -61,6 +61,22 @@ function fixture(t, bodies) {
 }
 
 const amount = type => `<span data-price-from="${type}">¥1</span>`;
+
+test('checks updated partial sources without rewriting either locale', t => {
+  const site = fixture(t, { [airport]: '<p>Existing navigation.</p>' });
+  assert.equal(site.sync(), 0);
+  const storedEn = site.read(airport);
+  const storedZh = site.read(chineseAirport);
+  const sourceOverrides = new Map([[airport, storedEn.replace('Existing navigation.', 'Updated navigation.')]]);
+
+  assert.equal(site.check(sourceOverrides), 1);
+  assert.equal(site.read(airport), storedEn);
+  assert.equal(site.read(chineseAirport), storedZh);
+  assert.equal(site.sync(sourceOverrides), 0);
+  assert.match(site.read(airport), /Updated navigation/);
+  assert.match(site.read(chineseAirport), /Updated navigation/);
+  assert.equal(site.check(), 0);
+});
 const pricedFaq = faq(
   `Transfers start at <span class="emphasis">${amount('AIRPORT_TRANSFER')}</span> per ride as of <span data-price-as-of="en">November</span>.`,
   `机场接送${amount('AIRPORT_TRANSFER')}起，价目更新于<span data-price-as-of='cn'>11 月</span>。`,

@@ -2,7 +2,7 @@
 /**
  * Sync partials/nav.html and partials/footer.html into the published site pages below.
  * Idempotent: running twice produces zero diff.
- * Usage: node scripts/sync-partials.js
+ * Usage: node scripts/sync-partials.js [--check]
  */
 const fs = require('fs');
 const path = require('path');
@@ -47,7 +47,8 @@ const PAGES = [
 const NAV_BLOCK = `<!-- NAV:start -->\n${NAV_HTML}\n<!-- NAV:end -->`;
 const FOOTER_BLOCK = `<!-- FOOTER:start -->\n${FOOTER_HTML}\n<!-- FOOTER:end -->`;
 
-let changed = 0;
+const check = process.argv.includes('--check');
+const sourceOverrides = new Map();
 
 for (const [relPath, pageKey, overHero] of PAGES) {
   const filePath = path.join(ROOT, relPath);
@@ -109,11 +110,10 @@ for (const [relPath, pageKey, overHero] of PAGES) {
     html = html.replace(/<meta name="booking-consent-version" content="[^"]*"/, `<meta name="booking-consent-version" content="${LEGAL_VERSION}"`);
   }
   if (html !== orig) {
-    fs.writeFileSync(filePath, html, 'utf8');
-    changed++;
+    sourceOverrides.set(relPath, html);
   }
 }
 
-process.exitCode = require('./sync-seo').run({ check: process.argv.includes('--check') });
+process.exitCode = require('./sync-seo').run({ check, sourceOverrides });
 
-console.log(`sync-partials: checked ${PAGES.length} pages, updated ${changed}`);
+console.log(`sync-partials: processed ${PAGES.length} pages`);
