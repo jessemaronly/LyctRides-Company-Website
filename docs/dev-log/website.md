@@ -4,7 +4,7 @@
 
 ## 2026-12-06 | SEO | Search Console CSV | 归档官网近三个月的查询和网页数据
 
-从 Google Search Console 的 lyctai.com 网域资源导出「过去 3 个月」的网页搜索数据，覆盖 2026-09-05 至 2026-12-04。原始 CSV 存于 `docs/seo/gsc-2026-12/`，含 77 条查询与 20 条网页记录。记录：Codex。
+从 Google Search Console 的 lyctai.com 网域资源导出「过去 3 个月」的网页搜索数据，覆盖 2026-09-05 至 2026-12-04。原始 CSV 存于 `docs/seo/.gsc-2026-12/`，含 77 条查询与 20 条网页记录。生产官网拒绝访问该隐藏目录。记录：Codex。
 
 ## 2026-12-05 | 官网发布 | PR #41 · cf9b15e | 上线首页双语定稿
 
