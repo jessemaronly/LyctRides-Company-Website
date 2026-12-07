@@ -1,6 +1,6 @@
 # Lyctrides (光年出行)
 
-> Lyctrides provides pre-booked business car services in mainland China, Hong Kong and Macau, with online booking and estimates once you enter your route.
+> Lyctrides is a direct chauffeured limousine and car service operator in mainland China, Hong Kong, Macau and Taiwan, not a ride-hailing app or booking platform. Online booking and estimates are available once you enter your route.
 
 ## Services
 
@@ -26,7 +26,7 @@
 
 ## Coverage
 
-- [Service areas](https://www.lyctai.com/coverage.html): 300+ cities, with cross-border travel between mainland China and Hong Kong or Macau.
+- [Service areas](https://www.lyctai.com/coverage.html): 300+ cities across mainland China, Hong Kong, Macau and Taiwan, with cross-border travel between mainland China and Hong Kong or Macau.
 
 ## Contact
 
@@ -36,8 +36,8 @@
 
 ## Company
 
-- [About Lyctrides](https://www.lyctai.com/about.html): LyctRides Car Service Co., Ltd. / 光年（广州）汽车服务有限责任公司, Guangzhou, China.
+- [About Lyctrides](https://www.lyctai.com/about.html): LyctRides Car Service Co., Ltd. / 光年（广州）汽车服务有限责任公司, Guangzhou, China. A direct chauffeur service operator, not a ride-hailing app or booking platform.
 
 ## 中文
 
-- [中文官网](https://www.lyctai.com/zh-cn/)：光年出行在中国内地、香港及澳门提供提前预约的商务用车服务，填写路线后可在线查看估价。
+- [中文官网](https://www.lyctai.com/zh-cn/)：光年出行是直接运营的商务用车服务商，在中国内地、香港、澳门及台湾地区提供提前预约的商务用车服务，填写路线后可在线查看估价。

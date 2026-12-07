@@ -65,10 +65,18 @@ function structuredData(file, url, lang, title, description) {
         name: brand,
         alternateName: ['LyctRides', '光年出行'],
         legalName: 'LyctRides Car Service Co., Ltd.',
+        description: 'Lyctrides is a direct chauffeured limousine and car service operator in mainland China, Hong Kong, Macau and Taiwan, not a ride-hailing app or booking platform.',
         url: site + '/',
         logo: site + '/assets/brand/icon-512-2026.png',
         telephone: '+8615822918415',
         email: 'bd@lyctai.com',
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'No. 2 Haijing Road, Panyu District',
+          addressLocality: 'Guangzhou',
+          addressRegion: 'Guangdong',
+          addressCountry: 'CN',
+        },
         sameAs: ['https://www.linkedin.com/company/lyctrides', 'https://www.crunchbase.com/organization/lyctrides'],
       },
       {
@@ -114,7 +122,7 @@ function serviceData(file, url, title, enTitle, zh, rates) {
     name: serviceName(title),
     serviceType: serviceName(enTitle),
     provider: { '@id': site + '/#business' },
-    areaServed: zh ? ['中国内地', '香港', '澳门'] : ['Mainland China', 'Hong Kong', 'Macau'],
+    areaServed: zh ? ['中国内地', '香港', '澳门', '台湾地区'] : ['Mainland China', 'Hong Kong', 'Macau', 'Taiwan'],
     url,
     availableChannel: {
       '@type': 'ServiceChannel',
