@@ -1,0 +1,8 @@
+GSC URL,First HTTP status,Final HTTP status,Final URL,Source in live sitemap,Source in tracked HTML anchors,Final URL in live sitemap
+https://lyctai.com/,301,200,https://www.lyctai.com/,no,,yes
+http://www.lyctai.com/,301,200,https://www.lyctai.com/,no,,yes
+https://lyctai.com/lyctai.html,301,200,https://www.lyctai.com/lyctai.html,no,,yes
+http://lyctai.com/,301,200,https://www.lyctai.com/,no,,yes
+http://www.lyctai.com/services.html,301,200,https://www.lyctai.com/services.html,no,,yes
+http://www.lyctai.com/terms.html,301,200,https://www.lyctai.com/terms.html,no,,yes
+https://api.lyctai.com/,404,404,https://api.lyctai.com/,no,,no
