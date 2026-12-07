@@ -65,7 +65,7 @@ function structuredData(file, url, lang, title, description) {
         name: brand,
         alternateName: ['LyctRides', '光年出行'],
         legalName: 'LyctRides Car Service Co., Ltd.',
-        description: 'Lyctrides is a direct chauffeured limousine and car service operator in mainland China, Hong Kong, Macau and Taiwan, not a ride-hailing app or booking platform.',
+        description: 'Lyctrides is a direct chauffeur and car service operator across mainland China, Hong Kong, Macau and Taiwan, not a ride-hailing app or booking platform. Chauffeured limousine service is available in mainland China, Hong Kong and Macau.',
         url: site + '/',
         logo: site + '/assets/brand/icon-512-2026.png',
         telephone: '+8615822918415',
@@ -106,7 +106,7 @@ function structuredData(file, url, lang, title, description) {
   return graph;
 }
 
-function serviceData(file, url, title, enTitle, zh, rates) {
+function serviceData(file, url, title, enTitle, zh, rates, serviceType) {
   const bookingServices = {
     'services/airport.html': 'airport',
     'services/cityrides.html': 'city',
@@ -116,11 +116,12 @@ function serviceData(file, url, title, enTitle, zh, rates) {
   const path = bookingServices[file] ? `/book.html?service=${bookingServices[file]}` : '/contact.html';
   const serviceName = pageTitle => pageTitle.split(/[|｜]/, 1)[0].trim();
   const serviceUrl = site + (zh ? zhPrefix : '') + path;
+  const enService = serviceType || serviceName(enTitle);
   const service = {
     '@type': 'Service',
     '@id': url + '#service',
-    name: serviceName(title),
-    serviceType: serviceName(enTitle),
+    name: zh ? serviceName(title) : enService,
+    serviceType: enService,
     provider: { '@id': site + '/#business' },
     areaServed: zh ? ['中国内地', '香港', '澳门', '台湾地区'] : ['Mainland China', 'Hong Kong', 'Macau', 'Taiwan'],
     url,
@@ -303,7 +304,7 @@ function render(source, file, zh, { pages, prices, check, localizedPaths }) {
   source = fillPrices(source, outputFile, prices, check);
   const route = pagePath(file);
   const locale = zh ? 'zh-CN' : 'en';
-  const [enTitle, enDescription, zhTitle, zhDescription] = pages[file];
+  const [enTitle, enDescription, zhTitle, zhDescription, serviceType] = pages[file];
   const title = zh ? zhTitle : enTitle;
   const description = zh ? zhDescription : enDescription;
   const enUrl = site + route;
@@ -316,7 +317,7 @@ function render(source, file, zh, { pages, prices, check, localizedPaths }) {
   const faq = faqData(source, outputFile, url, zh, check);
   if (file.startsWith('services/')) {
     const rates = [...faq.priceTypes].map(type => prices.services[type]);
-    graph.push(serviceData(file, url, title, enTitle, zh, rates));
+    graph.push(serviceData(file, url, title, enTitle, zh, rates, serviceType));
   }
   if (faq.node) graph.push(faq.node);
   const parts = [

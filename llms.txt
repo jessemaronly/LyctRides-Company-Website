@@ -1,6 +1,6 @@
 # Lyctrides (光年出行)
 
-> Lyctrides is a direct chauffeured limousine and car service operator in mainland China, Hong Kong, Macau and Taiwan, not a ride-hailing app or booking platform. Online booking and estimates are available once you enter your route.
+> Lyctrides is a direct chauffeur and car service operator across mainland China, Hong Kong, Macau and Taiwan, not a ride-hailing app or booking platform. Chauffeured limousine service is available in mainland China, Hong Kong and Macau. Online booking and estimates are available once you enter your route.
 
 ## Services
 
@@ -24,7 +24,7 @@
 ## How to book
 
 - [Book a ride](https://www.lyctai.com/book.html): Enter your route and trip details to see vehicle options and an estimate. The concierge confirms the vehicle and final price.
-- [Enterprise accounts](https://www.lyctai.com/enterprise.html): Corporate bank transfer and consolidated monthly invoicing are available.
+- [Enterprise accounts](https://www.lyctai.com/enterprise.html): Monthly settlement, corporate bank transfer and consolidated monthly invoicing are available.
 - [Payment for individual travellers](https://www.lyctai.com/contact.html): The concierge explains the payment method when confirming the itinerary.
 
 ## Coverage
