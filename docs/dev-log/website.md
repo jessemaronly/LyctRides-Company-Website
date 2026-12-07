@@ -2,6 +2,14 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-07 | 修复 | PR #52 W3.7 复核修订 | 解决台账冲突、区分四区一般用车与三区 limousine 口径、补齐英文企业月结说明
+
+解决合并 `main`（`7b42a37`）后的 `docs/dev-log/website.md` 冲突并保留 `#51` 蓝金 favicon 及发布记录。将一般商务用车四区覆盖（中国内地、香港、澳门、台湾地区）与 `limousine` 三区范围（中国内地、香港、澳门）分开表述：更新 `scripts/sync-seo.js` 的 `Organization.description`、`scripts/llms-template.md` 摘要、`services.html` 英文首屏，并为 `services/airport.html` 与 `services/citytocity.html` 补充结构化 `Service` 通用英文类型字段（保留原 SEO 标题与四区 `areaServed`）。`contact.html` 英文企业付款 FAQ 与 `scripts/llms-template.md` 补写 `monthly settlement`（不写固定账期天数，保留个人付款句及中文原文），并通过 `sync:partials` 与 `sync:seo` 同步生成产物。记录：agy。
+
+## 2026-12-07 | 全站口径统一 W3.7 | aty/w3.7-site-facts | 对齐 site-facts.md，补充英文 limousine 与直接运营方陈述
+
+按 W3.7 施工单第一部分完成全站口径统一：台湾保留区域层、删除城市/机场代码/司机细节，中文统一「中国内地、香港、澳门及台湾地区」；删除账期天数（Net 30/60/90）、「80+ 计费字段」、100+ 车辆具体数字、公务机页直升机/机场及高铁贵宾厅/嘉佩乐/安缦与直升机案例；跨境提前预约改为建议 24 小时；司机语言统一为支持基础英语、英语司机按需安排、24 小时双语客服；英文补充 `limousine`（每页正文 ≤ 1 次、标题 ≤ 58 字符）；`about.html`、`contact.html` FAQ、`enterprise.html`、`services.html`、`llms.txt` 与 `Organization` 写入直接运营方定位及番禺总部地址。首页仅改第 10 点指定句及 `sync:seo` 生成的元信息与结构化数据，用户协议与隐私政策未动。`sync:partials`、`sync:seo`、`check:seo`、`test:seo`（9/9）及第 11 点全部排查通过，待 Codex 核实。记录：Antigravity。
+
 ## 2026-12-07 | 官网发布 | PR #51 · 8b92090 | 上线蓝金搜索图标并提交首页重抓取
 
 ECS 已运行 `8b92090`。48 个公网响应与发布提交逐字节一致，中英文首页均声明新版 96×96 PNG，图标返回 HTTP 200。Google Search Console 显示 `https://www.lyctai.com/` 已进入优先抓取队列，Bing IndexNow 对同一地址返回 HTTP 200。搜索结果随平台重新抓取更新。记录：Codex。
