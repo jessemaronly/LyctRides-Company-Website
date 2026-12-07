@@ -64,6 +64,10 @@ nginx 对静态资源分两档缓存（2026-07-21 起）：
 - localStorage key（跟后台共用）：`lyct-lang`
 - **不要混排**（不要在 `lang-en` 里塞中文，反之亦然）
 
+### 对外口径
+
+页面、`llms.txt`、结构化数据、页面标题和描述里的事实以 [`docs/site-facts.md`](docs/site-facts.md) 为准（用户 2026-12-07 逐条确认）。表里没有的承诺和数字不写，要加先找用户确认。
+
 ### 内容数据源
 
 - 新闻：`data/news.json` + API `/api/public/news`（双层 fallback）
@@ -95,6 +99,7 @@ API 后端在 `~/WorkPlace/lyctrides-platform/apps/api`。
 ## 🚫 不要做的事
 
 - ❌ 改首页 `index.html` 的正文文案：首页文案用户已确认（2026-12-04 重申「首页不要再动了」）。施工单不得把首页正文列入范围，除非用户明确要求。全站共用的导航、页脚模板和用户定的品牌名拼写 `Lyctrides` 不受此限
+  - 2026-12-07 用户放开一句：「Vetted bilingual chauffeurs…／…双语礼宾管家全程守候」按 `docs/site-facts.md` 的司机口径改写（施工单 W3.7 第 10 点给出原文），首页 `<title>` 和描述可以加 limousine、去掉「bilingual chauffeur」。其余正文仍冻结
   - 用户定稿的首屏副标题：英文 `Where technology elevates every mile. Executive chauffeur service across Greater China.`，中文 `LyctAI 智能护航，礼遇每一程出行。`；四个服务卡片的链接文字是 `Learn more / 了解更多`。PR #40 为了 SEO 改过这几处，用户 2026-12-05 要求改回，以后 SEO 也不要动
 - ❌ 把 Netlify 当作部署或预览来源：Netlify 早已停用（用户 2026-12-04 再次强调），PR 上 netlify[bot] 的评论和检查与官网无关，不要汇报，也不要据此判断上线状态。生产只看 ECS 与 lyctai.com
 - ❌ 使用 `DESIGN-TOKENS.md` 以外的颜色（旧的 `#0A0A0A` / `#FAFAF7` / `#C6A45C` 停用）；金色不做文字底色、不做按钮
