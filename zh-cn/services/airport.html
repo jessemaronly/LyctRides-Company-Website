@@ -80,7 +80,70 @@
       "availableChannel": {
         "@type": "ServiceChannel",
         "serviceUrl": "https://www.lyctai.com/zh-cn/book.html?service=airport"
+      },
+      "offers": {
+        "@type": "Offer",
+        "priceSpecification": {
+          "@type": "PriceSpecification",
+          "minPrice": 220,
+          "priceCurrency": "CNY"
+        },
+        "url": "https://www.lyctai.com/zh-cn/book.html?service=airport"
       }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.lyctai.com/zh-cn/services/airport.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "从广州白云机场去市区，怎么预约接机？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在官网预订页填写航班号与目的地提交预约，司机将在到达口举牌接机。接送机起价 ¥220（价格截至 2026 年 12 月）。填写路线后预订页会显示预估价，最终价格由客服确认。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "没有中国大陆手机号也能预订吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以直接在官网预订。手机号必填，可选择国际区号，邮箱选填。司机姓名、电话和车牌会在落地前通过微信、WhatsApp 或邮件发送。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如果航班延误了怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "我们会实时跟踪航班动态，早到或延误时自动调整接机时间，无需反复联系。通关与取行李的等候规则会在确认行程时说明。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "外籍或海外旅客怎么付款？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "提交预约时无需付款。客服确认最终价格后，留了邮箱的旅客会收到安全支付链接；未留邮箱的，客服会先联系您确认接收方式。企业客户支持对公转账并按月结算。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "企业用车可以月结并开具发票吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。企业客户支持按月汇总结算，可提供中国内地增值税发票及英文收据，方便财务报销入账。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "可以帮同事或来访客人代订接送机吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。在官网预订页下单时，可以分别填写预订人与实际乘车人的联系信息。"
+          }
+        }
+      ]
     }
   ]
 }
@@ -97,6 +160,8 @@
 <link rel="stylesheet" href="/assets/brand.css?v=20261204seo" />
 <link rel="stylesheet" href="/assets/tw.css?v=20261206" />
 <link rel="stylesheet" href="/assets/service-template.css?v=20261206b" />
+<link rel="stylesheet" href="/assets/airport-service.css" />
+<link rel="preload" as="image" href="/assets/img/airport-zeekr-009-arrivals-v1.jpg" fetchpriority="high" />
   <!-- AD:head -->
   <script defer src="/assets/ad-consent.js?v=2" data-version="2026-12"></script>
   <!-- AD:end-head -->
@@ -211,111 +276,120 @@
 </div>
 <!-- NAV:end -->
 
-<main id="main" class="ly-svc-main">
+<main id="main" class="ly-svc-main airport-page">
 
-  <!-- 1. HERO -->
-  <section class="ly-svc-hero">
-    <div class="ly-svc-hero__media" style="background-image:url('/images/10-service%20general.jpg')" aria-hidden="true"></div>
-    <div class="ly-svc-wrap ly-svc-hero__inner">
+  <!-- Airport transfer introduction and journey -->
+  <section class="airport-hero" aria-labelledby="airport-title">
+    <div class="airport-hero__copy">
       <nav aria-label="Breadcrumb">
         <ol class="ly-svc-breadcrumb">
-          <li><a href="/zh-cn/"><span class="lang-en">Home</span><span class="lang-cn">首页</span></a></li>
-          <li class="ly-svc-breadcrumb__sep" aria-hidden="true">›</li>
           <li><a href="/zh-cn/services.html"><span class="lang-en">Services</span><span class="lang-cn">服务</span></a></li>
           <li class="ly-svc-breadcrumb__sep" aria-hidden="true">›</li>
-          <li aria-current="page"><span class="lang-en">Airport Transfers</span><span class="lang-cn">机场接送</span></li>
+          <li aria-current="page"><span class="lang-en">Airport transfers</span><span class="lang-cn">机场接送</span></li>
         </ol>
       </nav>
-      <div class="ly-svc-hero__content">
-        <h1 class="ly-h1 ly-svc-hero__title">
-          <span class="lang-en">Private Airport Transfers.</span>
-          <span class="lang-cn">中国主要机场接送服务</span>
-        </h1>
-        <p class="ly-svc-hero__lead">
-          <span class="lang-en">Lyctrides provides pre-booked airport transfers in Guangzhou, Shenzhen, Hong Kong and 300+ cities, with flight tracking and English-speaking chauffeurs.</span>
-          <span class="lang-cn">覆盖广州、深圳、香港及 300+ 城市机场，支持航班跟踪、举牌接机、英语沟通与企业月结。</span>
-        </p>
-        <div class="ly-svc-hero__actions">
-          <a href="/zh-cn/book.html?service=airport" class="ly-btn ly-btn--primary">
-            <span class="lang-en">See prices &amp; book</span><span class="lang-cn">查看价格并预订</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
-        </div>
+      <h1 id="airport-title"><span class="lang-en">Private airport<br/>transfers.</span><span class="lang-cn">机场接送服务</span></h1>
+      <p><span class="lang-en">Airport pickup and drop-off in Guangzhou, Shenzhen, Hong Kong and 300+ cities. Flight tracking, name-board pickup and English-speaking chauffeurs.</span><span class="lang-cn">覆盖广州、深圳、香港等 300 多个城市，提供航班跟踪、举牌接机及双语司机服务。</span></p>
+      <a href="/zh-cn/book.html?service=airport" class="ly-btn ly-btn--primary airport-button">
+        <span class="lang-en">See prices &amp; book</span><span class="lang-cn">查看价格并预订</span>
+        <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#arrow"/></svg>
+      </a>
+    </div>
+    <div class="airport-hero__image">
+      <div class="airport-hero__scene">
+        <svg viewBox="0 0 1536 1024" aria-hidden="true" focusable="false">
+          <image href="/assets/img/airport-zeekr-009-arrivals-v1.jpg" width="1536" height="1024"/>
+          <image href="/assets/brand/nav-en-reverse.svg" width="46" height="8.56" opacity=".9" transform="matrix(1 .145 -.045 1 380 673.6)"/>
+        </svg>
       </div>
     </div>
   </section>
+  <div class="airport-highlights">
+    <ul class="ly-svc-wrap airport-highlights__list">
+      <li><svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#flight-tracking"/></svg> <span class="lang-en">Flight tracking</span><span class="lang-cn">航班跟踪</span></li>
+      <li><svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#name-board"/></svg> <span class="lang-en">Name-board pickup</span><span class="lang-cn">举牌接机</span></li>
+      <li><svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#luggage"/></svg> <span class="lang-en">Luggage assistance</span><span class="lang-cn">行李协助</span></li>
+    </ul>
+  </div>
 
-  <!-- 2. DIAGRAM: ARRIVAL TIMELINE -->
-  <section class="ly-svc-section" aria-labelledby="timeline-heading">
+  <section class="ly-svc-section airport-journey" aria-labelledby="timeline-heading">
     <div class="ly-svc-wrap">
-      <div class="ly-svc-section__head">
-        <h2 id="timeline-heading" class="ly-h2 ly-svc-section__title">
-          <span class="lang-en">From booking to arrivals.</span>
-          <span class="lang-cn">从预约到上车</span>
-        </h2>
-      </div>
-      <div class="ly-diagram-card">
-        <div class="ly-timeline">
-          <svg class="ly-timeline__svg" viewBox="0 0 1104 72" fill="none" aria-hidden="true">
-            <!-- Flight descent arc from step 3 to step 4 (arrivals) -->
-            <path d="M460 16 C560 16, 610 42, 680 48" stroke="currentColor" stroke-width="1.25" stroke-dasharray="3 4" stroke-opacity="0.45" />
-            <!-- Minimalist aircraft silhouette on the descent arc -->
-            <path d="M558 24 L570 29 L562 31 L557 35 L558 30 L552 28 L558 24 Z" fill="currentColor" fill-opacity="0.72" />
-            <!-- Main horizontal route rail -->
-            <line x1="12" y1="48" x2="1092" y2="48" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.22" />
-            <line x1="12" y1="48" x2="680" y2="48" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.85" />
-            <!-- Five vertical hairline ticks aligning with the 5 left-aligned columns -->
-            <line x1="12" y1="48" x2="12" y2="70" stroke="currentColor" stroke-width="1" stroke-opacity="0.32" />
-            <line x1="238" y1="48" x2="238" y2="70" stroke="currentColor" stroke-width="1" stroke-opacity="0.32" />
-            <line x1="464" y1="48" x2="464" y2="70" stroke="currentColor" stroke-width="1" stroke-opacity="0.32" />
-            <line x1="690" y1="48" x2="690" y2="70" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.65" />
-            <line x1="916" y1="48" x2="916" y2="70" stroke="currentColor" stroke-width="1" stroke-opacity="0.32" />
-            <!-- Nodes -->
-            <circle cx="12" cy="48" r="3.5" fill="var(--lyct-paper)" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="238" cy="48" r="3.5" fill="var(--lyct-paper)" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="464" cy="48" r="3.5" fill="var(--lyct-paper)" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="690" cy="48" r="4.5" fill="var(--lyct-gold)" />
-            <circle cx="916" cy="48" r="3.5" fill="currentColor" />
-          </svg>
-          <ol class="ly-timeline__steps">
-            <li class="ly-timeline__step">
-              <span class="ly-timeline__num">01</span>
-              <p class="ly-timeline__label">
-                <span class="lang-en">Book online</span>
-                <span class="lang-cn">在线预约</span>
-              </p>
-            </li>
-            <li class="ly-timeline__step">
-              <span class="ly-timeline__num">02</span>
-              <p class="ly-timeline__label">
-                <span class="lang-en">Fare confirmed, driver sent</span>
-                <span class="lang-cn">确认车价，行前发司机</span>
-              </p>
-            </li>
-            <li class="ly-timeline__step">
-              <span class="ly-timeline__num">03</span>
-              <p class="ly-timeline__label">
-                <span class="lang-en">Real-time flight tracking</span>
-                <span class="lang-cn">实时跟踪航班</span>
-              </p>
-            </li>
-            <li class="ly-timeline__step ly-timeline__step--highlight">
-              <span class="ly-timeline__num">04<span class="ly-timeline__dot" aria-hidden="true"></span></span>
-              <p class="ly-timeline__label">
-                <span class="lang-en">Name-board pickup at arrivals</span>
-                <span class="lang-cn">到达口举牌接机</span>
-              </p>
-            </li>
-            <li class="ly-timeline__step">
-              <span class="ly-timeline__num">05</span>
-              <p class="ly-timeline__label">
-                <span class="lang-en">Luggage loaded, direct ride</span>
-                <span class="lang-cn">帮拿行李上车</span>
-              </p>
-            </li>
-          </ol>
+      <fieldset class="airport-journey__switch">
+        <legend class="airport-sr"><span class="lang-en">Choose an airport transfer direction</span><span class="lang-cn">选择接机或送机流程</span></legend>
+        <input class="airport-sr" type="radio" id="airport-pickup" name="airport-direction" checked/>
+        <input class="airport-sr" type="radio" id="airport-dropoff" name="airport-direction"/>
+        <div class="airport-journey__head">
+          <h2 id="timeline-heading" class="ly-svc-section__title"><span class="lang-en">Your airport transfer</span><span class="lang-cn">接机与送机流程</span></h2>
+          <div class="airport-journey__options">
+            <label for="airport-pickup"><span class="lang-en">Airport pickup</span><span class="lang-cn">机场接机</span></label>
+            <label for="airport-dropoff"><span class="lang-en">Airport drop-off</span><span class="lang-cn">机场送机</span></label>
+          </div>
         </div>
-      </div>
+        <ol class="airport-route airport-route--pickup">
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#booking"/></svg>
+            <span class="airport-route__number" aria-hidden="true">01</span>
+            <h3><span class="lang-en">Book online</span><span class="lang-cn">在线预约</span></h3>
+            <p><span class="lang-en">Enter your flight number and destination.</span><span class="lang-cn">填写航班号和目的地。</span></p>
+          </li>
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#driver-details"/></svg>
+            <span class="airport-route__number" aria-hidden="true">02</span>
+            <h3><span class="lang-en">Get driver details</span><span class="lang-cn">确认司机信息</span></h3>
+            <p><span class="lang-en">We send your chauffeur’s phone and plate before arrival.</span><span class="lang-cn">落地前收到司机电话和车牌。</span></p>
+          </li>
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#flight-tracking"/></svg>
+            <span class="airport-route__number" aria-hidden="true">03</span>
+            <h3><span class="lang-en">We track your flight</span><span class="lang-cn">跟踪航班</span></h3>
+            <p><span class="lang-en">Pickup adjusts if your flight is early or delayed.</span><span class="lang-cn">航班早到或延误，接机时间随之调整。</span></p>
+          </li>
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#name-board"/></svg>
+            <span class="airport-route__number" aria-hidden="true">04</span>
+            <h3><span class="lang-en">Meet at arrivals</span><span class="lang-cn">到达口举牌</span></h3>
+            <p><span class="lang-en">Find your chauffeur holding a name board.</span><span class="lang-cn">在到达大厅认牌会合。</span></p>
+          </li>
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#luggage"/></svg>
+            <span class="airport-route__number" aria-hidden="true">05</span>
+            <h3><span class="lang-en">Get in and go</span><span class="lang-cn">上车出发</span></h3>
+            <p><span class="lang-en">Your chauffeur helps with luggage.</span><span class="lang-cn">司机协助搬运行李。</span></p>
+          </li>
+        </ol>
+        <ol class="airport-route airport-route--dropoff">
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#booking"/></svg>
+            <span class="airport-route__number" aria-hidden="true">01</span>
+            <h3><span class="lang-en">Book your ride</span><span class="lang-cn">预约送机</span></h3>
+            <p><span class="lang-en">Enter your pickup address and airport.</span><span class="lang-cn">填写上车地址和目的机场。</span></p>
+          </li>
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#driver-details"/></svg>
+            <span class="airport-route__number" aria-hidden="true">02</span>
+            <h3><span class="lang-en">Confirm your ride</span><span class="lang-cn">确认行程</span></h3>
+            <p><span class="lang-en">Review your vehicle and fare with our team.</span><span class="lang-cn">客服与您确认车型和价格。</span></p>
+          </li>
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#location"/></svg>
+            <span class="airport-route__number" aria-hidden="true">03</span>
+            <h3><span class="lang-en">Meet your chauffeur</span><span class="lang-cn">约定点上车</span></h3>
+            <p><span class="lang-en">Meet at the address you gave us.</span><span class="lang-cn">在约定地址与司机会合。</span></p>
+          </li>
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#car"/></svg>
+            <span class="airport-route__number" aria-hidden="true">04</span>
+            <h3><span class="lang-en">Ride to the airport</span><span class="lang-cn">专车送往机场</span></h3>
+            <p><span class="lang-en">Travel directly to your terminal.</span><span class="lang-cn">乘车直达出发航站楼。</span></p>
+          </li>
+          <li class="airport-route__step">
+            <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#terminal"/></svg>
+            <span class="airport-route__number" aria-hidden="true">05</span>
+            <h3><span class="lang-en">Arrive at departures</span><span class="lang-cn">抵达出发航站楼</span></h3>
+            <p><span class="lang-en">Collect your luggage and head to check-in.</span><span class="lang-cn">取好行李，前往值机。</span></p>
+          </li>
+        </ol>
+      </fieldset>
     </div>
   </section>
 
@@ -332,7 +406,7 @@
         <ul class="ly-inclusions">
           <li class="ly-inclusions__item">
             <span class="ly-inclusions__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#flight-tracking"/></svg>
             </span>
             <h3 class="ly-inclusions__title">
               <span class="lang-en">Flight tracking</span>
@@ -345,7 +419,7 @@
           </li>
           <li class="ly-inclusions__item">
             <span class="ly-inclusions__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="12" y1="16" x2="12" y2="21"/></svg>
+              <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#name-board"/></svg>
             </span>
             <h3 class="ly-inclusions__title">
               <span class="lang-en">Name-board pickup</span>
@@ -358,7 +432,7 @@
           </li>
           <li class="ly-inclusions__item">
             <span class="ly-inclusions__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#waiting"/></svg>
             </span>
             <h3 class="ly-inclusions__title">
               <span class="lang-en">Post-landing waiting</span>
@@ -371,7 +445,7 @@
           </li>
           <li class="ly-inclusions__item">
             <span class="ly-inclusions__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#driver-details"/></svg>
             </span>
             <h3 class="ly-inclusions__title">
               <span class="lang-en">Driver details ahead</span>
@@ -384,7 +458,7 @@
           </li>
           <li class="ly-inclusions__item">
             <span class="ly-inclusions__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#cabin"/></svg>
             </span>
             <h3 class="ly-inclusions__title">
               <span class="lang-en">Cabin essentials</span>
@@ -405,7 +479,7 @@
     <div class="ly-svc-wrap">
       <div class="ly-svc-section__head">
         <h2 id="vehicles-heading" class="ly-h2 ly-svc-section__title">
-          <span class="lang-en">Vehicles.</span>
+          <span class="lang-en">Choose your vehicle.</span>
           <span class="lang-cn">车型选择</span>
         </h2>
       </div>
@@ -419,16 +493,16 @@
           </div>
           <div class="ly-fleet-card__body">
             <h3 class="ly-fleet-card__name">
-              <span class="lang-en">Mercedes-Benz E-Class</span>
+              <span class="lang-en">Mercedes-Benz <span class="airport-model">E-Class</span></span>
               <span class="lang-cn">奔驰 E 级</span>
             </h3>
             <div class="ly-fleet-card__specs">
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#passenger"/></svg>
                 <span class="lang-en">4 pax</span><span class="lang-cn">4 客</span>
               </span>
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#luggage"/></svg>
                 <span class="lang-en">4 lugg</span><span class="lang-cn">4 行李</span>
               </span>
             </div>
@@ -443,16 +517,16 @@
           </div>
           <div class="ly-fleet-card__body">
             <h3 class="ly-fleet-card__name">
-              <span class="lang-en">Mercedes-Benz S-Class</span>
+              <span class="lang-en">Mercedes-Benz <span class="airport-model">S-Class</span></span>
               <span class="lang-cn">奔驰 S 级</span>
             </h3>
             <div class="ly-fleet-card__specs">
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#passenger"/></svg>
                 <span class="lang-en">4 pax</span><span class="lang-cn">4 客</span>
               </span>
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#luggage"/></svg>
                 <span class="lang-en">4 lugg</span><span class="lang-cn">4 行李</span>
               </span>
             </div>
@@ -467,16 +541,16 @@
           </div>
           <div class="ly-fleet-card__body">
             <h3 class="ly-fleet-card__name">
-              <span class="lang-en">Mercedes-Benz V-Class</span>
+              <span class="lang-en">Mercedes-Benz <span class="airport-model">V-Class</span></span>
               <span class="lang-cn">奔驰 V 级</span>
             </h3>
             <div class="ly-fleet-card__specs">
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#passenger"/></svg>
                 <span class="lang-en">6 pax</span><span class="lang-cn">6 客</span>
               </span>
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#luggage"/></svg>
                 <span class="lang-en">6 lugg</span><span class="lang-cn">6 行李</span>
               </span>
             </div>
@@ -497,11 +571,11 @@
             </h3>
             <div class="ly-fleet-card__specs">
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#passenger"/></svg>
                 <span class="lang-en">5 pax</span><span class="lang-cn">5 客</span>
               </span>
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#luggage"/></svg>
                 <span class="lang-en">6 lugg</span><span class="lang-cn">6 行李</span>
               </span>
             </div>
@@ -521,11 +595,11 @@
             </h3>
             <div class="ly-fleet-card__specs">
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#passenger"/></svg>
                 <span class="lang-en">6 pax</span><span class="lang-cn">6 客</span>
               </span>
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#luggage"/></svg>
                 <span class="lang-en">4 lugg</span><span class="lang-cn">4 行李</span>
               </span>
             </div>
@@ -545,7 +619,7 @@
             </h3>
             <div class="ly-fleet-card__specs">
               <span class="ly-fleet-card__spec">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#passenger"/></svg>
                 <span class="lang-en">19–23 pax</span><span class="lang-cn">19–23 客</span>
               </span>
             </div>
@@ -564,6 +638,7 @@
             <span class="lang-en">Coverage.</span>
             <span class="lang-cn">覆盖范围</span>
           </h2>
+          <div class="airport-coverage-icon"><svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#location"/></svg></div>
         </div>
         <div class="ly-coverage-list">
           <div class="ly-coverage-row">
@@ -646,7 +721,7 @@
       <div class="ly-svc-split">
         <div class="ly-svc-split__lead">
           <h2 id="faq-heading" class="ly-h2 ly-svc-section__title">
-            <span class="lang-en">Frequently asked questions.</span>
+            <span class="lang-en">Good to know.</span>
             <span class="lang-cn">常见问题</span>
           </h2>
         </div>
@@ -676,7 +751,7 @@
             </summary>
             <div class="faq-body">
               <span class="lang-en">No Chinese number is required. Book directly on our website with a mobile number from any country or region; adding an email address is optional. Driver details are sent via WhatsApp, WeChat, or email before arrival.</span>
-              <span class="lang-cn">可以，直接在官网预订页下单即可。填写联系方式时可选择国际区号输入手机号，也可以留邮箱；司机姓名、电话和车牌会在落地前通过微信、WhatsApp 或邮件发送。</span>
+              <span class="lang-cn">可以直接在官网预订。手机号必填，可选择国际区号，邮箱选填。司机姓名、电话和车牌会在落地前通过微信、WhatsApp 或邮件发送。</span>
             </div>
           </details>
 
@@ -738,8 +813,12 @@
         </div>
       </div>
 
-      <div id="contact" class="ly-svc-cta">
-        <h2 class="ly-h2 ly-svc-cta__title">
+    </div>
+  </section>
+
+  <section id="contact" class="airport-booking" aria-labelledby="airport-booking-title">
+    <div class="ly-svc-wrap ly-svc-cta airport-booking__inner">
+        <h2 id="airport-booking-title" class="ly-h2 ly-svc-cta__title">
           <span class="lang-en">Book your airport transfer.</span>
           <span class="lang-cn">预订机场接送</span>
         </h2>
@@ -749,7 +828,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
           <a href="tel:+8615822918415" data-support-chat class="ly-svc-cta__contact">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <img data-support-icon hidden alt="" width="18" height="18"/>
             <span data-support-name><span class="lang-en">Call the concierge</span><span class="lang-cn">联系 24 小时客服</span></span>
           </a>
           <a href="mailto:bd@lyctai.com" class="ly-svc-cta__contact">
@@ -757,7 +836,6 @@
             <span>bd@lyctai.com</span>
           </a>
         </div>
-      </div>
     </div>
   </section>
 

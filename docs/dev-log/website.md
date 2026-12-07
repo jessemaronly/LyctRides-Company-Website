@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-07 | 官网发布准备 | PR #47、#48 | 整合机场接送改版和双语 SEO
+
+纳入用户验收通过的机场页，保留极氪 009 主图及车牌标识、接送机流程和双语问答。用 #47 的脚本同步双语页面、起价、FAQPage 与 Service 报价。预约手机号必填、邮箱选填，两个语言版本使用同一业务口径。记录：Codex。
+
 ## 2026-12-06 | 服务页样板 W3.0 | aty/w3.0-airport-template | 重建机场接送样板页并更新 DESIGN-TOKENS
 
 按 W3.0 施工单更新 `DESIGN-TOKENS.md`（第 4 节标题字数规则、第 5 节内容区间距 80–96px/56–64px、第 7 节新增时间线/示意图卡片/服务包含图标格/车型展示条/原生 FAQ 折叠 5 个组件），新增 `assets/service-template.css` 并重建 `services/airport.html`（由 `sync:seo` 生成 `zh-cn/services/airport.html`）：6 区块结构、内联 SVG 接机时间线（双语 HTML 标注）、5 项服务包含、6 款现成实车图、覆盖范围与 3 项相关服务、6 条默认折叠原生 FAQ（起价使用 `data-price-from="AIRPORT_TRANSFER"` 与 `data-price-as-of` 标记，无手写金额、无未确认运营数字）。清零旧色值与旧字体，正文英文 137 词（不含 H1 134 词）、中文 225 字（不含 H1 215 字）。待 W3.6 合并后 rebase 重跑 `sync:seo` 与 `test:seo`。记录：Antigravity。
