@@ -2,9 +2,41 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-07 | 官网发布 | PR #50、#53 | 合并官网口径表和 UTF-8 运维记录
+
+两项 PR 只涉及文档。合并台账时保留 #50 的口径确认、#53 的编码修复和主线已有的发布记录。记录：Codex。
+
 ## 2026-12-07 | 官网运维 | W3.7 A | 修正 llms.txt 响应编码
 
 备份 ECS 官网 nginx 配置后，仅在官网 server 块新增 `charset utf-8;`，配置检查通过后重载。公网响应头、浏览器中文和 ¥、首页与爬虫入口均已验证。备份路径见 INFRA.md。记录：Codex。
+
+## 2026-12-07 | 官网发布 | PR #54 · f9ba91e | 上线 W3.7 的 7 处小修
+
+锁定 `4caa8a5` 审核后 squash 合并。双语页面重新生成后无差异，`check:seo` 和 SEO 测试（9/9）通过。ECS 通过 `/root/deploy-website.sh` 从 `0958608` 更新至 `f9ba91e`。10 个改动页面及中英文首页共 12 个公网响应均返回 HTTP 200，正文与发布提交逐字节一致。脚本的裸域探针返回 301，已用 ECS 本机 www HTTPS 与公网 www 复核。记录：Codex。
+
+## 2026-12-07 | 验收 | PR #54 · 4caa8a5 | W3.7 发布后 7 处小修验收通过
+
+7 处逐条核对都已改对：公务机页编号 § 02–§ 06 连续；车型页描述补了冠词；联系页 FAQ 改成「直接向我们预订，中间没有平台」；`holding.html` 不再写双语司机；企业卡片改回口径表内的月结；「覆盖北京南」；「送往机场」。`sync:partials --check`、`sync:seo`（无新差异）、`check:seo`、`test:seo` 9/9 通过，改动只在这 7 处和生成的中文页。记录：Claude。
+
+## 2026-12-07 | 验收 | PR #52 · e5484e1 | W3.7 口径验收：主体通过，7 处小修待补
+
+`sync:partials --check`、`sync:seo`（无新差异）、`check:seo`、`test:seo` 9/9 通过。W3.7 第 11 点禁词全清：台湾城市与机场代码、`大陆、香港`、账期天数、80+、直升机、嘉佩乐、安缦、同行名、48 小时。首页只改第 10 点那句加生成的标题、描述和结构化数据。limousine 英文正文每页至多 1 次，中文页面文字里没有。认可复核修订把 limousine 限定在内地、香港、澳门三地（用户原话），一般用车仍写四地。发布后待补 7 处：① `services/privatejet.html` 删案例后小节编号从 § 05 跳到 § 07；② `vehicles.html` 描述缺冠词（Compare the Lyctrides limousine fleet…）；③ `contact.html` 新 FAQ「With no platform in the middle」与「平台也通过我们安排用车」打架，改成直接向我们预订时没有中间平台；④ `holding.html:320` 仍写司机双语（noindex 页，但可公开访问）；⑤ `services.html` 企业卡片新增的「tailored trip reporting / 企业行程明细报表」不在 site-facts 表内；⑥ `privatejet` 中文「覆北京南」漏字；⑦ `services/airport.html`「专车送往机场」用了「专车」（W3.0 遗留）。云端会话的代理不放行 lyctai.com，线上响应头没能从这里复核，以 Codex 记录为准。记录：Claude。
+
+## 2026-12-07 | SEO | PR #52 · 0958608 | 提交 W3.7 发布后的抓取请求
+
+`npm run indexnow` 执行一次，站点地图内 48 个网址获 HTTP 200。按发布差异与 canonical 核对，Search Console 的目标为 30 个网页（中英文各 15 个）。Google 已将英文首页 `/` 和英文机场接送页 `/services/airport.html` 加入优先抓取队列；中文机场接送页及中文首页提交时均提示超出当日配额。仍有 28 个待提交（中文 15 个、英文 13 个）。余下双语路径为 `/services.html`、`/services/citytocity.html`、`/contact.html`、`/coverage.html`、`/about.html`、`/enterprise.html`、`/vehicles.html`、`/services/airport-rail.html`、`/services/cityrides.html`、`/services/hourly.html`、`/services/events.html`、`/services/longterm.html`、`/services/privatejet.html`，中文网址使用 `/zh-cn` 前缀。记录：Codex。
+
+## 2026-12-07 | 官网发布 | PR #52 · 0958608 | 上线 W3.7 双语服务口径
+
+用户确认双语预览后，锁定 `e5484e1` 通过 9 项 SEO 测试并 squash 合并。ECS 执行 `/root/deploy-website.sh`，静态站从 `8b92090` 更新至 `0958608`。49 个公网响应返回 200，内容与发布提交逐字节一致。实际浏览器核对中英文机场页的结构化数据，以及联系页展开后的企业月结、对公转账和按月统一开票说明。部署脚本读裸域得到 301，已用 ECS 本机 www HTTPS 与公网 www 直接复核标题。记录：Codex。
+
+## 2026-12-07 | 修复 | PR #52 W3.7 复核修订 | 解决台账冲突、区分四区一般用车与三区 limousine 口径、补齐英文企业月结说明
+
+解决合并 `main`（`7b42a37`）后的 `docs/dev-log/website.md` 冲突并保留 `#51` 蓝金 favicon 及发布记录。将一般商务用车四区覆盖（中国内地、香港、澳门、台湾地区）与 `limousine` 三区范围（中国内地、香港、澳门）分开表述：更新 `scripts/sync-seo.js` 的 `Organization.description`、`scripts/llms-template.md` 摘要、`services.html` 英文首屏，并为 `services/airport.html` 与 `services/citytocity.html` 补充结构化 `Service` 通用英文类型字段（保留原 SEO 标题与四区 `areaServed`）。`contact.html` 英文企业付款 FAQ 与 `scripts/llms-template.md` 补写 `monthly settlement`（不写固定账期天数，保留个人付款句及中文原文），并通过 `sync:partials` 与 `sync:seo` 同步生成产物。记录：agy。
+
+## 2026-12-07 | 全站口径统一 W3.7 | aty/w3.7-site-facts | 对齐 site-facts.md，补充英文 limousine 与直接运营方陈述
+
+按 W3.7 施工单第一部分完成全站口径统一：台湾保留区域层、删除城市/机场代码/司机细节，中文统一「中国内地、香港、澳门及台湾地区」；删除账期天数（Net 30/60/90）、「80+ 计费字段」、100+ 车辆具体数字、公务机页直升机/机场及高铁贵宾厅/嘉佩乐/安缦与直升机案例；跨境提前预约改为建议 24 小时；司机语言统一为支持基础英语、英语司机按需安排、24 小时双语客服；英文补充 `limousine`（每页正文 ≤ 1 次、标题 ≤ 58 字符）；`about.html`、`contact.html` FAQ、`enterprise.html`、`services.html`、`llms.txt` 与 `Organization` 写入直接运营方定位及番禺总部地址。首页仅改第 10 点指定句及 `sync:seo` 生成的元信息与结构化数据，用户协议与隐私政策未动。`sync:partials`、`sync:seo`、`check:seo`、`test:seo`（9/9）及第 11 点全部排查通过，待 Codex 核实。记录：Antigravity。
 
 ## 2026-12-07 | 官网发布 | PR #51 · 8b92090 | 上线蓝金搜索图标并提交首页重抓取
 
@@ -25,6 +57,21 @@ ECS 已运行 `8b92090`。48 个公网响应与发布提交逐字节一致，中
 ## 2026-12-06 | 服务页样板 W3.0 | aty/w3.0-airport-template | 重建机场接送样板页并更新 DESIGN-TOKENS
 
 按 W3.0 施工单更新 `DESIGN-TOKENS.md`（第 4 节标题字数规则、第 5 节内容区间距 80–96px/56–64px、第 7 节新增时间线/示意图卡片/服务包含图标格/车型展示条/原生 FAQ 折叠 5 个组件），新增 `assets/service-template.css` 并重建 `services/airport.html`（由 `sync:seo` 生成 `zh-cn/services/airport.html`）：6 区块结构、内联 SVG 接机时间线（双语 HTML 标注）、5 项服务包含、6 款现成实车图、覆盖范围与 3 项相关服务、6 条默认折叠原生 FAQ（起价使用 `data-price-from="AIRPORT_TRANSFER"` 与 `data-price-as-of` 标记，无手写金额、无未确认运营数字）。清零旧色值与旧字体，正文英文 137 词（不含 H1 134 词）、中文 225 字（不含 H1 215 字）。待 W3.6 合并后 rebase 重跑 `sync:seo` 与 `test:seo`。记录：Antigravity。
+
+## 2026-12-07 | 口径 | docs/site-facts.md · W3.7 | 用户逐条确认官网对外事实，派工统一口径
+
+用户看过 Codex 的 SEO/GEO 基线（PR #49）后，逐条确认了全站给搜索引擎和 AI 读的事实，写成 `docs/site-facts.md`：
+- 台湾保留在 4 个区域里，但不写台湾的城市、机场和司机细节；
+- 不写账期天数，不写「80+ 计费字段」；
+- 司机都支持基础英语，英语司机按需安排，24 小时中英文客服；
+- 跨境建议提前 24 小时预约；
+- 活动用车写成「可同时调度数百辆车」；
+- 公务机页删直升机和各城市贵宾厅，删嘉佩乐、安缦；
+- 总部办公地址是番禺海景路 2 号；
+- 英文全站加 limousine；
+- 定位写成「直接运营方，不是打车软件，也不是预订平台」，不点名同行，不写「车都是自己的」。
+
+首页只放开「双语礼宾管家」那一句和 `<title>`、描述。施工单 W3.7：Antigravity 施工，Codex 核实；Codex 另在 ECS 的 nginx 给 `llms.txt` 加 UTF-8（用户同意）。记录：Claude
 
 ## 2026-12-06 | 复验 | PR #48 · 4455f83 | W3.0 机场样板页 3 处意见已改，验收通过
 
