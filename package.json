@@ -8,6 +8,7 @@
     "sync:partials": "node scripts/sync-partials.js",
     "sync:seo": "node scripts/sync-seo.js",
     "check:seo": "node scripts/sync-seo.js --check",
+    "test:seo": "node --test scripts/test-sync-seo.js",
     "fetch:prices": "node scripts/fetch-price-from.js",
     "indexnow": "node scripts/indexnow.js"
   },
