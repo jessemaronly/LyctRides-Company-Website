@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Sync partials/nav.html and partials/footer.html into the published site pages below.
+ * Sync shared head tags, navigation and footer into the public site pages below.
  * Idempotent: running twice produces zero diff.
  * Usage: node scripts/sync-partials.js [--check]
  */
@@ -46,6 +46,7 @@ const PAGES = [
 
 const NAV_BLOCK = `<!-- NAV:start -->\n${NAV_HTML}\n<!-- NAV:end -->`;
 const FOOTER_BLOCK = `<!-- FOOTER:start -->\n${FOOTER_HTML}\n<!-- FOOTER:end -->`;
+const FAVICON_LINK = '<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-color-96-20261207.png" />';
 
 const check = process.argv.includes('--check');
 const sourceOverrides = new Map();
@@ -54,6 +55,7 @@ for (const [relPath, pageKey, overHero] of PAGES) {
   const filePath = path.join(ROOT, relPath);
   const orig = fs.readFileSync(filePath, 'utf8');
   let html = orig;
+  html = html.replace(/^([ \t]*)<link rel="icon"[^>]*>(?:\n[ \t]*<link rel="icon"[^>]*>)*/gm, `$1${FAVICON_LINK}`);
   html = html.replace(/\/assets\/lyct-events\.js\?v=[\w-]+/g, '/assets/lyct-events.js?v=20261203consent');
   const adHead = [
     '<!-- AD:head -->',

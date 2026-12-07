@@ -2,6 +2,30 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-07 | SEO | PR #52 · 0958608 | 提交 W3.7 发布后的抓取请求
+
+`npm run indexnow` 执行一次，站点地图内 48 个网址获 HTTP 200。按发布差异与 canonical 核对，Search Console 的目标为 30 个网页（中英文各 15 个）。Google 已将英文首页 `/` 和英文机场接送页 `/services/airport.html` 加入优先抓取队列；中文机场接送页及中文首页提交时均提示超出当日配额。仍有 28 个待提交（中文 15 个、英文 13 个）。余下双语路径为 `/services.html`、`/services/citytocity.html`、`/contact.html`、`/coverage.html`、`/about.html`、`/enterprise.html`、`/vehicles.html`、`/services/airport-rail.html`、`/services/cityrides.html`、`/services/hourly.html`、`/services/events.html`、`/services/longterm.html`、`/services/privatejet.html`，中文网址使用 `/zh-cn` 前缀。记录：Codex。
+
+## 2026-12-07 | 官网发布 | PR #52 · 0958608 | 上线 W3.7 双语服务口径
+
+用户确认双语预览后，锁定 `e5484e1` 通过 9 项 SEO 测试并 squash 合并。ECS 执行 `/root/deploy-website.sh`，静态站从 `8b92090` 更新至 `0958608`。49 个公网响应返回 200，内容与发布提交逐字节一致。实际浏览器核对中英文机场页的结构化数据，以及联系页展开后的企业月结、对公转账和按月统一开票说明。部署脚本读裸域得到 301，已用 ECS 本机 www HTTPS 与公网 www 直接复核标题。记录：Codex。
+
+## 2026-12-07 | 修复 | PR #52 W3.7 复核修订 | 解决台账冲突、区分四区一般用车与三区 limousine 口径、补齐英文企业月结说明
+
+解决合并 `main`（`7b42a37`）后的 `docs/dev-log/website.md` 冲突并保留 `#51` 蓝金 favicon 及发布记录。将一般商务用车四区覆盖（中国内地、香港、澳门、台湾地区）与 `limousine` 三区范围（中国内地、香港、澳门）分开表述：更新 `scripts/sync-seo.js` 的 `Organization.description`、`scripts/llms-template.md` 摘要、`services.html` 英文首屏，并为 `services/airport.html` 与 `services/citytocity.html` 补充结构化 `Service` 通用英文类型字段（保留原 SEO 标题与四区 `areaServed`）。`contact.html` 英文企业付款 FAQ 与 `scripts/llms-template.md` 补写 `monthly settlement`（不写固定账期天数，保留个人付款句及中文原文），并通过 `sync:partials` 与 `sync:seo` 同步生成产物。记录：agy。
+
+## 2026-12-07 | 全站口径统一 W3.7 | aty/w3.7-site-facts | 对齐 site-facts.md，补充英文 limousine 与直接运营方陈述
+
+按 W3.7 施工单第一部分完成全站口径统一：台湾保留区域层、删除城市/机场代码/司机细节，中文统一「中国内地、香港、澳门及台湾地区」；删除账期天数（Net 30/60/90）、「80+ 计费字段」、100+ 车辆具体数字、公务机页直升机/机场及高铁贵宾厅/嘉佩乐/安缦与直升机案例；跨境提前预约改为建议 24 小时；司机语言统一为支持基础英语、英语司机按需安排、24 小时双语客服；英文补充 `limousine`（每页正文 ≤ 1 次、标题 ≤ 58 字符）；`about.html`、`contact.html` FAQ、`enterprise.html`、`services.html`、`llms.txt` 与 `Organization` 写入直接运营方定位及番禺总部地址。首页仅改第 10 点指定句及 `sync:seo` 生成的元信息与结构化数据，用户协议与隐私政策未动。`sync:partials`、`sync:seo`、`check:seo`、`test:seo`（9/9）及第 11 点全部排查通过，待 Codex 核实。记录：Antigravity。
+
+## 2026-12-07 | 官网发布 | PR #51 · 8b92090 | 上线蓝金搜索图标并提交首页重抓取
+
+ECS 已运行 `8b92090`。48 个公网响应与发布提交逐字节一致，中英文首页均声明新版 96×96 PNG，图标返回 HTTP 200。Google Search Console 显示 `https://www.lyctai.com/` 已进入优先抓取队列，Bing IndexNow 对同一地址返回 HTTP 200。搜索结果随平台重新抓取更新。记录：Codex。
+
+## 2026-12-07 | SEO | 搜索结果图标 | 统一使用蓝金品牌图形
+
+使用 2026 品牌包的「图形-彩色」生成 96×96 PNG，统一中英文官网的 favicon 声明。新文件使用独立 URL，发布后可提交首页重抓取。记录：Codex。
+
 ## 2026-12-07 | 官网发布 | PR #45–#48 · d11c281 | 上线机场接送页和双语结构化数据
 
 先合并 #47 的 FAQ 与起价脚本，再合并 #45、#46 的文档和归档，最后合并 #48 的用户确认稿。SEO 9 项、预约 59 项、埋点 18 项检查通过。通过 `/root/deploy-website.sh` 将 ECS 更新至 `d11c281`，58 个公网页面与资源逐字节一致。中英文各 6 条问答和 ¥220 起价已核对，实测语言切换、问答展开和预约入口。两份 Search Console CSV 原样归档，官网直接访问对应路径返回 HTTP 403。IndexNow 已接收 48 个网址（HTTP 200）。记录：Codex。
