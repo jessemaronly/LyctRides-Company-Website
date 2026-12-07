@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-07 | SEO | PR #52 · 0958608 | 提交 W3.7 发布后的抓取请求
+
+`npm run indexnow` 执行一次，站点地图内 48 个网址获 HTTP 200。按发布差异与 canonical 核对，Search Console 的目标为 30 个网页（中英文各 15 个）。Google 已将英文首页 `/` 和英文机场接送页 `/services/airport.html` 加入优先抓取队列；中文机场接送页及中文首页提交时均提示超出当日配额。仍有 28 个待提交（中文 15 个、英文 13 个）。余下双语路径为 `/services.html`、`/services/citytocity.html`、`/contact.html`、`/coverage.html`、`/about.html`、`/enterprise.html`、`/vehicles.html`、`/services/airport-rail.html`、`/services/cityrides.html`、`/services/hourly.html`、`/services/events.html`、`/services/longterm.html`、`/services/privatejet.html`，中文网址使用 `/zh-cn` 前缀。记录：Codex。
+
 ## 2026-12-07 | 官网发布 | PR #52 · 0958608 | 上线 W3.7 双语服务口径
 
 用户确认双语预览后，锁定 `e5484e1` 通过 9 项 SEO 测试并 squash 合并。ECS 执行 `/root/deploy-website.sh`，静态站从 `8b92090` 更新至 `0958608`。49 个公网响应返回 200，内容与发布提交逐字节一致。实际浏览器核对中英文机场页的结构化数据，以及联系页展开后的企业月结、对公转账和按月统一开票说明。部署脚本读裸域得到 301，已用 ECS 本机 www HTTPS 与公网 www 直接复核标题。记录：Codex。
