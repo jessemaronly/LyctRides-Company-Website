@@ -69,6 +69,10 @@ ssh lyctrides
 - `/scripts/`（含 deploy-website.sh）
 - `/preview-all.html`
 
+### 官网文本编码
+
+2026-12-07 在 ECS 的 `/etc/nginx/conf.d/lyctai.conf` 第 9 行为 `lyctai.com www.lyctai.com` 的 `server` 块新增 `charset utf-8;`。改动前备份至 `/etc/nginx/conf.d/lyctai.conf.bak-20261207`。`nginx -t` 通过后执行 `systemctl reload nginx`。公网 `/llms.txt` 返回 `Content-Type: text/plain; charset=utf-8`，浏览器绕开旧缓存刷新后显示中文与 ¥ 正常。首页、`/robots.txt` 和 `/sitemap.xml` 均返回 200。
+
 ### 关键 systemd 服务
 
 ```bash

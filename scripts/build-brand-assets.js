@@ -5,6 +5,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const sharp = require('sharp');
 const { optimize } = require('svgo');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -75,3 +76,16 @@ for (const [srcRel, dstRel] of COPIES) {
   fs.copyFileSync(srcPath, dstPath);
   console.log(`COPY ${dstRel} (${fs.statSync(dstPath).size}B)`);
 }
+
+const searchIcon = path.join(OUT, 'favicon-color-96-20261207.png');
+const paper = '#F5F3EE';
+sharp(path.join(OUT, 'symbol-color.svg'), { density: 192 })
+  .resize(72, 72, { fit: 'contain', background: paper })
+  .extend({ top: 12, right: 12, bottom: 12, left: 12, background: paper })
+  .flatten({ background: paper })
+  .toFile(searchIcon)
+  .then(({ width, height }) => console.log(`GENERATE ${path.relative(ROOT, searchIcon)} (${width}x${height})`))
+  .catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });

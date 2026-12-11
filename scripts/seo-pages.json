@@ -1,9 +1,9 @@
 {
   "index.html": [
-    "Lyctrides | Chauffeur Service in Greater China",
-    "Book a bilingual chauffeur with Lyctrides for airport transfers, city rides, private car hire and Hong Kong or Macau cross-border travel.",
+    "Lyctrides | Chauffeur & Limousine Service in Greater China",
+    "Book a chauffeur or limousine with Lyctrides for airport transfers, city rides, private car hire and Hong Kong or Macau cross-border travel.",
     "光年出行｜大中华区商务用车与机场接送",
-    "光年出行提供大中华区双语商务用车。在线预约机场接送、市内专车、包车与港澳跨境接送。"
+    "光年出行提供大中华区双语商务用车。在线预约机场接送、市内用车、包车与港澳跨境接送。"
   ],
   "book.html": [
     "Book a Ride | Lyctrides",
@@ -12,22 +12,22 @@
     "在线预订光年出行机场接送、市内用车或包车。填写行程，查看车型与报价，再提交预约。"
   ],
   "services.html": [
-    "Chauffeur Services in Greater China | Lyctrides",
+    "Chauffeur & Limousine Services in China | Lyctrides",
     "Explore Lyctrides airport transfers, city rides, private car hire, cross-border journeys, long-term chauffeur service and event transport.",
     "用车服务｜光年出行",
     "查看光年出行的机场接送、市内用车、商务包车、港澳跨境、长包车与活动用车服务。"
   ],
   "coverage.html": [
     "Service Areas and Cities | Lyctrides",
-    "Find Lyctrides chauffeur service across mainland China, Hong Kong and Macau. Explore covered cities, major airports and regional routes.",
+    "Find Lyctrides chauffeur service across mainland China, Hong Kong, Macau and Taiwan. Explore covered cities, major airports and regional routes.",
     "服务城市与区域｜光年出行",
-    "查询光年出行在中国内地、香港及澳门覆盖的城市、主要机场和出行线路。"
+    "查询光年出行在中国内地、香港、澳门及台湾地区覆盖的城市、主要机场和出行线路。"
   ],
   "vehicles.html": [
     "Fleet & Chauffeurs | Lyctrides",
-    "Compare Lyctrides sedans, executive MPVs and minibuses, and learn what to expect from your chauffeur.",
+    "Compare the Lyctrides limousine fleet of sedans, executive MPVs and minibuses, and learn what to expect from your chauffeur.",
     "车型与司机｜光年出行",
-    "查看光年出行的商务轿车、豪华轿车、商务 MPV 和中巴，了解各类车型与双语司机服务。"
+    "查看光年出行的商务轿车、豪华轿车、商务 MPV 和中巴，了解各类车型与司机服务标准。"
   ],
   "enterprise.html": [
     "Corporate Travel & Chauffeur Services | Lyctrides",
@@ -66,10 +66,11 @@
     "通过电话、邮箱或官网表单联系光年出行，咨询机场接送、企业用车或定制行程。"
   ],
   "services/airport.html": [
-    "Private Airport Transfers in China | Lyctrides",
+    "Airport Transfers & Limousine Service in China | Lyctrides",
     "Arrange a private airport transfer with flight tracking and meet-and-greet. Lyctrides serves Beijing, Shanghai, Guangzhou, Shenzhen and more.",
     "机场接送与接送机预约｜光年出行",
-    "预约广州白云、深圳宝安、北京首都与大兴、上海浦东与虹桥等机场的接送机服务，支持航班跟踪及举牌接机。"
+    "预约广州白云、深圳宝安、北京首都与大兴、上海浦东与虹桥等机场的接送机服务，支持航班跟踪及举牌接机。",
+    "Airport Transfers"
   ],
   "services/airport-rail.html": [
     "Airport & High-Speed Rail Concierge | Lyctrides",
@@ -79,39 +80,40 @@
   ],
   "services/hourly.html": [
     "Hourly & Full-Day Chauffeur Hire in China | Lyctrides",
-    "Hire a bilingual chauffeur for a few hours or a full day in China. Set your own route for business meetings, visits or a multi-stop day trip.",
+    "Book chauffeured limousine hire by the hour or day in China. Set your own route for business meetings, visits or a multi-stop day trip.",
     "按小时包车与半日、全日用车｜光年出行",
-    "预约按小时计费的双语包车，支持半日、全日、多站点和自定路线，适合商务拜访及入境旅行。"
+    "预约按小时计费的商务包车，支持半日、全日、多站点和自定路线，适合商务拜访及入境旅行。"
   ],
   "services/cityrides.html": [
     "City Rides & Point-to-Point Transfers | Lyctrides",
-    "Arrange a private point-to-point ride in the city between meetings, offices, hotels and other stops with Lyctrides.",
+    "Arrange a private limousine service in the city between meetings, offices, hotels and other stops with Lyctrides.",
     "市内点对点用车｜光年出行",
     "提前预约市内点对点用车，在酒店、办公室、会场等地点之间安排商务接送。"
   ],
   "services/citytocity.html": [
-    "Hong Kong–Shenzhen & Macau Cross-Border Transfers | Lyctrides",
-    "Arrange door-to-door cross-border car service between Hong Kong and Shenzhen or between Macau and mainland China with a bilingual chauffeur.",
+    "Hong Kong–China Cross-Border Limousine | Lyctrides",
+    "Arrange door-to-door cross-border limousine and car service between Hong Kong, Macau and mainland China with dual-plate vehicles.",
     "香港深圳及珠澳跨境用车｜光年出行",
-    "预约香港与深圳、澳门与内地之间的门到门跨境用车，了解常用口岸线路与预订所需资料。"
+    "预约香港与深圳、澳门与内地之间的门到门跨境用车，了解常用口岸线路与预订所需资料。",
+    "Intercity & Cross-Border Transfers"
   ],
   "services/longterm.html": [
     "Long-Term Chauffeur & Car Hire in China | Lyctrides",
     "Arrange an annual chauffeur and vehicle contract in China for executives or expat families, with monthly or quarterly billing.",
     "外籍高管与家庭长包车｜光年出行",
-    "为在华高管与外籍家庭安排按年签约的双语长包车，配备相对固定的车辆与司机。"
+    "为在华高管与外籍家庭安排按年签约的长期包车，配备相对固定的车辆与司机。"
   ],
   "services/events.html": [
     "Corporate Event Transportation | Lyctrides",
-    "Arrange cars, bilingual chauffeurs and on-site support for trade shows, conferences, roadshows and other corporate events.",
+    "Arrange cars, chauffeurs and on-site support for trade shows, conferences, roadshows and other corporate events.",
     "会展与商务活动用车｜光年出行",
-    "为展会、峰会、路演等商务活动安排多车接驳、双语司机与现场支持。"
+    "为展会、峰会、路演等商务活动安排多车接驳、专业司机与现场支持。"
   ],
   "services/privatejet.html": [
     "Private Jet Booking & Travel Concierge | Lyctrides",
-    "Contact Lyctrides to arrange private jet booking alongside airport lounges, hotels, rail and ground transfers for executive travel.",
+    "Contact Lyctrides to arrange private jet booking alongside hotels, rail and ground transfers for executive travel.",
     "公务机预订与出行安排｜光年出行",
-    "咨询公务机预订，同步安排贵宾室、酒店、高铁及地面接送等商务出行服务。"
+    "咨询公务机预订，同步安排高端酒店、高铁及地面接送等商务出行服务。"
   ],
   "privacy.html": [
     "Privacy Policy | Lyctrides",
