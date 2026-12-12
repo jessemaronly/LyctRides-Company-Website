@@ -44,7 +44,7 @@ function switchLink(html, target, zh) {
   );
 }
 
-function structuredData(file, url, lang, title, description) {
+function structuredData(file, url, lang, title, description, shortName) {
   const cn = lang === 'zh-CN';
   const org = { '@id': site + '/#business' };
   const page = {
@@ -99,14 +99,14 @@ function structuredData(file, url, lang, title, description) {
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: cn ? '首页' : 'Home', item: routePrefix + '/' },
         { '@type': 'ListItem', position: 2, name: cn ? '用车服务' : 'Services', item: routePrefix + '/services.html' },
-        { '@type': 'ListItem', position: 3, name: title.split(cn ? '｜' : ' | ')[0], item: url },
+        { '@type': 'ListItem', position: 3, name: shortName ?? title.split(cn ? '｜' : ' | ')[0], item: url },
       ],
     });
   }
   return graph;
 }
 
-function serviceData(file, url, title, enTitle, zh, rates, serviceType) {
+function serviceData(file, url, title, enTitle, zh, rates, serviceType, shortName, description) {
   const bookingServices = {
     'services/airport.html': 'airport',
     'services/cityrides.html': 'city',
@@ -120,7 +120,8 @@ function serviceData(file, url, title, enTitle, zh, rates, serviceType) {
   const service = {
     '@type': 'Service',
     '@id': url + '#service',
-    name: zh ? serviceName(title) : enService,
+    name: shortName ?? (zh ? serviceName(title) : enService),
+    ...(description === undefined ? {} : { description }),
     serviceType: enService,
     provider: { '@id': site + '/#business' },
     areaServed: zh ? ['中国内地', '香港', '澳门', '台湾地区'] : ['Mainland China', 'Hong Kong', 'Macau', 'Taiwan'],
@@ -304,20 +305,22 @@ function render(source, file, zh, { pages, prices, check, localizedPaths }) {
   source = fillPrices(source, outputFile, prices, check);
   const route = pagePath(file);
   const locale = zh ? 'zh-CN' : 'en';
-  const [enTitle, enDescription, zhTitle, zhDescription, serviceType] = pages[file];
+  const [enTitle, enDescription, zhTitle, zhDescription, serviceType, options = {}] = pages[file];
   const title = zh ? zhTitle : enTitle;
   const description = zh ? zhDescription : enDescription;
+  const shortName = options.shortName?.[locale];
   const enUrl = site + route;
   const zhUrl = site + zhPrefix + route;
   const url = zh ? zhUrl : enUrl;
   const image = site + '/assets/brand/og-2026.jpg';
   const meta = (name, value, type = 'name') => `<meta ${type}="${name}" content="${escapeHtml(value)}" />`;
   const alternate = (code, href) => `<link rel="alternate" hreflang="${code}" href="${href}" />`;
-  const graph = structuredData(file, url, locale, title, description);
+  const graph = structuredData(file, url, locale, title, description, shortName);
   const faq = faqData(source, outputFile, url, zh, check);
   if (file.startsWith('services/')) {
     const rates = [...faq.priceTypes].map(type => prices.services[type]);
-    graph.push(serviceData(file, url, title, enTitle, zh, rates, serviceType));
+    graph.push(serviceData(file, url, title, enTitle, zh, rates, serviceType, shortName,
+      options.includeServiceDescription ? description : undefined));
   }
   if (faq.node) graph.push(faq.node);
   const parts = [

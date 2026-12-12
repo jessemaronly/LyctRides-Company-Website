@@ -91,11 +91,18 @@
     "提前预约市内点对点用车，在酒店、办公室、会场等地点之间安排商务接送。"
   ],
   "services/citytocity.html": [
-    "Hong Kong–China Cross-Border Limousine | Lyctrides",
-    "Check fares for Hong Kong to Shenzhen or Guangzhou, Macau border transfers and mainland intercity car services. Book door-to-door.",
-    "港深港穗及澳门跨境用车｜光年出行",
-    "预约香港往返深圳、广州的双牌车接送，查询澳门跨境和内地跨城路线报价，了解过关流程与预订要求。",
-    "Intercity & Cross-Border Transfers"
+    "Hong Kong Cross-Border & City-to-City Chauffeur | Lyctrides",
+    "Book a chauffeur between Hong Kong and Shenzhen or Guangzhou, between Macau and Hong Kong or Shenzhen, or between mainland cities. Get a quote by address and pickup time.",
+    "港深港穗跨境与城际专车｜光年出行",
+    "预约香港往返深圳、广州及澳门往返香港、深圳的跨境专车，也可预约内地城际用车。按具体地址和用车时间报价。",
+    "Hong Kong Cross-Border & City-to-City Chauffeur",
+    {
+      "shortName": {
+        "en": "Cross-border and city-to-city chauffeur",
+        "zh-CN": "跨境与城际专车"
+      },
+      "includeServiceDescription": true
+    }
   ],
   "services/longterm.html": [
     "Long-Term Chauffeur & Car Hire in China | Lyctrides",

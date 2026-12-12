@@ -202,6 +202,7 @@
     options = options || {};
     var onPhoto = Boolean(options.onPhoto);
     var initial = options.initial || null;
+    var preferredVehicle = initial && initial.preferredVehicle || null;
     var rules = { minLeadHours: 2, suggestedLeadHours: 4 };
 
     var def = defaultBjDateTime(4);
@@ -1260,6 +1261,7 @@
           var next = btn.getAttribute('data-tab');
           if (next === state.tab) return;
           state.tab = next;
+          preferredVehicle = null;
           state.guideField = '';
           state.openPanel = null;
           state.feedback = '';
@@ -1271,6 +1273,7 @@
             var dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
             var target = tabBtns[(idx + dir + tabBtns.length) % tabBtns.length];
             state.tab = target.getAttribute('data-tab');
+            preferredVehicle = null;
             state.guideField = '';
             state.openPanel = null;
             render();
@@ -1704,6 +1707,7 @@
         dest: destObj,
         direction: isIntercity ? state.direction : 'ONE_WAY',
         returnTime: returnIso,
+        preferredVehicle: preferredVehicle,
       };
 
       var tabStorageAvailable = true;

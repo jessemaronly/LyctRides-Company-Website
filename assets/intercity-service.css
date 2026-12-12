@@ -80,7 +80,7 @@ html[lang^="zh"] .intercity-hero__copy h1 {
   background: var(--lyct-white);
 }
 
-.intercity-route h3 {
+.intercity-route :is(h3, h4) {
   margin: 0;
   color: var(--lyct-navy);
   font-family: var(--font-display);
@@ -88,7 +88,7 @@ html[lang^="zh"] .intercity-hero__copy h1 {
   line-height: 1.1;
 }
 
-html[lang^="zh"] .intercity-route h3 {
+html[lang^="zh"] .intercity-route :is(h3, h4) {
   font-family: var(--font-cjk-serif);
 }
 
@@ -135,6 +135,19 @@ html[lang^="zh"] .intercity-route h3 {
 
 .intercity-other .ly-coverage-row__text p {
   margin: 0 0 8px;
+}
+
+.intercity-other .ly-link-more + .ly-link-more { margin-left: 24px; }
+.intercity-fleet--two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 820px; }
+.intercity-fleet--two .ly-fleet-card__body p { color: var(--lyct-muted); line-height: 1.55; }
+.intercity-compact-fleet img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: contain; }
+.intercity-compact-fleet .ly-fleet-card { display: grid; gap: 8px; padding: 16px; }
+.intercity-compact-fleet .ly-fleet-card > span { color: var(--lyct-muted); font-size: 14px; }
+.intercity-compact-fleet .ly-fleet-card > a { color: var(--lyct-navy); font-size: 14px; text-decoration: underline; }
+
+@media (max-width: 620px) {
+  .intercity-fleet--two { grid-template-columns: 1fr; }
+  .intercity-other .ly-link-more + .ly-link-more { display: block; margin: 8px 0 0; }
 }
 
 .intercity-icon {
