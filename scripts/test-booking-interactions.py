@@ -280,6 +280,38 @@ class BookingInteractions(unittest.TestCase):
                     if subtype:
                         expect(p.locator(subtype)).to_have_attribute('aria-checked', 'true')
 
+    def test_cross_border_landing_page_localizes_faq_and_prefills_booking_cities(self):
+        page = self.page
+        for prefix, locale, route, origin, dest in (
+            ('', 'en', 'hong-kong-shenzhen', 'Hong Kong', 'Shenzhen'),
+            ('/zh-cn', 'zh-CN', 'guangzhou-hong-kong', '广州', '香港'),
+        ):
+            with self.subTest(locale=locale):
+                page.set_viewport_size({'width': 320, 'height': 700})
+                page.goto(self.base + prefix + '/services/citytocity.html')
+                expect(page.locator('html')).to_have_attribute('lang', locale)
+                self.assertTrue(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+                expect(page.locator('.intercity-directions a')).to_have_count(4)
+                regional_routes = page.locator('.intercity-other')
+                expect(regional_routes).to_contain_text('Zhuhai' if locale == 'en' else '珠海')
+                expect(regional_routes).to_contain_text('Shanghai' if locale == 'en' else '上海')
+                expect(regional_routes.locator('a[href$="route=macau-guangzhou"]')).to_be_visible()
+                faq = page.locator('.faq-item')
+                expect(faq).to_have_count(6)
+                expect(page.locator('.faq-item[open]')).to_have_count(0)
+                faq.nth(3).locator('summary').click()
+                expect(faq.nth(3).locator('.faq-body')).to_contain_text('24 hours' if locale == 'en' else '24 小时')
+                graph = json.loads(page.locator('script[type="application/ld+json"]').text_content())['@graph']
+                self.assertEqual(len(next(item for item in graph if item['@type'] == 'FAQPage')['mainEntity']), 6)
+                self.assertNotIn('offers', next(item for item in graph if item['@type'] == 'Service'))
+                page.locator(f'.intercity-directions a[href$="route={route}"]').click()
+                expect(page).to_have_url(re.compile(rf'/book\.html\?service=intercity&route={route}$'))
+                expect(page.locator('[data-charter-type=INTERCITY_TRIP]')).to_have_attribute('aria-checked', 'true', timeout=15000)
+                expect(page.locator('[data-picker=origin] button')).to_have_text(origin, timeout=10000)
+                expect(page.locator('[data-picker=dest] button')).to_have_text(dest, timeout=10000)
+                expect(page.locator('[data-addr-input=origin]')).to_have_value('')
+                expect(page.locator('[data-addr-input=dest]')).to_have_value('')
+
     def test_contact_preselects_service_in_both_languages(self):
         p = self.page
         select = p.locator('#cf-service')

@@ -263,7 +263,8 @@
   <script defer src="/assets/booking/widget.js?v=20261212tapfocus"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      var service = new URLSearchParams(location.search).get('service');
+      var params = new URLSearchParams(location.search);
+      var service = params.get('service');
       var orderType = {
         airport: 'AIRPORT_PICKUP',
         city: 'CITY_TRIP',
@@ -271,6 +272,20 @@
         intercity: 'INTERCITY_TRIP'
       }[service];
       var initial = typeof orderType === 'string' ? { orderType: orderType } : null;
+      if (service === 'intercity') {
+        var routes = new Map([
+          ['hong-kong-shenzhen', ['香港', '深圳']],
+          ['shenzhen-hong-kong', ['深圳', '香港']],
+          ['hong-kong-guangzhou', ['香港', '广州']],
+          ['guangzhou-hong-kong', ['广州', '香港']],
+          ['macau-guangzhou', ['澳门', '广州']]
+        ]);
+        var cities = routes.get(params.get('route'));
+        if (cities) {
+          initial.origin = { city: cities[0] };
+          initial.dest = { city: cities[1] };
+        }
+      }
       LyctBookingWidget.mount(document.getElementById('public-booking-widget'), { initial: initial });
     });
   </script>
