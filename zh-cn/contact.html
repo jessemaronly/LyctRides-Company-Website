@@ -65,7 +65,7 @@
           "name": "支持哪些付款方式？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "企业客户可月结，支持对公转账和按月统一开票。个人旅客的付款方式由客服在确认行程时告知。"
+            "text": "企业客户可月结，支持对公转账和按月统一开票。个人旅客在行程结束后会收到客服通过邮件发送的付款链接。"
           }
         },
         {
@@ -727,10 +727,10 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond-500-italic-latin-2026.woff2" crossorigin />
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/albert-sans-400-latin-2026.woff2" crossorigin />
-<link rel="stylesheet" href="/assets/brand.css?v=20261204seo" />
+<link rel="stylesheet" href="/assets/brand.css?v=20261212glass" />
   <link rel="stylesheet" href="/assets/tw.css?v=20261130" />
   <!-- AD:head -->
-  <script defer src="/assets/ad-consent.js?v=2" data-version="2026-12"></script>
+  <script defer src="/assets/ad-consent.js?v=2" data-version="2026-12.1"></script>
   <!-- AD:end-head -->
 </head>
 <body data-page="contact">
@@ -1049,8 +1049,8 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
             </span>
           </summary>
           <div class="faq-body">
-            <span class="lang-en">For enterprise accounts, we support monthly settlement, corporate bank transfer, and consolidated monthly invoicing. For individual travellers, our team confirms the payment method when confirming your itinerary.</span>
-            <span class="lang-cn">企业客户可月结，支持对公转账和按月统一开票。个人旅客的付款方式由客服在确认行程时告知。</span>
+            <span class="lang-en">For enterprise accounts, we support monthly settlement, corporate bank transfer, and consolidated monthly invoicing. For individual travellers, our concierge emails a payment link after the trip.</span>
+            <span class="lang-cn">企业客户可月结，支持对公转账和按月统一开票。个人旅客在行程结束后会收到客服通过邮件发送的付款链接。</span>
           </div>
         </details>
 
@@ -1421,7 +1421,7 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
           var cn = '咨询已收到' + (data.leadNo ? '（' + data.leadNo + '）' : '') + '。我们将在 1 个工作小时内回复您。';
           showMsg(lang === 'zh-CN' ? cn : en, true);
           // 只在后端确认收到线索后上报——提交失败会走 catch，不会误计转化
-          if (window.LyctTracking) window.LyctTracking.reportLeadForm(data);
+          if (!payload.hpField.trim() && window.LyctTracking) window.LyctTracking.reportLeadForm(data);
           form.reset();
         })
         .catch(function(err) {
@@ -1456,7 +1456,7 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
   })();
 </script>
 
-  <script defer src="/assets/lyct-events.js"></script>
+  <script defer src="/assets/lyct-events.js?v=20261212payment"></script>
 
   <script defer src="/assets/premium-motion.js?v=20260721"></script>
   <script defer src="/assets/brand-nav.js?v=20261204seo"></script>

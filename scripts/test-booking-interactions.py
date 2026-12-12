@@ -55,6 +55,19 @@ class BookingInteractions(unittest.TestCase):
         self.page.context.route(GOOGLE_REQUEST, intercept)
         return requests
 
+    def hold_quote_until_released(self):
+        def hold_quote(route):
+            response = route.fetch()
+            route.fulfill(response=response, body=response.text() + """
+              const quote = LyctBookingApi.quote.bind(LyctBookingApi);
+              LyctBookingApi.quote = async body => {
+                const pending = quote(body);
+                await new Promise(resolve => window.releaseQuote = resolve);
+                return pending;
+              };
+            """)
+        self.page.route("**/assets/booking/api.js*", hold_quote)
+
     def submit_city_ride(self):
         p = self.page
         p.locator('[data-tab=city]').click()
@@ -538,6 +551,7 @@ class BookingInteractions(unittest.TestCase):
                 p.locator("html").evaluate("(el, lang) => { el.lang = lang; }", lang)
                 address = p.locator("[data-addr-input=dest]")
                 address.tap()
+                expect(address).to_be_focused()
                 p.evaluate("""() => {
                   Object.defineProperties(visualViewport, {
                     height: {configurable: true, value: 340},
@@ -671,36 +685,53 @@ class BookingInteractions(unittest.TestCase):
         p.evaluate("document.fonts.ready")
         bar = p.locator(".bw-glass-bar")
         bar.evaluate("el => Promise.allSettled(el.getAnimations().map(animation => animation.finished))")
+        # Sample the real Web Animation on its timeline so a slow browser
+        # cannot skip the intermediate layouts we need to verify.
+        bar.evaluate("""el => {
+          const animate = el.animate.bind(el);
+          el.animate = (...args) => {
+            const motion = animate(...args);
+            motion.pause();
+            motion.currentTime = 0;
+            el.bookingMotion = motion;
+            return motion;
+          };
+        }""")
         start = bar.bounding_box()
         for opening in (True, False):
-            p.evaluate("""() => {
-              window.motionFrames = [];
-              document.addEventListener('click', () => {
-                const start = performance.now();
-                function record(now) {
-                  const r = document.querySelector('.bw-glass-bar').getBoundingClientRect();
-                  motionFrames.push([r.top, r.bottom, window.scrollY]);
-                  if (now - start < 850) requestAnimationFrame(record);
-                  else window.motionDone = true;
-                }
-                window.motionDone = false;
-                requestAnimationFrame(record);
-              }, {capture: true, once: true});
-            }""")
+            bar.evaluate("el => { delete el.bookingMotion; }")
             if opening:
                 field.click()
             else:
                 p.mouse.click(3, 400)
-            p.wait_for_function("window.motionDone === true")
-            frames = p.evaluate("motionFrames")
+            frames = bar.evaluate("""async el => {
+              const motion = el.bookingMotion;
+              if (!motion) throw new Error('The booking form did not start an animation');
+              await motion.ready;
+              const finished = new Promise(resolve => motion.addEventListener('finish', resolve, {once: true}));
+              const duration = motion.effect.getTiming().duration;
+              const frames = Array.from({ length: 9 }, (_, frame) => {
+                motion.currentTime = duration * frame / 8;
+                const rect = el.getBoundingClientRect();
+                return [rect.top, rect.bottom, window.scrollY];
+              });
+              motion.finish();
+              await finished;
+              return frames;
+            }""")
             tops = [frame[0] for frame in frames]
             self.assertGreater(len({round(y) for y in tops}), 3)
+            self.assertEqual(tops, sorted(tops, reverse=opening))
             self.assertTrue(all(top >= -1 and bottom <= 783 and scroll == 0 for top, bottom, scroll in frames))
+            settled = bar.bounding_box()
+            self.assertAlmostEqual(settled["y"], tops[-1], delta=1)
+            self.assertLessEqual(settled["y"] + settled["height"], 783)
+            self.assertEqual(p.evaluate("window.scrollY"), 0)
             if opening:
                 self.assertLess(tops[-1], start["y"] - 10)
             else:
                 self.assertAlmostEqual(tops[-1], start["y"], delta=1)
-                self.assertAlmostEqual(bar.bounding_box()["height"], start["height"], delta=1)
+                self.assertAlmostEqual(settled["height"], start["height"], delta=1)
 
     def test_booking_types_keep_the_same_bounds(self):
         p = self.page
@@ -813,8 +844,10 @@ class BookingInteractions(unittest.TestCase):
                 else:
                     expect(urgent).to_have_count(0)
 
-    def test_private_booking_transport_and_shared_mock_link(self):
+    def test_private_booking_transport_and_shared_link(self):
         p = self.page
+        reference = 'WEB202612120001'
+        trip_token = 'S' * 64
         records, navigations, frames = [], [], []
         # Offline CI exercises the actual page config with a deterministic tag transport.
         # Set LYCT_TEST_GOOGLE_TAG to a downloaded gtag.js to exercise the vendor build.
@@ -859,14 +892,20 @@ class BookingInteractions(unittest.TestCase):
         for field in ("consentTerms", "consentPrivacy"):
             p.locator(f'[data-f={field}]').check()
         expect(p.locator('#bk-pphone')).to_have_value("138 2345 6789")
+        p.route('**/api/public/website-bookings', lambda route: route.fulfill(json={
+            'bookingNo': reference, 'viewToken': trip_token, 'total': 480, 'currency': 'CNY',
+        }))
+        p.evaluate("history.replaceState(null, '', '/booking.html?mock=off')")
         p.locator('#bk-submit-form [type=submit]').click()
         expect(p.locator('.bk-confirmed')).to_be_visible(timeout=10000)
         event = p.evaluate("dataLayer.find(row=>row.event==='lyct_bookingSubmit')")
         self.assertEqual(set(event) - {"gtm.uniqueEventId"}, {"event","transaction_id"})
-        self.assertTrue(event["transaction_id"].startswith("WEB"))
+        self.assertEqual(event['transaction_id'], reference)
+        p.evaluate('(bookingNo) => LyctTracking.reportBookingSubmit({bookingNo})', reference)
+        self.assertEqual(p.evaluate("dataLayer.filter(row=>row.event==='lyct_bookingSubmit').length"), 1)
         trip_href = p.get_by_role("link", name="View my trip").get_attribute("href")
         shared = urljoin(p.url, trip_href)
-        self.assertEqual(len(urlsplit(shared).fragment), 64)
+        self.assertEqual(urlsplit(shared).fragment, trip_token)
         self.assertTrue(any("/gtag/js?" in url for url, _, _ in records))
         self.assertTrue(any("/gtag/js?" not in url for url, _, _ in records))
         # Share to a separate browser profile that already permits advertising.
@@ -876,6 +915,10 @@ class BookingInteractions(unittest.TestCase):
         ]})
         self.addCleanup(other.close)
         other.route(GOOGLE_REQUEST, capture)
+        other.route('**/api/public/website-bookings/trip', lambda route: route.fulfill(json={
+            'bookingNo': reference, 'state': 'RECEIVED', 'orderType': 'CITY_TRIP',
+            'useTime': draft['useTime'], 'originCity': '广州', 'originAddress': 'Private Station 711',
+        }))
         other.goto(shared)
         expect(other.get_by_role("heading", name="Request received")).to_be_visible()
         expect(other.locator('.trip-ref')).to_have_text(event["transaction_id"])
@@ -888,6 +931,17 @@ class BookingInteractions(unittest.TestCase):
         for private in markers:
             self.assertNotIn(private, observed)
         print(f"Privacy capture: {len(records)} Google requests inspected; no private markers.")
+
+    def test_local_booking_preview_does_not_emit_ads_lead(self):
+        p = self.page
+        self.watch_google()
+        p.goto(self.base + '/privacy.html#advertising')
+        with p.expect_request(GOOGLE_REQUEST):
+            p.locator('[data-ad-choice=granted]').click()
+        p.goto(self.base + '/?mock=ok')
+        self.submit_city_ride()
+        self.assertTrue(p.evaluate("window.dataLayer.some(row => row[0] === 'config')"))
+        self.assertFalse(p.evaluate("window.dataLayer.some(row => row.event === 'lyct_bookingSubmit')"))
 
     def test_legacy_link_is_clean_before_measurement(self):
         p = self.page
@@ -1284,6 +1338,98 @@ class BookingInteractions(unittest.TestCase):
     def test_slow_token(self):
         self.check_submission("slow_token")
 
+    def open_platform_pricing(self, order_type, quote, dest_city=None):
+        page = self.page
+        origin = {"city": "香港", "address": "Hong Kong pickup", "lat": 22.29, "lng": 114.17}
+        dest = {"city": dest_city, "address": "Shenzhen drop-off", "lat": 22.54, "lng": 114.06} if dest_city else None
+        draft = {"orderType": order_type, "origin": origin, "dest": dest, "direction": "ONE_WAY",
+                 "useTime": (datetime.now(timezone.utc) + timedelta(days=2)).isoformat()}
+        page.add_init_script("""(() => {
+          if (!sessionStorage.getItem('lyct-booking-draft')) sessionStorage.setItem('lyct-booking-draft', %s);
+          if (!localStorage.getItem('lyct-lang')) localStorage.setItem('lyct-lang', 'en');
+        })()""" % json.dumps(json.dumps(draft)))
+        page.route("**/api/public/leads/form-token", lambda route: route.fulfill(json={"token": "fixture-token"}))
+        page.route("**/api/public/website-bookings/quote", lambda route: route.fulfill(
+            json={"vehicles": quote(route.request.post_data_json), "minLeadHours": 2}))
+        submitted = []
+        def submit(route):
+            payload = route.request.post_data_json
+            submitted.append(payload)
+            route.fulfill(json={"bookingNo": "WEB202612120001", "total": payload["displayedTotal"], "currency": "CNY"})
+        page.route("**/api/public/website-bookings", submit)
+        page.goto(self.base + "/booking.html")
+        expect(page.locator('.bk-stage')).to_be_visible()
+        return submitted
+
+    def submit_platform_pricing(self):
+        page = self.page
+        page.locator('#bk-pname').fill('Demo Passenger')
+        page.locator('#bk-pemail').fill('travel@example.com')
+        page.locator('#bk-pphone').fill('13800138000')
+        for field in ('consentTerms', 'consentPrivacy'):
+            page.locator(f'[data-f={field}]').check()
+        page.locator('#bk-submit-form [type=submit]').click()
+        expect(page.locator('.bk-confirmed')).to_be_visible(timeout=10000)
+
+    def test_cross_border_pricing_policy_is_localized_on_selection_and_receipt(self):
+        page = self.page
+        def quote(body):
+            return [{"vehicleType": "BUSINESS_MPV_7", "name": "商务 MPV" if body["lang"] == "cn" else "Business MPV",
+                     "maxPassengers": 6, "maxLuggage": 4, "status": "ok", "total": 1250, "currency": "CNY",
+                     "feeLines": [], "borderNote": True, "feesExcluded": ["PARKING"],
+                     "crossBorderShortLead": True, "crossBorderMinLeadWorkdays": 3,
+                     "feeNote": {"zh": "费用说明由客服确认", "en": "Route policy <b>supplied by pricing</b>"}}]
+        self.open_platform_pricing("INTERCITY_TRIP", quote, "深圳")
+        expect(page.get_by_text('Pickup is less than 3 working days away.', exact=False)).to_be_visible()
+        expect(page.locator('.bk-stage-price-val')).to_have_text('¥1,250')
+        expect(page.locator('#bk-charter-hours')).to_have_count(0)
+        drawer = page.locator('.bk-fee-drawer')
+        drawer.locator('summary').click()
+        expect(drawer).to_contain_text('Route policy <b>supplied by pricing</b>')
+        expect(drawer.locator('b')).to_have_count(0)
+        expect(drawer).to_contain_text('Parking fees excluded')
+        expect(drawer).to_contain_text('Border crossing fees excluded')
+        expect(drawer).not_to_contain_text('Tolls')
+        expect(drawer).not_to_contain_text('manual quote')
+        self.submit_platform_pricing()
+        receipt = page.locator('.bk-confirmed')
+        expect(receipt).to_contain_text('Pickup is less than 3 working days away.')
+        expect(receipt).to_contain_text('Route policy <b>supplied by pricing</b>')
+        page.evaluate("localStorage.setItem('lyct-lang', 'zh-CN')")
+        page.reload()
+        expect(receipt).to_contain_text('距出发不足 3 个工作日，需客服确认。')
+        expect(receipt).to_contain_text('费用说明由客服确认')
+
+    def test_hkmo_charter_duration_requotes_and_submits_the_selected_hours(self):
+        page = self.page
+        quoted = []
+        def quote(body):
+            quoted.append(body)
+            hours = body.get("charterHours", 4)
+            total = {4: 740, 11: 2015}[hours]
+            return [{"vehicleType": "BUSINESS_MPV_7", "name": "Business MPV", "maxPassengers": 6, "maxLuggage": 4,
+                     "status": "ok", "total": total, "currency": "CNY", "hkmoCharterPricingActive": True,
+                     "charterHours": hours, "charterServiceType": "CHARTER_FULL_DAY" if hours >= 8 else "CHARTER_HALF_DAY",
+                     "feeLines": [{"kind": "charter", "amount": total, "param": {"type": "charter", "hours": hours}}],
+                     "crossBorderShortLead": False, "crossBorderMinLeadWorkdays": 2, "borderNote": False}]
+        submitted = self.open_platform_pricing("HALF_DAY_CHARTER", quote)
+        duration = page.get_by_label('Charter duration')
+        expect(duration).to_have_value('4')
+        expect(duration.locator('option')).to_have_count(21)
+        expect(page.locator('.bk-stage-price-val')).to_have_text('¥740')
+        duration.select_option('11')
+        expect(page.locator('.bk-stage-price-val')).to_have_text('¥2,015')
+        expect(page.locator('.bk-top-pills')).to_contain_text('Hourly charter · 11 hours')
+        page.reload()
+        expect(duration).to_have_value('11')
+        expect(page.locator('.bk-stage-price-val')).to_have_text('¥2,015')
+        self.submit_platform_pricing()
+        expect(page.locator('.bk-confirmed')).to_contain_text('Hourly charter · 11 hours')
+        expect(page.locator('.bk-confirmed')).to_contain_text('¥2,015')
+        self.assertEqual([payload.get('charterHours') for payload in quoted], [None, 11, 11])
+        self.assertEqual(submitted[0]['charterHours'], 11)
+        self.assertEqual(submitted[0]['displayedTotal'], 2015)
+
     def test_token_retry(self):
         self.check_submission("token_expired")
 
@@ -1362,7 +1508,7 @@ class BookingInteractions(unittest.TestCase):
         }""")
         page.locator("#bk-submit-form [type=submit]").click()
         receipt = page.locator(".bk-confirmed")
-        expect(receipt).to_contain_text("we'll email you a secure payment link", timeout=10000)
+        expect(receipt).to_contain_text("After your trip, our concierge will email you a payment link.", timeout=10000)
         expect(receipt.locator(".bk-fx-estimate")).to_contain_text("≈ HK$")
         payload = page.evaluate("window.booking")
         self.assertEqual(payload["nameOnSign"], "Anne-Marie")
@@ -1388,8 +1534,8 @@ class BookingInteractions(unittest.TestCase):
     def test_chinese_payment_copy_uses_the_booking_contacts_email(self):
         p = self.page
         p.add_init_script("localStorage.setItem('lyct-lang', 'zh-CN')")
-        neutral = '客服确认价格后，会联系您确认接收付款链接的邮箱。'
-        by_email = '客服确认价格后，会通过邮件发送付款链接。'
+        neutral = '行程结束后，客服会发送付款链接，并会先联系您确认接收链接的邮箱。'
+        by_email = '行程结束后，客服会通过邮件发送付款链接。'
         for for_other in (False, True):
             with self.subTest(for_other=for_other):
                 p.goto(self.base + "/booking.html?mock=ok&new=1")
@@ -1440,6 +1586,7 @@ class BookingInteractions(unittest.TestCase):
 
     def test_chinese_full_trip_dates_include_the_year_but_picker_stays_compact(self):
         p = self.page
+        self.hold_quote_until_released()
         p.add_init_script("localStorage.setItem('lyct-lang', 'zh-CN')")
         p.clock.set_fixed_time(datetime(2026, 12, 31, tzinfo=timezone.utc))
         pickup = '2027-01-02T18:45:00+08:00'
@@ -1450,6 +1597,10 @@ class BookingInteractions(unittest.TestCase):
         p.locator('[data-open-panel=time]').click()
         legacy_time = p.locator('[data-pick-time="18:45"]')
         expect(legacy_time).to_have_text("18:45")
+        expect(legacy_time).to_be_focused()
+        p.wait_for_function("typeof releaseQuote === 'function'")
+        p.evaluate("releaseQuote()")
+        expect(p.locator('.bk-stage')).to_be_visible()
         expect(legacy_time).to_be_focused()
         legacy_time.click()
         expect(p.locator('[data-open-panel=time]')).to_have_text("18:45")
@@ -1582,17 +1733,7 @@ class BookingInteractions(unittest.TestCase):
 
     def test_country_search_survives_pending_quote(self):
         p = self.page
-        def hold_quote(route):
-            response = route.fetch()
-            route.fulfill(response=response, body=response.text() + """
-              const quote = LyctBookingApi.quote.bind(LyctBookingApi);
-              LyctBookingApi.quote = async body => {
-                const pending = quote(body);
-                await new Promise(resolve => window.releaseQuote = resolve);
-                return pending;
-              };
-            """)
-        p.route("**/assets/booking/api.js*", hold_quote)
+        self.hold_quote_until_released()
         p.goto(self.base + "/booking.html?mock=ok")
         p.wait_for_function("typeof releaseQuote === 'function'")
         picker = p.locator('[data-dial-picker=passenger]')
@@ -1612,6 +1753,7 @@ class BookingInteractions(unittest.TestCase):
         p = self.page
         p.set_viewport_size({"width": 390, "height": 844})
         p.goto(self.base + "/booking.html?mock=ok")
+        expect(p.locator('.bk-stage')).to_be_visible()
         for field_id, minimum in [('bk-pax', 1), ('bk-lug', 0)]:
             field = p.locator('#' + field_id)
             dec = p.locator(f'[aria-controls={field_id}][data-count-step="-1"]')
@@ -1679,7 +1821,7 @@ class BookingInteractions(unittest.TestCase):
         body = p.evaluate('window.testPayload')
         self.assertEqual(body['passenger']['phone'], '+861088888888')
         self.assertEqual(body['flightNo'], 'CHARTERFLIGHT')
-        self.assertEqual(body['consent']['version'], '2026-12.2')
+        self.assertEqual(body['consent']['version'], '2026-12.3')
 
     def test_date_and_time_picker_offers_ten_minute_steps_in_one_column(self):
         p = self.page
