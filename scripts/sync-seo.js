@@ -7,6 +7,10 @@ const { htmlTag, elements, attribute, priceMarkers, localizedPageFiles, sharedPa
 const site = 'https://www.lyctai.com';
 const zhPrefix = '/zh-cn';
 const brand = 'Lyctrides';
+const crossBorderVehicleNames = {
+  GREEN_MPV_7: { en: 'Zeekr 009', zh: '极氪 009' },
+  LUXURY_MPV_7: { en: 'Toyota Alphard', zh: '丰田埃尔法' },
+};
 const handwrittenPrice = /(?:[¥￥]|\b(?:RMB|CNY)|人民币)\s*\d+(?:,\d{3})*|\d+(?:,\d{3})*\s*元/i;
 const formPages = new Set(['index.html', 'book.html', 'contact.html', 'careers.html']);
 const pagePath = file => file === 'index.html' ? '/' : '/' + file;
@@ -107,7 +111,7 @@ function structuredData(file, url, lang, title, description, shortName) {
   return graph;
 }
 
-function serviceData(file, url, title, enTitle, zh, rates, serviceType, shortName, description) {
+function serviceData(file, url, title, enTitle, zh, priceTypes, rates, serviceType, shortName, description) {
   const bookingServices = {
     'services/airport.html': 'airport',
     'services/cityrides.html': 'city',
@@ -132,11 +136,28 @@ function serviceData(file, url, title, enTitle, zh, rates, serviceType, shortNam
       serviceUrl,
     },
   };
-  const offers = rates.map(rate => ({
-    '@type': 'Offer',
-    priceSpecification: { '@type': 'PriceSpecification', minPrice: rate.from, priceCurrency: 'CNY' },
-    url: serviceUrl,
-  }));
+  const offers = [];
+  const offeredRoutes = new Set();
+  for (const type of priceTypes) {
+    const rate = rates.get(type);
+    const offer = { '@type': 'Offer' };
+    let minPrice = rate.from;
+    if (file === 'services/citytocity.html' && type.startsWith('cross-border:')) {
+      const route = crossBorderRouteRates(rates, rate.region, rate.mainlandEn);
+      const routeKey = route[0].key;
+      if (offeredRoutes.has(routeKey)) continue;
+      offeredRoutes.add(routeKey);
+      const vehicles = route.map(entry => crossBorderVehicleNames[entry.vehicleType][zh ? 'zh' : 'en']);
+      offer.name = crossBorderRouteName(rate, zh) + (zh ? '单程' : ' one way');
+      offer.description = zh
+        ? vehicles.join(' 或') + '（或同级）；不含夜间费、路桥费和口岸费用'
+        : vehicles.join(' or ') + ' (or similar); excludes night, toll and border fees';
+      minPrice = Math.min(...route.map(entry => entry.from));
+    }
+    offer.priceSpecification = { '@type': 'PriceSpecification', minPrice, priceCurrency: 'CNY' };
+    offer.url = serviceUrl;
+    offers.push(offer);
+  }
   if (offers.length) service.offers = offers.length === 1 ? offers[0] : offers;
   return service;
 }
@@ -284,6 +305,35 @@ function loadPrices(root) {
   }
 }
 
+function crossBorderRouteName({ region, mainlandEn, mainlandZh }, zh) {
+  const mainland = zh ? mainlandZh : mainlandEn;
+  if (region === 'HK') return zh ? `香港—${mainland}` : `Hong Kong–${mainland}`;
+  return zh ? `${mainland}—澳门` : `${mainland}–Macau`;
+}
+
+function crossBorderRouteRates(rates, region, mainland) {
+  return crossBorderVehicles.map(vehicle => rates.get(crossBorderKey(region, mainland, vehicle))).filter(Boolean);
+}
+
+function crossBorderPriceLine(rates) {
+  const byKey = new Map(rates.map(rate => [rate.key, rate]));
+  // Use rate-card keys for lookup and the published corridor order for display.
+  const corridors = [['HK', 'Shenzhen'], ['HK', 'Guangzhou'], ['MO', 'Shenzhen']];
+  const routes = corridors.map(([region, mainland]) => crossBorderRouteRates(byKey, region, mainland))
+    .filter(route => route.length);
+  if (!routes.length) return '';
+
+  const sameFare = routes.every(([first, second]) => second && first.platformFrom === second.platformFrom);
+  const fares = routes.map(route => {
+    const name = crossBorderRouteName(route[0], false);
+    if (sameFare) return `${name} from ¥${route[0].from}`;
+    return `${name} (${route.map(rate => `${crossBorderVehicleNames[rate.vehicleType].en} from ¥${rate.from}`).join(', ')})`;
+  }).join('; ');
+  const intro = sameFare ? ', Zeekr 009 or Toyota Alphard (or similar)' : '';
+  const claim = sameFare ? ' Both vehicles have the same starting fare on these routes.' : '';
+  return `- Cross-border one way${intro}: ${fares}.${claim} Excludes night, toll and border fees; Hong Kong–Macau is quoted by address and time.`;
+}
+
 function renderLlms(prices, check) {
   if (check && Date.now() - Date.parse(prices.fetchedAt) > 90 * 24 * 60 * 60 * 1000) {
     console.warn('data/price-from.json is over 90 days old. Run npm run fetch:prices, then npm run sync:seo.');
@@ -300,6 +350,8 @@ function renderLlms(prices, check) {
     const allowance = type.startsWith('CHARTER_') ? ` (includes ${price.includedHours} hours and ${price.includedKm} km)` : '';
     return [`- ${label}: from ¥${price.from}${allowance}.`];
   });
+  const crossBorder = crossBorderPriceLine(prices.crossBorder ?? []);
+  if (crossBorder) lines.push(crossBorder);
   return fs.readFileSync(path.join(__dirname, 'llms-template.md'), 'utf8')
     .replace('{{STARTING_PRICES}}', lines.join('\n'))
     .replace('{{PRICE_MONTH}}', priceMonth(prices, 'en'));
@@ -323,8 +375,7 @@ function render(source, file, zh, { pages, prices, rates, check, localizedPaths 
   const graph = structuredData(file, url, locale, title, description, shortName);
   const faq = faqData(source, outputFile, url, zh, check);
   if (file.startsWith('services/')) {
-    const offerRates = [...faq.priceTypes].map(type => rates.get(type));
-    graph.push(serviceData(file, url, title, enTitle, zh, offerRates, serviceType, shortName,
+    graph.push(serviceData(file, url, title, enTitle, zh, faq.priceTypes, rates, serviceType, shortName,
       options.includeServiceDescription ? description : undefined));
   }
   if (faq.node) graph.push(faq.node);

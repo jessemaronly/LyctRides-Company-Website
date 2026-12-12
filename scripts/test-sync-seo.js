@@ -110,6 +110,44 @@ const rateCard = {
 };
 const normalize = crossBorderFrom => normalizeRateCard({ ...rateCard, crossBorderFrom }, prices.source);
 
+function llmsPriceLines(t, data) {
+  const site = fixture(t, { [airport]: '' }, data);
+  assert.equal(site.sync(), 0);
+  return llmsPrices(site);
+}
+
+function llmsPrices(site) {
+  return site.read('llms.txt').split('## Prices\n\n')[1].split('\n\n')[0].split('\n');
+}
+
+function crossBorderRows() {
+  return [
+    ['MO', 'Shenzhen', '深圳', 2500],
+    ['HK', 'Guangzhou', '广州', 2800],
+    ['HK', 'Shenzhen', '深圳', 1300],
+  ].flatMap(([region, mainlandZoneNameEn, mainlandZoneNameZh, fromPrice]) =>
+    [luxury, green].map(car => ({ ...car, region, mainlandZoneNameEn, mainlandZoneNameZh, fromPrice })));
+}
+
+test('llms lists cross-border routes in published order with verified common fares', t => {
+  const lines = llmsPriceLines(t, normalize(crossBorderRows()));
+  assert.equal(lines[4], '- Cross-border one way, Zeekr 009 or Toyota Alphard (or similar): Hong Kong–Shenzhen from ¥1300; Hong Kong–Guangzhou from ¥2800; Shenzhen–Macau from ¥2500. Both vehicles have the same starting fare on these routes. Excludes night, toll and border fees; Hong Kong–Macau is quoted by address and time.');
+});
+
+test('llms lists fares by vehicle when platform fares differ even if display fares match', t => {
+  const rows = crossBorderRows();
+  rows[0].fromPrice -= 0.5;
+  const lines = llmsPriceLines(t, normalize(rows));
+  assert.equal(lines[4], '- Cross-border one way: Hong Kong–Shenzhen (Zeekr 009 from ¥1300, Toyota Alphard from ¥1300); Hong Kong–Guangzhou (Zeekr 009 from ¥2800, Toyota Alphard from ¥2800); Shenzhen–Macau (Zeekr 009 from ¥2500, Toyota Alphard from ¥2500). Excludes night, toll and border fees; Hong Kong–Macau is quoted by address and time.');
+});
+
+test('llms keeps existing service fares when crossBorder is absent', t => {
+  const lines = llmsPriceLines(t, prices);
+  assert.equal(lines.length, 5);
+  assert.match(lines[3], /^- Full-day charter:/);
+  assert.match(lines[4], /^- All prices are in RMB\. Prices checked /);
+});
+
 test('normalizes cross-border rows, rounds up and sorts by key', () => {
   const { crossBorder } = normalize([luxury, green]);
   assert.deepEqual(crossBorder, [
@@ -149,15 +187,42 @@ test('validates optional stored cross-border data and rejects malformed entries'
 
 test('syncs cross-border prices into HTML, FAQ and Offer JSON-LD in both languages', t => {
   const marker = amount(greenKey);
-  const site = fixture(t, { [airport]: faq(`Starts at ${marker}.`, `${marker}起。`) }, normalize([green, luxury]));
+  const page = 'services/citytocity.html';
+  const site = fixture(t, { [page]: faq(`Starts at ${marker}.`, `${marker}起。`) },
+    normalize([green, { ...luxury, fromPrice: 1100 }]));
   assert.equal(site.sync(), 0);
   assert.equal(site.check(), 0);
-  for (const [file, answer] of [[airport, 'Starts at ¥1235.'], [chineseAirport, '¥1235起。']]) {
+  for (const [file, answer, name, description] of [
+    [page, 'Starts at ¥1235.', 'Hong Kong–Test City one way', 'Zeekr 009 or Toyota Alphard (or similar); excludes night, toll and border fees'],
+    [`zh-cn/${page}`, '¥1235起。', '香港—测试城市单程', '极氪 009 或丰田埃尔法（或同级）；不含夜间费、路桥费和口岸费用'],
+  ]) {
     assert.ok(site.read(file).includes(`data-price-from="${greenKey}">¥1235</span>`));
     assert.equal(site.schema(file, 'FAQPage').mainEntity[0].acceptedAnswer.text, answer);
     const service = site.schema(file, 'Service');
-    assert.deepEqual(service.offers, offer(1235, service.availableChannel.serviceUrl));
+    assert.deepEqual(service.offers, { ...offer(1100, service.availableChannel.serviceUrl), name, description });
   }
+});
+
+test('lists only available vehicles in cross-border Offers and llms prices', t => {
+  const page = 'services/citytocity.html';
+  const data = normalize(crossBorderRows());
+  data.crossBorder = data.crossBorder.filter(rate => rate.key !== 'cross-border:HK:shenzhen:LUXURY_MPV_7');
+  const shenzhen = amount('cross-border:HK:shenzhen:GREEN_MPV_7');
+  const guangzhouGreen = amount('cross-border:HK:guangzhou:GREEN_MPV_7');
+  const guangzhouLuxury = amount('cross-border:HK:guangzhou:LUXURY_MPV_7');
+  const markers = `${shenzhen} / ${guangzhouGreen} / ${guangzhouLuxury}`;
+  const site = fixture(t, { [page]: faq(markers, markers) }, data);
+  assert.equal(site.sync(), 0);
+  assert.equal(site.check(), 0);
+  for (const [file, name, description] of [
+    [page, 'Hong Kong–Shenzhen one way', 'Zeekr 009 (or similar); excludes night, toll and border fees'],
+    [`zh-cn/${page}`, '香港—深圳单程', '极氪 009（或同级）；不含夜间费、路桥费和口岸费用'],
+  ]) {
+    const service = site.schema(file, 'Service');
+    assert.equal(service.offers.length, 2);
+    assert.deepEqual(service.offers[0], { ...offer(1300, service.availableChannel.serviceUrl), name, description });
+  }
+  assert.equal(llmsPrices(site)[4], '- Cross-border one way: Hong Kong–Shenzhen (Zeekr 009 from ¥1300); Hong Kong–Guangzhou (Zeekr 009 from ¥2800, Toyota Alphard from ¥2800); Shenzhen–Macau (Zeekr 009 from ¥2500, Toyota Alphard from ¥2500). Excludes night, toll and border fees; Hong Kong–Macau is quoted by address and time.');
 });
 
 test('rejects a cross-border marker absent from either legacy or current data', t => {

@@ -299,6 +299,14 @@ class BookingInteractions(unittest.TestCase):
                 page.set_viewport_size({'width': 320, 'height': 700})
                 page.goto(self.base + prefix + '/services/citytocity.html')
                 expect(page.locator('html')).to_have_attribute('lang', locale)
+                seo_description = (
+                    'Chauffeur between Hong Kong and Shenzhen, Guangzhou or Macau, and between Macau and Shenzhen. '
+                    'Zeekr 009 or Alphard (or similar), same car through the border.'
+                    if locale == 'en' else
+                    '香港往返深圳、广州，澳门往返香港、深圳的跨境专车，过关不换车，可选极氪 009 或丰田埃尔法（或同级）；也可预约内地城际用车。按地址和用车时间报价。'
+                )
+                for selector in ('meta[name="description"]', 'meta[property="og:description"]'):
+                    expect(page.locator(selector)).to_have_attribute('content', seo_description)
                 self.assertTrue(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
                 expect(page.locator('.intercity-directions a')).to_have_count(18)
                 book_links = page.locator('.ly-fleet-card a.ly-link-more[href*="vehicle="]')
@@ -338,9 +346,18 @@ class BookingInteractions(unittest.TestCase):
                 claim = page.locator(f'.faq-body[data-price-claim="cross-border-same"] .{lang_class}')
                 self.assertEqual(questions[6]['acceptedAnswer']['text'], claim.text_content())
                 offers = next(item for item in graph if item['@type'] == 'Service')['offers']
+                names, description = (
+                    (('Hong Kong–Shenzhen one way', 'Hong Kong–Guangzhou one way', 'Shenzhen–Macau one way'),
+                     'Zeekr 009 or Toyota Alphard (or similar); excludes night, toll and border fees')
+                    if locale == 'en' else
+                    (('香港—深圳单程', '香港—广州单程', '深圳—澳门单程'),
+                     '极氪 009 或丰田埃尔法（或同级）；不含夜间费、路桥费和口岸费用')
+                )
                 self.assertEqual(
-                    [offer['priceSpecification']['minPrice'] for offer in offers],
-                    [rates[f'{corridor}:GREEN_MPV_7'] for corridor in corridors],
+                    [(offer['name'], offer['description'], offer['priceSpecification']['minPrice']) for offer in offers],
+                    [(name, description, min(rates[f'{corridor}:{vehicle}']
+                                             for vehicle in ('GREEN_MPV_7', 'LUXURY_MPV_7')))
+                     for name, corridor in zip(names, corridors)],
                 )
                 page.locator(f'.intercity-directions a[href$="route={route}"]').click()
                 expect(page).to_have_url(re.compile(rf'/book\.html\?service=intercity&route={route}$'))
