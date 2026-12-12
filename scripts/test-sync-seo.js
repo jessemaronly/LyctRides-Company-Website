@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { run } = require('./sync-seo.js');
+const { normalizeRateCard, validatePriceData, fetchPrices } = require('./fetch-price-from.js');
 
 const airport = 'services/airport.html';
 const chineseAirport = `zh-cn/${airport}`;
@@ -27,7 +28,7 @@ function faq(en, cn) {
   </details>`;
 }
 
-function fixture(t, bodies, pageOptions = {}) {
+function fixture(t, bodies, priceData = prices, pageOptions = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'w36-seo-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const write = (file, content) => {
@@ -46,7 +47,7 @@ function fixture(t, bodies, pageOptions = {}) {
     pages[file] = ['Airport transfer | LyctRides', 'Airport description', '机场接送｜LyctRides', '机场接送介绍', undefined, pageOptions[file]];
   }
   for (const file of ['article.html', 'booking.html', 'brand-preview.html', 'holding.html']) write(file, page(''));
-  write('data/price-from.json', JSON.stringify(prices));
+  write('data/price-from.json', JSON.stringify(priceData));
   write('data/news.json', '[]');
   return {
     read,
@@ -60,10 +61,10 @@ function fixture(t, bodies, pageOptions = {}) {
   };
 }
 
-const amount = type => `<span data-price-from="${type}">¥1</span>`;
+const amount = (type, value = 1) => `<span data-price-from="${type}">¥${value}</span>`;
 
 test('shortName localizes the final breadcrumb and Service name while preserving the SEO title', t => {
-  const site = fixture(t, { [airport]: '' }, {
+  const site = fixture(t, { [airport]: '' }, prices, {
     [airport]: { shortName: { en: 'Airport rides', 'zh-CN': '机场用车' } },
   });
   assert.equal(site.sync(), 0);
@@ -81,10 +82,170 @@ test('shortName localizes the final breadcrumb and Service name while preserving
 });
 
 test('includeServiceDescription adds the localized SEO description to Service', t => {
-  const site = fixture(t, { [airport]: '' }, { [airport]: { includeServiceDescription: true } });
+  const site = fixture(t, { [airport]: '' }, prices, { [airport]: { includeServiceDescription: true } });
   assert.equal(site.sync(), 0);
   assert.equal(site.schema(airport, 'Service').description, 'Airport description');
   assert.equal(site.schema(chineseAirport, 'Service').description, '机场接送介绍');
+});
+
+const green = {
+  region: 'HK',
+  mainlandZoneId: 'fixture-zone',
+  mainlandZoneNameZh: '测试城市',
+  mainlandZoneNameEn: 'Test City',
+  vehicleType: 'GREEN_MPV_7',
+  fromPrice: 1234.5,
+};
+const luxury = { ...green, vehicleType: 'LUXURY_MPV_7' };
+const greenKey = 'cross-border:HK:test-city:GREEN_MPV_7';
+const luxuryKey = 'cross-border:HK:test-city:LUXURY_MPV_7';
+const rateCard = {
+  currency: 'CNY',
+  updatedAt: prices.ratesUpdatedAt,
+  items: Object.entries(prices.services).map(([serviceType, rate]) => ({
+    serviceType, ...rate, fixedPrice: rate.from,
+  })),
+};
+const normalize = crossBorderFrom => normalizeRateCard({ ...rateCard, crossBorderFrom }, prices.source);
+
+test('normalizes cross-border rows, rounds up and sorts by key', () => {
+  const { crossBorder } = normalize([luxury, green]);
+  assert.deepEqual(crossBorder, [
+    { key: greenKey, region: 'HK', mainlandZh: '测试城市', mainlandEn: 'Test City', vehicleType: 'GREEN_MPV_7', platformFrom: 1234.5, from: 1235 },
+    { key: luxuryKey, region: 'HK', mainlandZh: '测试城市', mainlandEn: 'Test City', vehicleType: 'LUXURY_MPV_7', platformFrom: 1234.5, from: 1235 },
+  ]);
+});
+
+test('rejects missing or malformed cross-border rate card rows', () => {
+  assert.throws(() => normalizeRateCard(rateCard, prices.source), /expected a non-empty crossBorderFrom array/i);
+  assert.throws(() => normalize({}), /expected a non-empty crossBorderFrom array/i);
+  assert.throws(() => normalize([{ ...green, mainlandZoneNameEn: ' ' }]), /missing mainlandZoneNameEn/i);
+  assert.throws(() => normalize([{ ...green, mainlandZoneNameEn: 'Test/City' }]), /invalid cross-border slug/i);
+  assert.throws(() => normalize([green, { ...green, mainlandZoneNameEn: 'test  city' }]), /duplicate cross-border key/i);
+  assert.throws(() => normalize([{ ...green, vehicleType: 'SEDAN' }]), /unknown cross-border vehicleType/i);
+  assert.throws(() => normalize([{ ...green, region: 'CN' }]), /unknown cross-border region/i);
+  for (const fromPrice of [0, -1, Infinity, NaN, '1234.5']) {
+    assert.throws(() => normalize([{ ...green, fromPrice }]), /invalid fromPrice/i);
+  }
+});
+
+test('validates optional stored cross-border data and rejects malformed entries', () => {
+  assert.equal(validatePriceData(prices), prices);
+  const [rate] = normalize([green, luxury]).crossBorder;
+  assert.throws(() => validatePriceData({ ...prices, crossBorder: null }), /expected a crossBorder array/i);
+  assert.throws(() => validatePriceData({ ...prices, crossBorder: [rate, rate] }), /duplicate cross-border key/i);
+  for (const invalidRate of [
+    { ...rate, key: luxuryKey },
+    { ...rate, mainlandZh: undefined },
+    { ...rate, from: 1.5 },
+    { ...rate, from: 0 },
+    { ...rate, from: Number.MAX_SAFE_INTEGER + 1 },
+  ]) {
+    assert.throws(() => validatePriceData({ ...prices, crossBorder: [invalidRate] }), /invalid cross-border price entry/i);
+  }
+});
+
+test('syncs cross-border prices into HTML, FAQ and Offer JSON-LD in both languages', t => {
+  const marker = amount(greenKey);
+  const site = fixture(t, { [airport]: faq(`Starts at ${marker}.`, `${marker}起。`) }, normalize([green, luxury]));
+  assert.equal(site.sync(), 0);
+  assert.equal(site.check(), 0);
+  for (const [file, answer] of [[airport, 'Starts at ¥1235.'], [chineseAirport, '¥1235起。']]) {
+    assert.ok(site.read(file).includes(`data-price-from="${greenKey}">¥1235</span>`));
+    assert.equal(site.schema(file, 'FAQPage').mainEntity[0].acceptedAnswer.text, answer);
+    const service = site.schema(file, 'Service');
+    assert.deepEqual(service.offers, offer(1235, service.availableChannel.serviceUrl));
+  }
+});
+
+test('rejects a cross-border marker absent from either legacy or current data', t => {
+  for (const priceData of [prices, normalize([green, luxury].map(row => ({ ...row, region: 'MO' })))]) {
+    const site = fixture(t, { [airport]: amount(greenKey) }, priceData);
+    const error = /unknown data-price-from value "cross-border:HK:test-city:GREEN_MPV_7"\. Run npm run fetch:prices\./;
+    assert.throws(site.sync, error);
+    assert.throws(site.check, error);
+    assert.throws(() => site.read('llms.txt'), { code: 'ENOENT' });
+  }
+});
+
+test('fetch rejects incomplete crossBorderFrom without replacing the snapshot', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-fetch-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const snapshot = path.join(root, 'price-from.json');
+  fs.writeFileSync(snapshot, 'existing snapshot');
+  let crossBorderFrom;
+  t.mock.method(globalThis, 'fetch', async () => ({
+    status: 200,
+    json: async () => ({ ...rateCard, crossBorderFrom }),
+  }));
+  for (const [rows, error] of [
+    [undefined, /expected a non-empty crossBorderFrom array/i],
+    [[], /expected a non-empty crossBorderFrom array/i],
+    [[green, luxury, { ...green, region: 'MO' }], /incomplete crossBorderFrom: missing cross-border:MO:test-city:LUXURY_MPV_7/i],
+    [[luxury], /incomplete crossBorderFrom: missing cross-border:HK:test-city:GREEN_MPV_7/i],
+  ]) {
+    crossBorderFrom = rows;
+    await assert.rejects(fetchPrices({ source: prices.source, outputFile: snapshot }), error);
+    assert.equal(fs.readFileSync(snapshot, 'utf8'), 'existing snapshot');
+    assert.deepEqual(fs.readdirSync(root), ['price-from.json']);
+  }
+});
+
+test('normalizes floating-point noise before rounding up for display', () => {
+  const { crossBorder } = normalize([{ ...green, fromPrice: 1300.0000000000002 }, luxury]);
+  assert.equal(crossBorder[0].platformFrom, 1300);
+  assert.equal(crossBorder[0].from, 1300);
+});
+
+test('sync rejects a legacy cross-border row without platformFrom and asks for a fetch', t => {
+  const data = normalize([green, luxury]);
+  delete data.crossBorder[0].platformFrom;
+  const site = fixture(t, { [airport]: amount(greenKey) }, data);
+  assert.throws(site.sync, /missing platformFrom.*run npm run fetch:prices first/i);
+});
+
+test('same-price claims check platform fares only on the routes inside each claim', t => {
+  const moGreen = { ...green, region: 'MO', fromPrice: 1299.5 };
+  const moLuxury = { ...luxury, region: 'MO', fromPrice: 1299.8 };
+  const moKey = greenKey.replace(':HK:', ':MO:');
+  const data = normalize([green, luxury, moGreen, moLuxury]);
+  assert.deepEqual(data.crossBorder.filter(row => row.region === 'MO').map(row => row.from), [1300, 1300]);
+  const site = fixture(t, { [airport]: `<p data-price-claim='cross-border-same'><strong>${amount(greenKey)}</strong></p>${amount(moKey)}` }, data);
+  assert.equal(site.sync(), 0);
+  assert.equal(site.check(), 0);
+  const error = /平台两车已不同价，删掉同价说法 \(MO, Test City\)/;
+  const zh = site.read(chineseAirport);
+  site.write(chineseAirport, zh.replace('</strong>', `${amount(moKey, 1300)}</strong>`));
+  assert.throws(site.check, error);
+  site.write(airport, site.read(airport).replace('</strong>', `${amount(moKey, 1300)}</strong>`));
+  assert.throws(site.sync, error);
+});
+
+test('rejects unknown price claims and requires a cross-border marker inside a same-price claim', t => {
+  for (const [claim, error] of [
+    ['cross-border-smae', /unknown data-price-claim value "cross-border-smae"/],
+    ['', /unknown data-price-claim value ""/],
+    ['cross-border-same', /requires a cross-border price marker inside the element/],
+  ]) {
+    const site = fixture(t, { [airport]: `<p data-price-claim="${claim}">A claim.</p>${amount(greenKey, 1235)}` }, normalize([green, luxury]));
+    assert.throws(site.sync, error);
+    assert.throws(site.check, error);
+  }
+});
+
+test('checks handwritten yen amounts across cross-border pages while ignoring scripts, comments and price spans', t => {
+  const ignored = '<p data-price-claim="typo">¥500</p>';
+  const site = fixture(t, {
+    [airport]: `<!-- ${ignored} --><script>const example = ${JSON.stringify(ignored)};</script>${amount(greenKey)}${amount('AIRPORT_TRANSFER')}`,
+  }, normalize([green, luxury]));
+  assert.equal(site.sync(), 0);
+  assert.equal(site.check(), 0);
+  const original = site.read(airport);
+  for (const manual of ['¥300', '¥ <b>300</b>', '&yen;&nbsp;300', '&#165;300']) {
+    site.write(airport, original.replace('</body>', `<p>${manual}</p></body>`));
+    assert.throws(site.sync, /put handwritten prices in data-price-from spans/);
+    assert.throws(site.check, /put handwritten prices in data-price-from spans/);
+  }
 });
 
 test('checks updated partial sources without rewriting either locale', t => {
