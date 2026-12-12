@@ -1753,6 +1753,7 @@ class BookingInteractions(unittest.TestCase):
         p = self.page
         p.set_viewport_size({"width": 390, "height": 844})
         p.goto(self.base + "/booking.html?mock=ok")
+        expect(p.locator('.bk-stage')).to_be_visible()
         for field_id, minimum in [('bk-pax', 1), ('bk-lug', 0)]:
             field = p.locator('#' + field_id)
             dec = p.locator(f'[aria-controls={field_id}][data-count-step="-1"]')
