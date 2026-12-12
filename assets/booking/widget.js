@@ -298,6 +298,15 @@
     var baseViewportWidth = innerWidth;
     var baseViewportHeight = innerHeight;
     var activeDirectory;
+    var segment;
+    var segmentSlider;
+    var segmentResizeObserver = null;
+    var observedSegmentSize;
+    var measuredSegmentSize;
+    var sliderFrame = null;
+    var sliderPosition;
+    var sliderAnimation;
+    var sliderStartX;
     var placeData = global.LyctBookingPlaces;
     var placeDataReady = placeData.load();
 
@@ -360,6 +369,11 @@
       });
 
       render();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          if (!destroyed) scheduleSlider();
+        });
+      }
     });
 
     function cityChoice(name) {
@@ -948,6 +962,67 @@
       positionHomeForm();
     }
 
+    function scheduleSlider() {
+      if (sliderFrame !== null) return;
+      sliderFrame = requestAnimationFrame(function () {
+        sliderFrame = null;
+        if (destroyed || !segment) return;
+
+        measuredSegmentSize = { width: segment.offsetWidth, height: segment.offsetHeight };
+        var positions = Array.from(segment.querySelectorAll('[data-tab]'), function (button) {
+          return { tab: button.dataset.tab, x: button.offsetLeft - 5, width: button.offsetWidth };
+        });
+        var next = positions.find(function (position) { return position.tab === state.tab; });
+        var previous = sliderPosition;
+        if (previous && next.tab === previous.tab && next.x === previous.x && next.width === previous.width) return;
+
+        var animate = previous && next.tab !== previous.tab && segmentSlider.animate &&
+          !global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (animate) {
+          // Sample animation progress without reading styles or layout from the old segment.
+          var progress = sliderAnimation && sliderAnimation.effect.getComputedTiming().progress;
+          sliderStartX = progress == null ? previous.x : sliderStartX + (previous.x - sliderStartX) * progress;
+        }
+        if (sliderAnimation) {
+          sliderAnimation.cancel();
+          sliderAnimation = null;
+        }
+        segmentSlider.style.setProperty('--bw-slider-x', next.x + 'px');
+        segmentSlider.style.setProperty('--bw-slider-width', next.width + 'px');
+        sliderPosition = next;
+        if (animate && sliderStartX !== next.x) {
+          sliderAnimation = segmentSlider.animate([
+            { transform: 'translateX(' + sliderStartX + 'px)' },
+            { transform: 'translateX(' + next.x + 'px)' }
+          ], { duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+        }
+      });
+    }
+
+    function observeSegment() {
+      if (!global.ResizeObserver) return;
+      if (!segmentResizeObserver) {
+        segmentResizeObserver = new ResizeObserver(function (entries) {
+          var entry = entries.find(function (item) { return item.target === segment; });
+          if (!entry) return;
+          var box = entry.borderBoxSize && entry.borderBoxSize[0];
+          var size = box ? { width: box.inlineSize, height: box.blockSize } : entry.contentRect;
+          var previous = observedSegmentSize;
+          observedSegmentSize = size;
+          if (previous && previous.width === size.width && previous.height === size.height) return;
+          // The first delivery normally reports the geometry already measured by the frame.
+          if (!previous && (!measuredSegmentSize || !box ||
+            (Math.round(size.width) === measuredSegmentSize.width &&
+              Math.round(size.height) === measuredSegmentSize.height))) return;
+          scheduleSlider();
+        });
+      }
+      segmentResizeObserver.disconnect();
+      observedSegmentSize = null;
+      measuredSegmentSize = null;
+      segmentResizeObserver.observe(segment, { box: 'border-box' });
+    }
+
     function render() {
       // Only the first home render enters. Leave controls in place throughout a pointer click.
       if (onPhoto && container.firstElementChild) container.classList.remove('home-enter');
@@ -1049,7 +1124,9 @@
       var roundTrip = isIntercity && state.direction === 'ROUND_TRIP';
       var dateCol = roundTrip
         ? dateTimeColumn(t('Outbound', '去程'), 'date', legTimeHtml(state.date, state.time), true)
-        : dateTimeColumn(t('Date', '日期'), 'date', escHtml(formatDisplayDate(state.date)));
+        : dateTimeColumn(t('Date', '日期'), 'date', onPhoto && !state.date
+          ? '<span data-empty-value>' + escHtml(formatDisplayDate(state.date)) + '</span>'
+          : escHtml(formatDisplayDate(state.date)));
       var timeCol = roundTrip
         ? dateTimeColumn(t('Return', '返程'), 'rdate', legTimeHtml(state.returnDate, state.returnTime), true)
         : dateTimeColumn(timeLabel, 'time', escHtml(formatDisplayTime(state.time)));
@@ -1069,6 +1146,8 @@
         '<div class="bw-root">' +
           '<div class="bw-seg-wrap">' +
             '<div class="' + segClass + '" role="radiogroup" aria-label="' + escHtml(t('Booking type', '预订类型')) + '">' +
+
+              '<span class="bw-jelly-slider" aria-hidden="true"></span>' +
 
               '<button type="button" class="bw-jelly-btn" role="radio" aria-checked="' + (state.tab === 'airport') + '" data-tab="airport">' + escHtml(t('Airport', '接送机')) + '</button>' +
               '<button type="button" class="bw-jelly-btn" role="radio" aria-checked="' + (state.tab === 'city') + '" data-tab="city">' + escHtml(t('City', '市内用车')) + '</button>' +
@@ -1104,6 +1183,14 @@
         '</div>';
 
       container.setAttribute('aria-busy', 'false');
+
+      segment = container.querySelector('.bw-jelly-seg');
+      var sliderPlaceholder = segment.querySelector('.bw-jelly-slider');
+      // Keep the running animation when the form markup is replaced.
+      if (segmentSlider) sliderPlaceholder.replaceWith(segmentSlider);
+      else segmentSlider = sliderPlaceholder;
+      scheduleSlider();
+      observeSegment();
 
       bindEvents();
       updateGuide();
@@ -1742,6 +1829,9 @@
     return { rerender: render, destroy: function () {
       destroyed = true;
       mo.disconnect();
+      if (segmentResizeObserver) segmentResizeObserver.disconnect();
+      if (sliderFrame !== null) global.cancelAnimationFrame(sliderFrame);
+      if (sliderAnimation) sliderAnimation.cancel();
       clearTimeout(suggestTimer);
       if (viewportFrame) global.cancelAnimationFrame(viewportFrame);
       if (suggestController) suggestController.abort();
