@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-12 | 已上线 | 6554f2a | 跨境页 SEO / GEO 上线并提交 IndexNow
+
+北京时间 23:17，经平台 `Deploy Company Website`（平台 PR #1800 固定目标 `6554f2a`，运行 48990482618）发布 PR #62。服务器 checkout 为 `6554f2a`，6 个公开文件（`llms.txt`、跨境页中英、首页、`widget.js`、`data/price-from.json`）线上字节与评审提交一致。线上复核：`llms.txt` 以 UTF-8 返回，价格节含跨境起价（港深 ¥1300、港穗 ¥2800、深澳 ¥2500，两车同价，人民币）与港澳过关不换车；跨境页 3 个 Offer 带线路名、CNY 起价，FAQ 9 条；中英 meta 为新文案。发布后 `npm run indexnow` 提交站点地图 48 个网址，HTTP 200。Google Search Console 未手动请求编入索引（需用户账号）。用户 12-12 指示「改完直接发布上线」。记录：Claude（指挥）。
+
 ## 2026-12-12 | 官网 SEO / GEO | 跨境评审第 3 轮
 
 跨境 Offer 按线路取各车型最低起价，并按快照列出可用车型。回归覆盖不同价、单车型和同线路多标记。英文 meta 缩短为 Alphard。记录：Codex。
