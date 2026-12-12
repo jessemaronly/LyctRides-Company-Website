@@ -2,11 +2,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { validatePriceData, crossBorderKey, crossBorderVehicles } = require('./fetch-price-from.js');
+const { htmlTag, elements, attribute, priceMarkers, localizedPageFiles, sharedPages } = require('./seo-html.js');
 
 const site = 'https://www.lyctai.com';
 const zhPrefix = '/zh-cn';
 const brand = 'Lyctrides';
-const sharedPages = ['article.html', 'booking.html', 'brand-preview.html', 'holding.html'];
+const handwrittenPrice = /(?:[¥￥]|\b(?:RMB|CNY)|人民币)\s*\d+(?:,\d{3})*|\d+(?:,\d{3})*\s*元/i;
 const formPages = new Set(['index.html', 'book.html', 'contact.html', 'careers.html']);
 const pagePath = file => file === 'index.html' ? '/' : '/' + file;
 const escapeHtml = value => value.replace(/[&<>"']/g, c => ({
@@ -140,50 +141,12 @@ function serviceData(file, url, title, enTitle, zh, rates, serviceType, shortNam
   return service;
 }
 
-// Skip comments and raw-text elements when scanning for actual HTML tags.
-const htmlTag = /<!--[\s\S]*?-->|<(script|style|textarea|title)(?=[\s>])(?:"[^"]*"|'[^']*'|[^'"<>])*?>[\s\S]*?<\/\1\s*>|<(\/?)([a-z][\w:-]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'"<>])*)>/gi;
-
-function elements(source, tag) {
-  const found = [];
-  const open = [];
-  for (const match of source.matchAll(htmlTag)) {
-    const [markup, , closing, name, attributes] = match;
-    if (name?.toLowerCase() !== tag) continue;
-    if (!closing) {
-      const element = { attributes, start: match.index, contentStart: match.index + markup.length };
-      open.push(element);
-      found.push(element);
-    } else if (open.length) {
-      const element = open.pop();
-      element.contentEnd = match.index;
-      element.end = match.index + markup.length;
-      element.content = source.slice(element.contentStart, element.contentEnd);
-    }
-  }
-  return found.filter(element => element.end !== undefined);
-}
-
-function attribute(element, name) {
-  const attributes = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-  for (const [, key, doubleQuoted, singleQuoted, unquoted] of element.attributes.matchAll(attributes)) {
-    if (key.toLowerCase() === name) return doubleQuoted ?? singleQuoted ?? unquoted ?? '';
-  }
-}
-
 function hasClass(element, className) {
   return attribute(element, 'class')?.split(/\s+/).includes(className);
 }
 
 function faqItems(source) {
   return elements(source, 'details').filter(item => hasClass(item, 'faq-item'));
-}
-
-function priceMarkers(source) {
-  return elements(source, 'span').flatMap(span => {
-    const type = attribute(span, 'data-price-from');
-    const locale = attribute(span, 'data-price-as-of');
-    return type === undefined && locale === undefined ? [] : [{ ...span, type, locale }];
-  });
 }
 
 function priceMonth(prices, locale) {
@@ -252,7 +215,7 @@ function fillPrices(source, file, prices, rates, check) {
     for (const { start, end } of markers.filter(({ type }) => type !== undefined).reverse()) {
       outsidePrices = outsidePrices.slice(0, start) + ' ' + outsidePrices.slice(end);
     }
-    if (/¥\s*\d/.test(htmlText(outsidePrices))) {
+    if (handwrittenPrice.test(htmlText(outsidePrices))) {
       throw new Error(`${file}: put handwritten prices in data-price-from spans.`);
     }
   }
@@ -296,8 +259,9 @@ function faqData(source, file, url, zh, check) {
       for (const { start, end } of markers.reverse()) {
         outsidePrices = outsidePrices.slice(0, start) + ' ' + outsidePrices.slice(end);
       }
-      const manualPrice = htmlText(outsidePrices, location).match(/(?:[¥￥]|\b(?:RMB|CNY))\s*\d|\d\s*元/i);
-      if (manualPrice) throw new Error(`${location}: put handwritten prices in data-price-from spans.`);
+      if (handwrittenPrice.test(htmlText(outsidePrices, location))) {
+        throw new Error(`${location}: put handwritten prices in data-price-from spans.`);
+      }
     }
 
     for (const { type } of priceMarkers(answer)) {
@@ -421,9 +385,8 @@ function run({ root = path.resolve(__dirname, '..'), pages = require('./seo-page
   const localizedPaths = new Set(Object.keys(pages).map(pagePath));
   const context = { pages, prices, rates, check, localizedPaths };
   const outputs = new Map([['llms.txt', renderLlms(prices, check)]]);
-  for (const file of Object.keys(pages)) {
+  for (const [file, zhFile] of localizedPageFiles(pages)) {
     const source = readSource(file);
-    const zhFile = 'zh-cn/' + file;
     outputs.set(file, render(source, file, false, context));
     const zhOutput = render(source, file, true, context);
     outputs.set(zhFile, zhOutput);

@@ -334,7 +334,8 @@ class BookingInteractions(unittest.TestCase):
                 graph = json.loads(page.locator('script[type="application/ld+json"]').text_content())['@graph']
                 questions = next(item for item in graph if item['@type'] == 'FAQPage')['mainEntity']
                 self.assertEqual(len(questions), 9)
-                claim = page.locator(f'[data-price-claim="cross-border-same"] .{lang_class}')
+                expect(page.locator('.intercity-route p[data-price-claim="cross-border-same"]')).to_have_count(3)
+                claim = page.locator(f'.faq-body[data-price-claim="cross-border-same"] .{lang_class}')
                 self.assertEqual(questions[6]['acceptedAnswer']['text'], claim.text_content())
                 offers = next(item for item in graph if item['@type'] == 'Service')['offers']
                 self.assertEqual(

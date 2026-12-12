@@ -50,6 +50,8 @@ function fixture(t, bodies, priceData = prices, pageOptions = {}) {
   write('data/price-from.json', JSON.stringify(priceData));
   write('data/news.json', '[]');
   return {
+    root,
+    pages,
     read,
     write,
     sync: sourceOverrides => run({ root, pages, sourceOverrides }),
@@ -191,6 +193,27 @@ test('fetch rejects incomplete crossBorderFrom without replacing the snapshot', 
   }
 });
 
+test('fetch reports both missing Shenzhen–Macau prices and preserves the snapshot', async t => {
+  const macauRows = [green, luxury].map(row => ({
+    ...row, region: 'MO', mainlandZoneNameEn: 'Shenzhen', mainlandZoneNameZh: '深圳',
+  }));
+  const previous = normalize([green, luxury, ...macauRows]);
+  const missing = previous.crossBorder.filter(rate => rate.region === 'MO').map(rate => rate.key);
+  const site = fixture(t, { [airport]: missing.map(key => amount(key)).join('') }, previous);
+  const snapshot = site.read('data/price-from.json');
+  t.mock.method(globalThis, 'fetch', async () => ({
+    status: 200,
+    json: async () => ({ ...rateCard, crossBorderFrom: [green, luxury] }),
+  }));
+  await assert.rejects(fetchPrices({
+    root: site.root,
+    pages: site.pages,
+    outputFile: path.join(site.root, 'data/price-from.json'),
+  }), { message: `Incomplete crossBorderFrom: missing website price keys: ${missing.join(', ')}.` });
+  assert.equal(site.read('data/price-from.json'), snapshot);
+  assert.deepEqual(fs.readdirSync(path.join(site.root, 'data')).sort(), ['news.json', 'price-from.json']);
+});
+
 test('normalizes floating-point noise before rounding up for display', () => {
   const { crossBorder } = normalize([{ ...green, fromPrice: 1300.0000000000002 }, luxury]);
   assert.equal(crossBorder[0].platformFrom, 1300);
@@ -233,7 +256,7 @@ test('rejects unknown price claims and requires a cross-border marker inside a s
   }
 });
 
-test('checks handwritten yen amounts across cross-border pages while ignoring scripts, comments and price spans', t => {
+test('checks handwritten amounts across cross-border pages while ignoring scripts, comments and price spans', t => {
   const ignored = '<p data-price-claim="typo">¥500</p>';
   const site = fixture(t, {
     [airport]: `<!-- ${ignored} --><script>const example = ${JSON.stringify(ignored)};</script>${amount(greenKey)}${amount('AIRPORT_TRANSFER')}`,
@@ -241,7 +264,8 @@ test('checks handwritten yen amounts across cross-border pages while ignoring sc
   assert.equal(site.sync(), 0);
   assert.equal(site.check(), 0);
   const original = site.read(airport);
-  for (const manual of ['¥300', '¥ <b>300</b>', '&yen;&nbsp;300', '&#165;300']) {
+  assert.ok(original.includes(amount(greenKey, 1235)));
+  for (const manual of ['¥300', '￥999', '¥ 1,300', 'RMB 999', 'CNY 999', '人民币 999 元', '¥ <b>300</b>', '&yen;&nbsp;300', '&#165;300']) {
     site.write(airport, original.replace('</body>', `<p>${manual}</p></body>`));
     assert.throws(site.sync, /put handwritten prices in data-price-from spans/);
     assert.throws(site.check, /put handwritten prices in data-price-from spans/);
@@ -351,7 +375,7 @@ test('check rejects stale amount and month text in source and localized output w
 });
 
 test('check rejects handwritten amounts in either language, even across inline markup', t => {
-  for (const amount of ['¥300', 'RMB 300', 'CNY<span>300</span>', '&yen;&nbsp;300', '300元', '300 元']) {
+  for (const amount of ['¥300', '￥999', '¥ 1,300', 'RMB 300', 'CNY<span>300</span>', '人民币 999 元', '&yen;&nbsp;300', '300元', '300 元']) {
     const site = fixture(t, { [airport]: faq('Contact us to book.', `可按${amount}预约。`) });
     site.sync();
     assert.throws(site.check, /services\/airport\.html FAQ 1: put handwritten prices in data-price-from spans/, amount);

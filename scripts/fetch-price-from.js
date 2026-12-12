@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const { priceMarkers, localizedPageFiles, sharedPages } = require('./seo-html.js');
 
 const productionSource = 'https://www.lyctrides.com/api/public/client-rates';
 const priceFile = path.resolve(__dirname, '../data/price-from.json');
@@ -137,10 +138,28 @@ function normalizeRateCard(card, source) {
 async function fetchPrices({
   source = process.env.PRICE_SOURCE_URL || productionSource,
   outputFile = priceFile,
+  root = path.resolve(__dirname, '..'),
+  pages,
 } = {}) {
   const response = await fetch(source, { signal: AbortSignal.timeout(15_000), redirect: 'error' });
   if (response.status !== 200) throw new Error(`Price endpoint returned HTTP ${response.status}.`);
   const data = normalizeRateCard(await response.json(), source);
+  const files = [...sharedPages];
+  for (const [file, zhFile] of localizedPageFiles(pages)) {
+    files.push(file);
+    if (fs.existsSync(path.join(root, zhFile))) files.push(zhFile);
+  }
+  const keys = new Set(data.crossBorder.map(rate => rate.key));
+  const missing = new Set();
+  for (const file of files) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const { type } of priceMarkers(html)) {
+      if (type?.startsWith('cross-border:') && !keys.has(type)) missing.add(type);
+    }
+  }
+  if (missing.size) {
+    throw new Error(`Incomplete crossBorderFrom: missing website price keys: ${[...missing].sort().join(', ')}.`);
+  }
 
   const tempFile = `${outputFile}.${randomUUID()}.tmp`;
   try {
