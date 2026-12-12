@@ -9,9 +9,9 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 // Canonical version used in rendered policy text and the submitted consent record.
-const LEGAL_VERSION = '2026-12.2';
+const LEGAL_VERSION = '2026-12.3';
 // Change this version only when the ad-measurement disclosure or choice changes.
-const AD_CONSENT_VERSION = '2026-12';
+const AD_CONSENT_VERSION = '2026-12.1';
 const NAV_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'nav.html'), 'utf8').trim();
 const FOOTER_HTML = fs.readFileSync(path.join(ROOT, 'partials', 'footer.html'), 'utf8').trim();
 
@@ -56,7 +56,7 @@ for (const [relPath, pageKey, overHero] of PAGES) {
   const orig = fs.readFileSync(filePath, 'utf8');
   let html = orig;
   html = html.replace(/^([ \t]*)<link rel="icon"[^>]*>(?:\n[ \t]*<link rel="icon"[^>]*>)*/gm, `$1${FAVICON_LINK}`);
-  html = html.replace(/\/assets\/lyct-events\.js\?v=[\w-]+/g, '/assets/lyct-events.js?v=20261203consent');
+  html = html.replace(/\/assets\/lyct-events\.js(?:\?v=[\w-]+)?(?=\"\s*>)/g, '/assets/lyct-events.js?v=20261212payment');
   const adHead = [
     '<!-- AD:head -->',
     ...(relPath === 'privacy.html' ? ['<link rel="stylesheet" href="/assets/ad-consent.css?v=2">'] : []),

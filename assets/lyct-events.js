@@ -3,7 +3,7 @@
  *
  * 背景：账户此前唯一的转化动作 "Submit lead form" 实际定义为「访问了以
  * www.lyctai.com/contact.html 开头的页面」——跟的是浏览联系页，不是真的提交表单。
- * 结果是后台显示有转化、实际零询盘。本文件负责上报真实的转化动作。
+ * 本文件记录预约需求、联系表单及联络点击。确认行程与实际到账由后台核对。
  *
  * 依赖：广告统计单独同意后，由公共脚本 ad-consent.js 加载 gtag。
  * 若 gtag 未就绪（广告拦截插件、脚本加载失败），所有函数静默降级，不影响页面功能。
@@ -26,42 +26,38 @@
   var LABELS = {
     // 「Contact Form Submit」· 2026-07-21 建 · 类别=提交潜在客户表单 · 计数=仅一次
     leadForm: 'wXdTCKHogdQcEIudtp9E',
-    bookingSubmit: '', // 官网散客预约提交 —— 待建转化操作后填
+    bookingSubmit: '', // 「Booking Request Submitted」线索操作，使用独立 label
     phone: '',      // 点击电话号码 —— 待建转化操作后填
     email: '',      // 点击邮箱地址 —— 待建转化操作后填
   };
+  var reportedBookings = new Set();
 
-  function hasGtag() {
-    return typeof window.gtag === 'function';
-  }
-
-  function pushDataLayer(eventName, params) {
-    window.dataLayer = window.dataLayer || [];
-    var payload = { event: eventName };
-    for (var k in params) {
-      if (Object.prototype.hasOwnProperty.call(params, k)) payload[k] = params[k];
-    }
-    window.dataLayer.push(payload);
-  }
-
-  /**
-   * 上报一次转化。
-   * @param {string} key    LABELS 里的键
-   * @param {object} [params] 附加参数（value/currency/transaction_id 等）
-   */
-  function report(key, params) {
+  function report(key, reference) {
     if (!window.LyctAdConsent || !window.LyctAdConsent.granted()) return;
-    params = params || {};
-    pushDataLayer('lyct_' + key, params);
+
+    if (key === 'bookingSubmit') {
+      // A retry can receive the same booking number after a reload.
+      var storageKey = 'lyct-ad-booking:' + reference;
+      if (reportedBookings.has(reference)) return;
+      try {
+        if (window.sessionStorage.getItem(storageKey)) return;
+        window.sessionStorage.setItem(storageKey, '1');
+      } catch (_) { /* Keep in-page deduplication when storage is blocked. */ }
+      reportedBookings.add(reference);
+    }
 
     var label = LABELS[key];
-    if (!label || !hasGtag()) return;
+    var event = { event: 'lyct_' + key };
+    if (reference) event.transaction_id = reference;
 
-    var payload = { send_to: ADS_ID + '/' + label };
-    for (var k in params) {
-      if (Object.prototype.hasOwnProperty.call(params, k)) payload[k] = params[k];
-    }
-    window.gtag('event', 'conversion', payload);
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push(event);
+      if (!label || typeof window.gtag !== 'function') return;
+      var conversion = { send_to: ADS_ID + '/' + label };
+      if (reference) conversion.transaction_id = reference;
+      window.gtag('event', 'conversion', conversion);
+    } catch (_) { /* Tracking must never affect booking or enquiry submission. */ }
   }
 
   /**
@@ -69,9 +65,7 @@
    * @param {object} [data] 后端返回体，含 leadNo 时用作 transaction_id 去重
    */
   function reportLeadForm(data) {
-    var params = {};
-    if (data && data.leadNo) params.transaction_id = String(data.leadNo);
-    report('leadForm', params);
+    report('leadForm', data && data.leadNo ? String(data.leadNo) : undefined);
   }
 
   /**
@@ -79,9 +73,9 @@
    * @param {object} [data] 后端返回体，含 bookingNo 时用作 transaction_id 去重
    */
   function reportBookingSubmit(data) {
-    var params = {};
-    if (data && data.bookingNo) params.transaction_id = String(data.bookingNo);
-    report('bookingSubmit', params);
+    var reference = data && data.bookingNo;
+    if (typeof reference !== 'string' || !/^WEB\d{12}$/.test(reference)) return;
+    report('bookingSubmit', reference);
   }
 
   /*
@@ -112,6 +106,5 @@
   window.LyctTracking = {
     reportLeadForm: reportLeadForm,
     reportBookingSubmit: reportBookingSubmit,
-    report: report,
   };
 })(window, document);

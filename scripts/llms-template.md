@@ -22,7 +22,7 @@
 
 - [Book a ride](https://www.lyctai.com/book.html): Enter your route and trip details to see vehicle options and an estimate. The concierge confirms the vehicle and final price.
 - [Enterprise accounts](https://www.lyctai.com/enterprise.html): Monthly settlement, corporate bank transfer and consolidated monthly invoicing are available.
-- [Payment for individual travellers](https://www.lyctai.com/contact.html): The concierge explains the payment method when confirming the itinerary.
+- [Payment for individual travellers](https://www.lyctai.com/contact.html): Individual travellers pay after their trip, using a payment link emailed by the concierge.
 
 ## Coverage
 

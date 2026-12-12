@@ -827,8 +827,10 @@ class BookingInteractions(unittest.TestCase):
                 else:
                     expect(urgent).to_have_count(0)
 
-    def test_private_booking_transport_and_shared_mock_link(self):
+    def test_private_booking_transport_and_shared_link(self):
         p = self.page
+        reference = 'WEB202612120001'
+        trip_token = 'S' * 64
         records, navigations, frames = [], [], []
         # Offline CI exercises the actual page config with a deterministic tag transport.
         # Set LYCT_TEST_GOOGLE_TAG to a downloaded gtag.js to exercise the vendor build.
@@ -873,14 +875,20 @@ class BookingInteractions(unittest.TestCase):
         for field in ("consentTerms", "consentPrivacy"):
             p.locator(f'[data-f={field}]').check()
         expect(p.locator('#bk-pphone')).to_have_value("138 2345 6789")
+        p.route('**/api/public/website-bookings', lambda route: route.fulfill(json={
+            'bookingNo': reference, 'viewToken': trip_token, 'total': 480, 'currency': 'CNY',
+        }))
+        p.evaluate("history.replaceState(null, '', '/booking.html?mock=off')")
         p.locator('#bk-submit-form [type=submit]').click()
         expect(p.locator('.bk-confirmed')).to_be_visible(timeout=10000)
         event = p.evaluate("dataLayer.find(row=>row.event==='lyct_bookingSubmit')")
         self.assertEqual(set(event) - {"gtm.uniqueEventId"}, {"event","transaction_id"})
-        self.assertTrue(event["transaction_id"].startswith("WEB"))
+        self.assertEqual(event['transaction_id'], reference)
+        p.evaluate('(bookingNo) => LyctTracking.reportBookingSubmit({bookingNo})', reference)
+        self.assertEqual(p.evaluate("dataLayer.filter(row=>row.event==='lyct_bookingSubmit').length"), 1)
         trip_href = p.get_by_role("link", name="View my trip").get_attribute("href")
         shared = urljoin(p.url, trip_href)
-        self.assertEqual(len(urlsplit(shared).fragment), 64)
+        self.assertEqual(urlsplit(shared).fragment, trip_token)
         self.assertTrue(any("/gtag/js?" in url for url, _, _ in records))
         self.assertTrue(any("/gtag/js?" not in url for url, _, _ in records))
         # Share to a separate browser profile that already permits advertising.
@@ -890,6 +898,10 @@ class BookingInteractions(unittest.TestCase):
         ]})
         self.addCleanup(other.close)
         other.route(GOOGLE_REQUEST, capture)
+        other.route('**/api/public/website-bookings/trip', lambda route: route.fulfill(json={
+            'bookingNo': reference, 'state': 'RECEIVED', 'orderType': 'CITY_TRIP',
+            'useTime': draft['useTime'], 'originCity': '广州', 'originAddress': 'Private Station 711',
+        }))
         other.goto(shared)
         expect(other.get_by_role("heading", name="Request received")).to_be_visible()
         expect(other.locator('.trip-ref')).to_have_text(event["transaction_id"])
@@ -902,6 +914,17 @@ class BookingInteractions(unittest.TestCase):
         for private in markers:
             self.assertNotIn(private, observed)
         print(f"Privacy capture: {len(records)} Google requests inspected; no private markers.")
+
+    def test_local_booking_preview_does_not_emit_ads_lead(self):
+        p = self.page
+        self.watch_google()
+        p.goto(self.base + '/privacy.html#advertising')
+        with p.expect_request(GOOGLE_REQUEST):
+            p.locator('[data-ad-choice=granted]').click()
+        p.goto(self.base + '/?mock=ok')
+        self.submit_city_ride()
+        self.assertTrue(p.evaluate("window.dataLayer.some(row => row[0] === 'config')"))
+        self.assertFalse(p.evaluate("window.dataLayer.some(row => row.event === 'lyct_bookingSubmit')"))
 
     def test_legacy_link_is_clean_before_measurement(self):
         p = self.page
@@ -1468,7 +1491,7 @@ class BookingInteractions(unittest.TestCase):
         }""")
         page.locator("#bk-submit-form [type=submit]").click()
         receipt = page.locator(".bk-confirmed")
-        expect(receipt).to_contain_text("we'll email you a secure payment link", timeout=10000)
+        expect(receipt).to_contain_text("After your trip, our concierge will email you a payment link.", timeout=10000)
         expect(receipt.locator(".bk-fx-estimate")).to_contain_text("≈ HK$")
         payload = page.evaluate("window.booking")
         self.assertEqual(payload["nameOnSign"], "Anne-Marie")
@@ -1494,8 +1517,8 @@ class BookingInteractions(unittest.TestCase):
     def test_chinese_payment_copy_uses_the_booking_contacts_email(self):
         p = self.page
         p.add_init_script("localStorage.setItem('lyct-lang', 'zh-CN')")
-        neutral = '客服确认价格后，会联系您确认接收付款链接的邮箱。'
-        by_email = '客服确认价格后，会通过邮件发送付款链接。'
+        neutral = '行程结束后，客服会发送付款链接，并会先联系您确认接收链接的邮箱。'
+        by_email = '行程结束后，客服会通过邮件发送付款链接。'
         for for_other in (False, True):
             with self.subTest(for_other=for_other):
                 p.goto(self.base + "/booking.html?mock=ok&new=1")
@@ -1780,7 +1803,7 @@ class BookingInteractions(unittest.TestCase):
         body = p.evaluate('window.testPayload')
         self.assertEqual(body['passenger']['phone'], '+861088888888')
         self.assertEqual(body['flightNo'], 'CHARTERFLIGHT')
-        self.assertEqual(body['consent']['version'], '2026-12.2')
+        self.assertEqual(body['consent']['version'], '2026-12.3')
 
     def test_date_and_time_picker_offers_ten_minute_steps_in_one_column(self):
         p = self.page

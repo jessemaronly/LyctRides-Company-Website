@@ -159,10 +159,10 @@
 
   function paymentMessage(hasEmail) {
     return hasEmail
-      ? t("No payment now. Once our concierge confirms your price, we'll email you a secure payment link.",
-        '现在无需付款。客服确认价格后，会通过邮件发送付款链接。')
-      : t("No payment now. Once our concierge confirms your price, we'll contact you to confirm where to email the payment link.",
-        '现在无需付款。客服确认价格后，会联系您确认接收付款链接的邮箱。');
+      ? t("No payment is due now. After your trip, our concierge will email you a payment link.",
+        '现在无需付款。行程结束后，客服会通过邮件发送付款链接。')
+      : t("No payment is due now. After your trip, our concierge will email you a payment link. We’ll contact you to confirm your email address.",
+        '现在无需付款。行程结束后，客服会发送付款链接，并会先联系您确认接收链接的邮箱。');
   }
 
   // Seat groups, transparent vehicles and stage lighting from the client mini program.
@@ -1581,7 +1581,7 @@
               (mock ? '?mock=' + encodeURIComponent(mock) : '') + '#confirmed');
           } catch (_) { global.location.hash = 'confirmed'; }
           global.scrollTo({ top: 0, behavior: 'instant' });
-          if (global.LyctTracking && typeof global.LyctTracking.reportBookingSubmit === 'function') {
+          if (!mock && !payload.hpField.trim() && global.LyctTracking && typeof global.LyctTracking.reportBookingSubmit === 'function') {
             global.LyctTracking.reportBookingSubmit({ bookingNo: res.bookingNo });
           }
           render();

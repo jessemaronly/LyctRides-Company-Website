@@ -18,7 +18,7 @@ const SRC = fs.readFileSync(
   'utf8'
 );
 
-function makeEnv() {
+function makeEnv(storage = new Map()) {
   const listeners = {};
   const doc = {
     readyState: 'complete',
@@ -27,7 +27,13 @@ function makeEnv() {
     },
     _fire: (ev, target) => (listeners[ev] || []).forEach((fn) => fn({ target })),
   };
-  const win = { document: doc, dataLayer: [], gtagCalls: [], LyctAdConsent: { granted: () => true } };
+  const win = {
+    document: doc,
+    dataLayer: [],
+    gtagCalls: [],
+    LyctAdConsent: { granted: () => true },
+    sessionStorage: { getItem: (key) => storage.get(key), setItem: (key, value) => storage.set(key, value) },
+  };
   win.gtag = function () {
     win.gtagCalls.push([...arguments]);
   };
@@ -46,7 +52,7 @@ const link = (href) => ({ closest: () => ({ getAttribute: () => href }) });
 const setLabel = (src, key, val) =>
   src.replace(new RegExp(`(${key}:\\s*)'[^']*'`), `$1'${val}'`);
 const clearLabels = (src) =>
-  ['leadForm', 'phone', 'email'].reduce((acc, k) => setLabel(acc, k, ''), src);
+  ['leadForm', 'bookingSubmit', 'phone', 'email'].reduce((acc, k) => setLabel(acc, k, ''), src);
 const withLabel = (key, val) => setLabel(clearLabels(SRC), key, val);
 
 let pass = 0;
@@ -138,6 +144,31 @@ console.log('\n[6] reportBookingSubmit — 空 label 只推 dataLayer；填 labe
   const payload = env2.win.gtagCalls[0] && env2.win.gtagCalls[0][2];
   check('填 label 后调用 gtag conversion', env2.win.gtagCalls.length === 1 && env2.win.gtagCalls[0][1] === 'conversion');
   check('send_to 与 transaction_id 正确', payload && payload.send_to === 'AW-18319511179/BOOKING_LBL' && payload.transaction_id === 'WEB202611300002');
+}
+
+console.log('\n[7] 预约线索：当前标签页按编号去重；只上报允许字段');
+{
+  const storage = new Map();
+  const { win, doc } = makeEnv(storage);
+  const source = withLabel('bookingSubmit', 'BOOKING_LBL');
+  run(source, win, doc);
+  const first = { bookingNo: 'WEB202612120001', total: 800, phone: 'private-phone' };
+  win.LyctAdConsent.granted = () => false;
+  win.LyctTracking.reportBookingSubmit(first);
+  check('拒绝时不写入去重记录', storage.size === 0);
+  win.LyctAdConsent.granted = () => true;
+  win.LyctTracking.reportBookingSubmit(first);
+  win.LyctTracking.reportBookingSubmit(first);
+  win.LyctTracking.reportBookingSubmit({ bookingNo: 'private-token' });
+  win.LyctTracking.reportBookingSubmit({ bookingNo: 'WEB2026121200001' });
+  win.LyctTracking.reportBookingSubmit({});
+  check('同一编号仅记录一次，缺少合法编号不记录', win.dataLayer.length === 1 && win.gtagCalls.length === 1);
+  check('只发送动作和编号，不传估价或联系信息', Object.keys(win.gtagCalls[0][2]).sort().join() === 'send_to,transaction_id');
+  const reloaded = makeEnv(storage);
+  run(source, reloaded.win, reloaded.doc);
+  reloaded.win.LyctTracking.reportBookingSubmit(first);
+  reloaded.win.LyctTracking.reportBookingSubmit({ bookingNo: 'WEB202612120002' });
+  check('同标签页刷新后重放不计，另一编号单独计', reloaded.win.gtagCalls.length === 1 && reloaded.win.gtagCalls[0][2].transaction_id === 'WEB202612120002');
 }
 
 {
