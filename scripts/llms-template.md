@@ -7,7 +7,7 @@
 - [Airport transfers](https://www.lyctai.com/services/airport.html): Pre-book pickup or drop-off, with flight tracking and arrivals meet-and-greet.
 - [City rides](https://www.lyctai.com/services/cityrides.html): Point-to-point rides between hotels, offices, venues and other city stops.
 - [Hourly and daily hire](https://www.lyctai.com/services/hourly.html): Half-day or full-day car hire for meetings and multi-stop trips.
-- [Intercity and cross-border rides](https://www.lyctai.com/services/citytocity.html): Door-to-door journeys between Hong Kong and Shenzhen or Guangzhou, between Macau and Hong Kong or Shenzhen, and between mainland cities. Each cross-border route is bookable in either direction. Cross-border and Hong Kong city rides offer the Zeekr 009 or similar and Toyota Alphard or similar. Zeekr 009 is an all-electric luxury MPV. It has no engine noise on the road and travels between Hong Kong and mainland China.
+- [Intercity and cross-border rides](https://www.lyctai.com/services/citytocity.html): Door-to-door journeys between Hong Kong and Shenzhen or Guangzhou, between Macau and Hong Kong or Shenzhen, and between mainland cities. Each cross-border route is bookable in either direction. On cross-border trips between Hong Kong, Macau and the mainland, the same vehicle takes you through the border. Cross-border and Hong Kong city rides offer the Zeekr 009 or similar and Toyota Alphard or similar. Zeekr 009 is an all-electric luxury MPV. It has no engine noise on the road and travels between Hong Kong and mainland China.
 - [Airport and high-speed rail concierge](https://www.lyctai.com/services/airport-rail.html): Enquire about meet-and-greet, luggage assistance and bilingual escort.
 - [Long-term charter](https://www.lyctai.com/services/longterm.html): Enquire about annual car service for recurring travel.
 - [Business and event transportation](https://www.lyctai.com/services/events.html): Enquire about cars and chauffeurs for trade shows, conferences and roadshows.
@@ -16,7 +16,7 @@
 ## Prices
 
 {{STARTING_PRICES}}
-- Prices checked {{PRICE_MONTH}} against the national default rate card. Rates can vary by city. Use the [booking page](https://www.lyctai.com/book.html) for a live estimate for your route.
+- All prices are in RMB. Prices checked {{PRICE_MONTH}} against the national default rate card. Rates can vary by city. Use the [booking page](https://www.lyctai.com/book.html) for a live estimate for your route.
 
 ## How to book
 
