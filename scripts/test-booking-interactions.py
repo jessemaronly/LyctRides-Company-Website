@@ -685,36 +685,53 @@ class BookingInteractions(unittest.TestCase):
         p.evaluate("document.fonts.ready")
         bar = p.locator(".bw-glass-bar")
         bar.evaluate("el => Promise.allSettled(el.getAnimations().map(animation => animation.finished))")
+        # Sample the real Web Animation on its timeline so a slow browser
+        # cannot skip the intermediate layouts we need to verify.
+        bar.evaluate("""el => {
+          const animate = el.animate.bind(el);
+          el.animate = (...args) => {
+            const motion = animate(...args);
+            motion.pause();
+            motion.currentTime = 0;
+            el.bookingMotion = motion;
+            return motion;
+          };
+        }""")
         start = bar.bounding_box()
         for opening in (True, False):
-            p.evaluate("""() => {
-              window.motionFrames = [];
-              document.addEventListener('click', () => {
-                const start = performance.now();
-                function record(now) {
-                  const r = document.querySelector('.bw-glass-bar').getBoundingClientRect();
-                  motionFrames.push([r.top, r.bottom, window.scrollY]);
-                  if (now - start < 850) requestAnimationFrame(record);
-                  else window.motionDone = true;
-                }
-                window.motionDone = false;
-                requestAnimationFrame(record);
-              }, {capture: true, once: true});
-            }""")
+            bar.evaluate("el => { delete el.bookingMotion; }")
             if opening:
                 field.click()
             else:
                 p.mouse.click(3, 400)
-            p.wait_for_function("window.motionDone === true")
-            frames = p.evaluate("motionFrames")
+            frames = bar.evaluate("""async el => {
+              const motion = el.bookingMotion;
+              if (!motion) throw new Error('The booking form did not start an animation');
+              await motion.ready;
+              const finished = new Promise(resolve => motion.addEventListener('finish', resolve, {once: true}));
+              const duration = motion.effect.getTiming().duration;
+              const frames = Array.from({ length: 9 }, (_, frame) => {
+                motion.currentTime = duration * frame / 8;
+                const rect = el.getBoundingClientRect();
+                return [rect.top, rect.bottom, window.scrollY];
+              });
+              motion.finish();
+              await finished;
+              return frames;
+            }""")
             tops = [frame[0] for frame in frames]
             self.assertGreater(len({round(y) for y in tops}), 3)
+            self.assertEqual(tops, sorted(tops, reverse=opening))
             self.assertTrue(all(top >= -1 and bottom <= 783 and scroll == 0 for top, bottom, scroll in frames))
+            settled = bar.bounding_box()
+            self.assertAlmostEqual(settled["y"], tops[-1], delta=1)
+            self.assertLessEqual(settled["y"] + settled["height"], 783)
+            self.assertEqual(p.evaluate("window.scrollY"), 0)
             if opening:
                 self.assertLess(tops[-1], start["y"] - 10)
             else:
                 self.assertAlmostEqual(tops[-1], start["y"], delta=1)
-                self.assertAlmostEqual(bar.bounding_box()["height"], start["height"], delta=1)
+                self.assertAlmostEqual(settled["height"], start["height"], delta=1)
 
     def test_booking_types_keep_the_same_bounds(self):
         p = self.page
