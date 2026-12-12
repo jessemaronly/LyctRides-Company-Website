@@ -280,10 +280,43 @@ class BookingInteractions(unittest.TestCase):
                     if subtype:
                         expect(p.locator(subtype)).to_have_attribute('aria-checked', 'true')
 
+    def assert_shenzhen_airport_faq(self, lang_class, title, cross_border_fare, airport_fare):
+        faq = self.page.locator('.faq-item[data-faq-price-reference]')
+        expect(faq).to_have_count(1)
+        expect(faq.locator(f'summary .{lang_class}')).to_have_text(title)
+        faq.locator('summary').click()
+        body = faq.locator(f'.faq-body[data-price-claim="cross-border-same"] .{lang_class}')
+        for key, fare in (
+            ('cross-border:HK:shenzhen:GREEN_MPV_7', cross_border_fare),
+            ('AIRPORT_TRANSFER', airport_fare),
+        ):
+            marker = body.locator(f'[data-price-from="{key}"]')
+            expect(marker).to_be_visible()
+            expect(marker).to_have_text(f'¥{fare}')
+
+    def test_airport_landing_page_localizes_shenzhen_to_hong_kong_faq(self):
+        price_file = Path(__file__).resolve().parents[1] / 'data' / 'price-from.json'
+        prices = json.loads(price_file.read_text())
+        rates = {row['key']: row['from'] for row in prices['crossBorder']}
+        for prefix, locale, lang_class, title in (
+            ('', 'en', 'lang-en', 'Can I take a private car from Shenzhen Airport (SZX) to Hong Kong?'),
+            ('/zh-cn', 'zh-CN', 'lang-cn', '能从深圳机场（SZX）坐专车去香港吗？'),
+        ):
+            with self.subTest(locale=locale):
+                self.page.goto(self.base + prefix + '/services/airport.html')
+                expect(self.page.locator('html')).to_have_attribute('lang', locale)
+                expect(self.page.locator('.faq-item')).to_have_count(7)
+                expect(self.page.locator('[data-price-from^="cross-border:"]')).to_have_count(2)
+                self.assert_shenzhen_airport_faq(
+                    lang_class, title, rates['cross-border:HK:shenzhen:GREEN_MPV_7'],
+                    prices['services']['AIRPORT_TRANSFER']['from'],
+                )
+
     def test_cross_border_landing_page_localizes_faq_and_prefills_booking_cities(self):
         page = self.page
         price_file = Path(__file__).resolve().parents[1] / 'data' / 'price-from.json'
-        rates = {row['key']: row['from'] for row in json.loads(price_file.read_text())['crossBorder']}
+        prices = json.loads(price_file.read_text())
+        rates = {row['key']: row['from'] for row in prices['crossBorder']}
         corridors = ('cross-border:HK:shenzhen', 'cross-border:HK:guangzhou', 'cross-border:MO:shenzhen')
         for corridor in corridors:
             self.assertEqual(rates[f'{corridor}:GREEN_MPV_7'], rates[f'{corridor}:LUXURY_MPV_7'])
@@ -323,7 +356,7 @@ class BookingInteractions(unittest.TestCase):
                 expect(page.locator('section[aria-labelledby="mainland-title"] .intercity-route-grid')).to_contain_text(
                     'Shanghai' if locale == 'en' else '上海')
                 markers = page.locator('[data-price-from^="cross-border:"]')
-                expect(markers).to_have_count(16)
+                expect(markers).to_have_count(18)
                 for marker in markers.all():
                     self.assertRegex(marker.text_content(), r'^¥[0-9]+$')
                     self.assertEqual(marker.text_content(), f"¥{rates[marker.get_attribute('data-price-from')]}")
@@ -335,16 +368,24 @@ class BookingInteractions(unittest.TestCase):
                 self.assertEqual(*fleet_prices.all_text_contents())
                 expect(macau_routes.locator('[aria-labelledby="macau-hong-kong-route"] [data-price-from]')).to_have_count(0)
                 faq = page.locator('.faq-item')
-                expect(faq).to_have_count(9)
+                expect(faq).to_have_count(10)
                 expect(page.locator('.faq-item[open]')).to_have_count(0)
-                faq.nth(3).locator('summary').click()
-                expect(faq.nth(3).locator('.faq-body')).to_contain_text('24 hours' if locale == 'en' else '24 小时')
+                faq.nth(4).locator('summary').click()
+                expect(faq.nth(4).locator('.faq-body')).to_contain_text('24 hours' if locale == 'en' else '24 小时')
+                title = (
+                    'How do I book a private car from Shenzhen Bao’an Airport (SZX) to Hong Kong?'
+                    if locale == 'en' else '深圳宝安机场（SZX）到香港怎么订专车？'
+                )
+                self.assert_shenzhen_airport_faq(
+                    lang_class, title, rates[f'{corridors[0]}:GREEN_MPV_7'],
+                    prices['services']['AIRPORT_TRANSFER']['from'],
+                )
                 graph = json.loads(page.locator('script[type="application/ld+json"]').text_content())['@graph']
                 questions = next(item for item in graph if item['@type'] == 'FAQPage')['mainEntity']
-                self.assertEqual(len(questions), 9)
+                self.assertEqual(len(questions), 10)
                 expect(page.locator('.intercity-route p[data-price-claim="cross-border-same"]')).to_have_count(3)
-                claim = page.locator(f'.faq-body[data-price-claim="cross-border-same"] .{lang_class}')
-                self.assertEqual(questions[6]['acceptedAnswer']['text'], claim.text_content())
+                claim = faq.nth(7).locator(f'.faq-body[data-price-claim="cross-border-same"] .{lang_class}')
+                self.assertEqual(questions[7]['acceptedAnswer']['text'], claim.text_content())
                 offers = next(item for item in graph if item['@type'] == 'Service')['offers']
                 names, description = (
                     (('Hong Kong–Shenzhen one way', 'Hong Kong–Guangzhou one way', 'Shenzhen–Macau one way'),

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { test } = require('node:test');
 const { run } = require('./sync-seo.js');
 const { normalizeRateCard, validatePriceData, fetchPrices } = require('./fetch-price-from.js');
@@ -54,7 +55,7 @@ function fixture(t, bodies, priceData = prices, pageOptions = {}) {
     pages,
     read,
     write,
-    sync: sourceOverrides => run({ root, pages, sourceOverrides }),
+    sync: (sourceOverrides, now) => run({ root, pages, sourceOverrides, now }),
     check: sourceOverrides => run({ root, pages, check: true, sourceOverrides }),
     schema: (file, type) => {
       const [, json] = read(file).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -64,6 +65,187 @@ function fixture(t, bodies, priceData = prices, pageOptions = {}) {
 }
 
 const amount = (type, value = 1) => `<span data-price-from="${type}">¥${value}</span>`;
+
+const lastmodFile = 'scripts/sitemap-lastmod.json';
+const airportUrl = `https://www.lyctai.com/${airport}`;
+
+test('lastmod keeps its date when the file hash is unchanged', t => {
+  const site = fixture(t, { [airport]: '' });
+  assert.equal(site.sync(undefined, new Date('2026-12-01T10:00:00Z')), 0);
+  const manifest = site.read(lastmodFile);
+  assert.equal(JSON.parse(manifest).urls[airportUrl].lastmod, '2026-12-01');
+  assert.equal(site.sync(undefined, new Date('2026-12-02T10:00:00Z')), 0);
+  assert.equal(site.read(lastmodFile), manifest);
+});
+
+test('lastmod updates to the Shanghai date after a page changes', t => {
+  const site = fixture(t, { [airport]: '' });
+  assert.equal(site.sync(undefined, new Date('2026-12-01T10:00:00Z')), 0);
+  const before = JSON.parse(site.read(lastmodFile)).urls[airportUrl];
+  site.write(airport, site.read(airport).replace('</body>', '<p>Updated content.</p></body>'));
+  assert.equal(site.sync(undefined, new Date('2026-12-02T16:00:00Z')), 0);
+  const after = JSON.parse(site.read(lastmodFile)).urls[airportUrl];
+  assert.notEqual(after.sha256, before.sha256);
+  assert.equal(after.sha256, createHash('sha256').update(site.read(airport)).digest('hex'));
+  assert.equal(after.lastmod, '2026-12-03');
+  assert.ok(site.read('sitemap.xml').includes(`<loc>${airportUrl}</loc><lastmod>2026-12-03</lastmod>`));
+  assert.equal(site.check(), 0);
+});
+
+test('check rejects a file hash or sitemap date that disagrees with the manifest', t => {
+  const site = fixture(t, { [airport]: '' });
+  assert.equal(site.sync(undefined, new Date('2026-12-01T10:00:00Z')), 0);
+  const errors = t.mock.method(console, 'error', () => {});
+  const manifest = site.read(lastmodFile);
+  const original = site.read(airport);
+  const updated = original.replace('</body>', '<p>Updated content.</p></body>');
+  site.write(airport, updated);
+  assert.equal(site.check(), 1);
+  assert.match(errors.mock.calls[0].arguments[0], /npm run sync:seo.*sitemap-lastmod\.json/);
+  assert.equal(site.read(airport), updated);
+  assert.equal(site.read(lastmodFile), manifest);
+  site.write(airport, original);
+
+  const sitemap = site.read('sitemap.xml').replace('2026-12-01', '2026-12-02');
+  site.write('sitemap.xml', sitemap);
+  assert.equal(site.check(), 1);
+  assert.match(errors.mock.calls[1].arguments[0], /npm run sync:seo.*sitemap\.xml/);
+  assert.equal(site.read('sitemap.xml'), sitemap);
+});
+
+test('a new URL takes the Shanghai date and removed URLs leave the manifest and sitemap', t => {
+  const site = fixture(t, { [airport]: '' });
+  assert.equal(site.sync(undefined, new Date('2026-12-01T10:00:00Z')), 0);
+  site.pages['coverage.html'] = site.pages[airport];
+  site.write('coverage.html', site.read(airport));
+  delete site.pages[airport];
+  assert.equal(site.sync(undefined, new Date('2026-12-02T16:00:00Z')), 0);
+  const { urls } = JSON.parse(site.read(lastmodFile));
+  assert.equal(urls['https://www.lyctai.com/coverage.html'].lastmod, '2026-12-03');
+  assert.equal(urls['https://www.lyctai.com/zh-cn/coverage.html'].lastmod, '2026-12-03');
+  assert.equal(urls[airportUrl], undefined);
+  assert.equal(urls[`https://www.lyctai.com/${chineseAirport}`], undefined);
+  assert.ok(!site.read('sitemap.xml').includes(airport));
+  assert.equal(site.check(), 0);
+});
+
+test('referenced JSON changes update only dependent pages and ignore the price snapshot', t => {
+  const site = fixture(t, {
+    [airport]: '<a href="/data/cities.json">Cities</a><a href="/data/price-from.json">Prices</a>',
+    'coverage.html': '',
+  });
+  site.write('data/cities.json', '[]');
+  assert.equal(site.sync(undefined, new Date('2026-12-01T10:00:00Z')), 0);
+  const before = JSON.parse(site.read(lastmodFile)).urls;
+  site.write('data/price-from.json', JSON.stringify(prices, null, 2));
+  assert.equal(site.check(), 0);
+  site.write('data/cities.json', '["Shenzhen"]');
+  const errors = t.mock.method(console, 'error', () => {});
+  assert.equal(site.check(), 1);
+  assert.match(errors.mock.calls[0].arguments[0], /sitemap-lastmod\.json/);
+  assert.equal(site.sync(undefined, new Date('2026-12-02T16:00:00Z')), 0);
+  const after = JSON.parse(site.read(lastmodFile)).urls;
+  for (const url of [airportUrl, `https://www.lyctai.com/${chineseAirport}`]) {
+    assert.deepEqual(after[url].dependencies, ['data/cities.json']);
+    assert.notEqual(after[url].sha256, before[url].sha256);
+    assert.equal(after[url].lastmod, '2026-12-03');
+  }
+  assert.deepEqual(after['https://www.lyctai.com/coverage.html'], before['https://www.lyctai.com/coverage.html']);
+  assert.equal(site.check(), 0);
+});
+
+test('legacy lastmod migration preserves dates for unchanged pages while hashing dependencies', t => {
+  const site = fixture(t, { [airport]: '<a href="/data/news.json">News</a>' });
+  assert.equal(site.sync(undefined, new Date('2026-12-01T10:00:00Z')), 0);
+  const { urls } = JSON.parse(site.read(lastmodFile));
+  const legacy = Object.fromEntries(Object.entries(urls).map(([url, { file, lastmod }]) => [
+    url, { file, lastmod, sha256: createHash('sha256').update(site.read(file)).digest('hex') },
+  ]));
+  site.write(lastmodFile, JSON.stringify(legacy));
+  assert.equal(site.sync(undefined, new Date('2026-12-02T16:00:00Z')), 0);
+  assert.deepEqual(JSON.parse(site.read(lastmodFile)).urls, urls);
+  assert.equal(site.check(), 0);
+});
+
+test('article migration preserves dates and one edited record updates only its URL and the news lists', t => {
+  const fallback = '<a href="/data/news.json">News</a>';
+  const site = fixture(t, { 'news.html': fallback, [airport]: '' });
+  site.write('article.html', site.read('article.html').replace('</body>', fallback + '</body>'));
+  const first = { id: 'one', title: { en: 'One', cn: '一' } };
+  const second = { id: 'two', title: { en: 'Two', cn: '二' } };
+  const news = JSON.stringify([first, second]);
+  site.write('data/news.json', news);
+  const digest = content => createHash('sha256').update(content).digest('hex');
+  const firstUrl = 'https://www.lyctai.com/article.html?id=one';
+  const secondUrl = 'https://www.lyctai.com/article.html?id=two';
+  const december1 = new Date('2026-12-01T10:00:00Z');
+  const december3 = new Date('2026-12-02T16:00:00Z');
+  assert.equal(site.sync(undefined, december1), 0);
+  const readManifest = () => JSON.parse(site.read(lastmodFile));
+  const migrated = readManifest();
+  const oldUrls = { ...migrated.urls };
+  for (const [url, article] of [[firstUrl, first], [secondUrl, second]]) {
+    oldUrls[url] = {
+      ...oldUrls[url],
+      sha256: digest(JSON.stringify([digest(site.read('article.html')), [['data/news.json', digest(news)]]])),
+      dependencies: ['data/news.json'],
+      articleSha256: digest(JSON.stringify(article)),
+    };
+  }
+  site.write(lastmodFile, JSON.stringify({ version: 2, urls: oldUrls }));
+  assert.equal(site.sync(undefined, december3), 0);
+  assert.deepEqual(readManifest(), migrated);
+  assert.deepEqual(migrated.urls[firstUrl].dependencies, ['data/news.json#one']);
+  assert.deepEqual(migrated.urls[secondUrl].dependencies, ['data/news.json#two']);
+
+  site.write('data/news.json', JSON.stringify([
+    { ...first, title: { ...first.title, en: 'Updated' } },
+    { title: { cn: '二', en: 'Two' }, id: 'two' },
+  ], null, 2));
+  assert.equal(site.sync(undefined, december3), 0);
+  const after = readManifest().urls;
+  const changed = new Set([firstUrl, 'https://www.lyctai.com/news.html', 'https://www.lyctai.com/zh-cn/news.html']);
+  for (const [url, entry] of Object.entries(after)) {
+    if (changed.has(url)) {
+      assert.equal(entry.lastmod, '2026-12-03');
+      assert.notEqual(entry.sha256, migrated.urls[url].sha256);
+      assert.ok(site.read('sitemap.xml').includes(`<loc>${url}</loc><lastmod>2026-12-03</lastmod>`));
+    } else {
+      assert.deepEqual(entry, migrated.urls[url]);
+    }
+  }
+  assert.equal(site.check(), 0);
+});
+
+test('data dependencies resolve relative references and same-site absolute URLs', t => {
+  const site = fixture(t, {
+    [airport]: '<script>fetch("../data/relative.json"); fetch("https://www.lyctai.com/data/absolute.json"); fetch("https://example.com/data/external.json");</script>',
+  });
+  site.write('data/relative.json', '[]');
+  site.write('data/absolute.json', '[]');
+  assert.equal(site.sync(), 0);
+  const { urls } = JSON.parse(site.read(lastmodFile));
+  assert.deepEqual(urls[airportUrl].dependencies, ['data/absolute.json', 'data/relative.json']);
+  assert.deepEqual(urls[`https://www.lyctai.com/${chineseAirport}`].dependencies, ['data/absolute.json']);
+  assert.equal(site.check(), 0);
+});
+
+test('missing JSON dependencies identify the referring page and the missing file', t => {
+  const site = fixture(t, { [airport]: '<script>fetch("../data/missing.json");</script>' });
+  const expected = { message: 'services/airport.html references missing SEO data dependency data/missing.json' };
+  assert.throws(() => site.sync(), expected);
+  assert.throws(() => site.check(), expected);
+});
+
+test('check rejects a missing manifest', t => {
+  const site = fixture(t, { [airport]: '' });
+  assert.equal(site.sync(), 0);
+  fs.unlinkSync(path.join(site.root, lastmodFile));
+  const errors = t.mock.method(console, 'error', () => {});
+  assert.equal(site.check(), 1);
+  assert.match(errors.mock.calls[0].arguments[0], /sitemap-lastmod\.json/);
+  assert.equal(fs.existsSync(path.join(site.root, lastmodFile)), false);
+});
 
 test('shortName localizes the final breadcrumb and Service name while preserving the SEO title', t => {
   const site = fixture(t, { [airport]: '' }, prices, {
@@ -143,9 +325,47 @@ test('llms lists fares by vehicle when platform fares differ even if display far
 
 test('llms keeps existing service fares when crossBorder is absent', t => {
   const lines = llmsPriceLines(t, prices);
-  assert.equal(lines.length, 5);
+  assert.equal(lines.length, 6);
   assert.match(lines[3], /^- Full-day charter:/);
-  assert.match(lines[4], /^- All prices are in RMB\. Prices checked /);
+  assert.equal(lines[4], '- Book rides from Shenzhen Bao’an Airport to Hong Kong as Hong Kong–Shenzhen cross-border rides.');
+  assert.match(lines[5], /^- All prices are in RMB\. Prices checked /);
+});
+
+test('FAQ comparisons use guarded snapshot prices without adding Service offers', t => {
+  const markers = `${amount(greenKey)} / ${amount('AIRPORT_TRANSFER')}`;
+  const comparison = faq(markers, markers).replace('<details ', '<details data-faq-price-reference ');
+  const site = fixture(t, { [airport]: comparison }, normalize([green, luxury]));
+  assert.equal(site.sync(), 0);
+  assert.equal(site.check(), 0);
+  for (const file of [airport, chineseAirport]) {
+    assert.equal(site.schema(file, 'FAQPage').mainEntity[0].acceptedAnswer.text, '¥1235 / ¥223');
+    assert.equal(site.schema(file, 'Service').offers, undefined);
+  }
+  const manual = faq('￥1235', '￥1235').replace('<details ', '<details data-faq-price-reference ');
+  const overrides = new Map([[airport, site.read(airport).replace(/<details[\s\S]*?<\/details>/, manual)]]);
+  assert.throws(() => site.sync(overrides), /put handwritten prices in data-price-from spans/);
+  assert.throws(() => site.check(overrides), /put handwritten prices in data-price-from spans/);
+});
+
+test('FAQ price references reject any disallowed price marker across both languages', t => {
+  const comparison = faq(amount('AIRPORT_TRANSFER', 223), amount('CITY_TRIP', 207))
+    .replace('<details ', '<details data-faq-price-reference ');
+  const site = fixture(t, { [airport]: comparison });
+  assert.throws(() => site.check(), /services\/airport\.html FAQ 1: data-faq-price-reference requires only AIRPORT_TRANSFER or cross-border:\*/);
+});
+
+test('check rejects an airport FAQ comparison when the two vehicle fares diverge', t => {
+  const markers = `${amount(greenKey)} / ${amount('AIRPORT_TRANSFER')}`;
+  const comparison = faq(markers, markers).replace('<details ', '<details data-faq-price-reference ')
+    .replace('class="faq-body"', 'class="faq-body" data-price-claim="cross-border-same"');
+  const site = fixture(t, { [airport]: comparison, 'services/citytocity.html': comparison }, normalize([green, luxury]));
+  assert.equal(site.sync(), 0);
+  assert.equal(site.check(), 0);
+  site.write('data/price-from.json', JSON.stringify(normalize([green, { ...luxury, fromPrice: 1236 }])));
+  for (const file of [airport, 'services/citytocity.html']) {
+    assert.throws(() => run({ root: site.root, pages: { [file]: site.pages[file] }, check: true }),
+      { message: `${file} FAQ 1: 平台两车已不同价，删掉同价说法 (HK, Test City)。` });
+  }
 });
 
 test('normalizes cross-border rows, rounds up and sorts by key', () => {
