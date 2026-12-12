@@ -29,7 +29,7 @@
 | `vehicles.html` | 极氪 009 | 6 客 · 6 件 | 6 客 · 24 寸箱 4 件 / 20 寸箱 6 件 |
 | `vehicles.html` | 别克 GL8 | 6 客 · 5 件 | 6 客 · 4 件 |
 | `vehicles.html` | 丰田考斯特 | 19–23 客 | 18 客 · 10 件 |
-| `services/airport.html` 车型条 | E 级 / S 级 / V 级 / 极氪 009 / GL8 / 考斯特 | 4 件 / 4 件 / 6 件 / **5 客** · 6 件 / — / 19–23 客 | 同上表；极氪 009 改成 6 客 |
+| `services/airport.html` 车型条 | E 级 / S 级 / V 级 / 极氪 009 / GL8 / 考斯特 | 4 件 / 4 件 / 6 件 / **5 客** · 6 件 / 6 客 · 4 件 / 19–23 客 | 同上表；极氪 009 改成 6 客；GL8 不变 |
 | `services/airport-rail.html` 车型清单 | 同上 | 4/4、4/4、6/6、5/6、6/4、19–23 | 同上表 |
 
 - 考斯特写 18 客，是按平台的预订上限写，不是按座位数写（Claude 2026-12-12 定，用户可推翻）。如果要接 19 人以上的团，在卡片下面写「更大团组请咨询」，链接到询价，不要在卡片上写 23 客。
@@ -57,13 +57,13 @@
    - 新增 2 条：「跨境有哪些车型？」「极氪 009 能放几件行李？」。答案照口径表写。
    - 「极氪 009 和埃尔法价格一样吗？」只有在平台价格核实相同后才能加。
    - 起价一律用 W3.6 的起价标记 `data-price-from`，金额由脚本填，谁也不手写。平台前置施工单上线之前，跨境不写起价，只写「按地址和时间报价」。
-5. **把车型和线路带进预约（小改动）**。现在的链路是：`book.html` 读网址参数 → 首页同款预订框 `widget.js` 用 `initial` 预填 → 客人提交后，`widget.js` 把草稿存进 `sessionStorage` 的 `lyct-booking-draft`，再跳到 `/booking.html` → `booking-page.js` 的 `loadDraft()` 读出草稿。`booking-page.js` 已有 `preferredType`：报价返回后，这款车在可选列表里才选中它（第 625 行附近）。但现在 `preferredType` 只从「刷新后恢复进度」里来，草稿里没有车型。所以要改三处：
-   - `book.html`：读 `vehicle` 参数，**只认** `GREEN_MPV_7`、`LUXURY_MPV_7` 两个值，其它一律忽略；放进 `initial.preferredVehicle`。
+5. **把车型和线路带进预约（小改动）**。现在的链路是：`book.html` 读网址里的 `service` 和 `route`（目前只读这两个，`vehicle` 是新加的）→ 首页同款预订框 `widget.js` 用 `initial` 预填 → 客人提交后，`widget.js` 把草稿存进 `sessionStorage` 的 `lyct-booking-draft`，再跳到 `/booking.html`；浏览器不让用 `sessionStorage` 时，改用 `history.pushState` 把草稿带过去，由 `assets/booking/entry.js` 转存到 `window.LyctBookingEntryDraft` → `booking-page.js` 的 `loadDraft()`（约 123 行）先读 `LyctBookingEntryDraft`，没有再读 `sessionStorage`。两条路都是同一个 `draft` 对象，所以车型放进 `draft` 就两条路都带得过去。`booking-page.js` 已有 `preferredType`：报价返回后，这款车在可选列表里才选中它（第 625 行附近）。但现在 `preferredType` 只从「刷新后恢复进度」里来，草稿里没有车型。所以要改三处：
+   - `book.html` 和 `zh-cn/book.html`（两份各有一套同样的脚本，都要改）：读 `vehicle` 参数，**只认** `GREEN_MPV_7`、`LUXURY_MPV_7` 两个值，其它一律忽略；放进 `initial.preferredVehicle`。
    - `widget.js`：把 `initial.preferredVehicle` 原样带进草稿（`draft.preferredVehicle`）。切换服务类型时清掉它（客人从城际换到接送机，不该再带着跨境车）。
    - `booking-page.js`：没有恢复到进度时，用 `draft.preferredVehicle` 作为 `preferredType` 的初值。沿用第 625 行的保护：不在报价返回的列表里就忽略，照常选第一款。
    - 范围：**只是默认选中**。不改报价、不改提交、不改校验；客人随时可以换车。
-   - `book.html` 的线路表（现有 `hong-kong-shenzhen` 等 5 条）补上第 3 步的内地线路，比如 `guangzhou-foshan`、`foshan-guangzhou` 等，每条两个方向，城市名用平台能识别的中文名（照现有写法）。澳门 ⇄ 珠海也补上。
-   - 测试：`scripts/test-booking-interactions.py` 加用例，覆盖「带车型参数 → 预订页默认选中」「参数无效 → 照常选第一款」「换服务类型 → 车型参数清掉」。
+   - `book.html` 和 `zh-cn/book.html` 的线路表（现有 `hong-kong-shenzhen` 等 5 条）补上第 3 步的内地线路，比如 `guangzhou-foshan`、`foshan-guangzhou` 等，每条两个方向，城市名用平台能识别的中文名（照现有写法）。澳门 ⇄ 珠海也补上。
+   - 测试：`scripts/test-booking-interactions.py` 加用例，覆盖「带车型参数 → 预订页默认选中」「参数无效 → 照常选第一款」「换服务类型 → 车型参数清掉」「`sessionStorage` 不可用、走 `pushState` 那条路时也能默认选中」。
 
 ## 预订页的行李提示
 
