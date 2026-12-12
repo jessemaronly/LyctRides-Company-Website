@@ -1687,6 +1687,7 @@
 
     function markPointer(e) {
       if (e.type === 'pointerdown') {
+        clearTimeout(pointerReleaseTimer);
         pointerDown = true;
         if (homeLayout && homeLayout.animation && homeLayout.animation.playState === 'running') {
           pausedLayout = homeLayout;
@@ -1694,8 +1695,10 @@
           if (pausedLayout.tabAnimation) pausedLayout.tabAnimation.pause();
         }
       } else if (e.type === 'pointerup') {
-        // Click handlers receive the original target before geometry can change.
-        pointerReleaseTimer = setTimeout(releasePointer, 0);
+        // Touch can focus the input well after pointerup and before the synthesized
+        // click. Keep the form still until that click has a target.
+        var clickDelay = e.pointerType === 'touch' ? 350 : 0;
+        pointerReleaseTimer = setTimeout(releasePointer, clickDelay);
       } else {
         releasePointer();
       }

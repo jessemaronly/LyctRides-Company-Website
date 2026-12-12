@@ -55,6 +55,19 @@ class BookingInteractions(unittest.TestCase):
         self.page.context.route(GOOGLE_REQUEST, intercept)
         return requests
 
+    def hold_quote_until_released(self):
+        def hold_quote(route):
+            response = route.fetch()
+            route.fulfill(response=response, body=response.text() + """
+              const quote = LyctBookingApi.quote.bind(LyctBookingApi);
+              LyctBookingApi.quote = async body => {
+                const pending = quote(body);
+                await new Promise(resolve => window.releaseQuote = resolve);
+                return pending;
+              };
+            """)
+        self.page.route("**/assets/booking/api.js*", hold_quote)
+
     def submit_city_ride(self):
         p = self.page
         p.locator('[data-tab=city]').click()
@@ -538,6 +551,7 @@ class BookingInteractions(unittest.TestCase):
                 p.locator("html").evaluate("(el, lang) => { el.lang = lang; }", lang)
                 address = p.locator("[data-addr-input=dest]")
                 address.tap()
+                expect(address).to_be_focused()
                 p.evaluate("""() => {
                   Object.defineProperties(visualViewport, {
                     height: {configurable: true, value: 340},
@@ -1440,6 +1454,7 @@ class BookingInteractions(unittest.TestCase):
 
     def test_chinese_full_trip_dates_include_the_year_but_picker_stays_compact(self):
         p = self.page
+        self.hold_quote_until_released()
         p.add_init_script("localStorage.setItem('lyct-lang', 'zh-CN')")
         p.clock.set_fixed_time(datetime(2026, 12, 31, tzinfo=timezone.utc))
         pickup = '2027-01-02T18:45:00+08:00'
@@ -1450,6 +1465,10 @@ class BookingInteractions(unittest.TestCase):
         p.locator('[data-open-panel=time]').click()
         legacy_time = p.locator('[data-pick-time="18:45"]')
         expect(legacy_time).to_have_text("18:45")
+        expect(legacy_time).to_be_focused()
+        p.wait_for_function("typeof releaseQuote === 'function'")
+        p.evaluate("releaseQuote()")
+        expect(p.locator('.bk-stage')).to_be_visible()
         expect(legacy_time).to_be_focused()
         legacy_time.click()
         expect(p.locator('[data-open-panel=time]')).to_have_text("18:45")
@@ -1582,17 +1601,7 @@ class BookingInteractions(unittest.TestCase):
 
     def test_country_search_survives_pending_quote(self):
         p = self.page
-        def hold_quote(route):
-            response = route.fetch()
-            route.fulfill(response=response, body=response.text() + """
-              const quote = LyctBookingApi.quote.bind(LyctBookingApi);
-              LyctBookingApi.quote = async body => {
-                const pending = quote(body);
-                await new Promise(resolve => window.releaseQuote = resolve);
-                return pending;
-              };
-            """)
-        p.route("**/assets/booking/api.js*", hold_quote)
+        self.hold_quote_until_released()
         p.goto(self.base + "/booking.html?mock=ok")
         p.wait_for_function("typeof releaseQuote === 'function'")
         picker = p.locator('[data-dial-picker=passenger]')

@@ -876,6 +876,7 @@
         ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null;
       if (formObserver) formObserver.disconnect();
       var oldHost = document.getElementById('bk-modify-host');
+      var editorFocus = oldHost && oldHost.contains(active) ? active : null;
       if (editor && (!state.modifyOpen || state.confirmed || state.submitting)) {
         editor.destroy();
         editor = null;
@@ -1088,8 +1089,10 @@
       }
       if (state.modifyOpen) {
         var host = document.getElementById('bk-modify-host');
-        if (editor && oldHost) host.replaceWith(oldHost);
-        else editor = global.LyctBookingWidget.mount(host, {
+        if (editor && oldHost) {
+          host.replaceWith(oldHost);
+          if (editorFocus) editorFocus.focus({ preventScroll: true });
+        } else editor = global.LyctBookingWidget.mount(host, {
           onPhoto: false, initial: state.draft, submitLabel: t('Update quote', '更新报价'),
           onSubmit: function (newDraft) {
             state.draft = newDraft;
