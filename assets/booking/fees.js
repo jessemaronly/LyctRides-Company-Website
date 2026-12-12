@@ -5,7 +5,7 @@
  *   (commit 8f20a9b)
  *
  * IMPORTANT: Frontend NEVER calculates, modifies, or sums prices.
- * This module only formats the server-returned `feeLines`, `feesExcluded`, and `borderNote`.
+ * This module only formats server-returned pricing details.
  */
 (function (global) {
   'use strict';
@@ -49,7 +49,7 @@
       case 'night':
         return {
           title: isZh ? '夜间服务费' : 'Night surcharge',
-          detail: isZh ? '23:00–05:00 用车' : '23:00–05:00 service',
+          detail: '',
         };
       case 'lodging':
         return {
@@ -70,16 +70,44 @@
     }
   }
 
-  function formatFootnotes(vehicle, lang) {
+  function feeNoteText(vehicle, lang) {
+    var note = vehicle && vehicle.feeNote;
+    if (!note) return '';
+    var isZh = lang === 'cn' || (lang && lang.indexOf('zh') === 0);
+    var preferred = isZh ? note.zh : note.en;
+    if (typeof preferred === 'string' && preferred.trim()) return preferred.trim();
+    return typeof note.zh === 'string' ? note.zh.trim() : '';
+  }
+
+  function shortLeadText(vehicle, lang) {
+    if (!vehicle || vehicle.crossBorderShortLead !== true) return '';
+    var days = vehicle.crossBorderMinLeadWorkdays;
+    var isZh = lang === 'cn' || (lang && lang.indexOf('zh') === 0);
+    if (!Number.isInteger(days) || days < 1) {
+      return isZh ? '临近出发的跨境行程需客服确认。' : 'Our concierge needs to confirm short-notice cross-border trips.';
+    }
+    return isZh ? '距出发不足 ' + days + ' 个工作日，需客服确认。' :
+      'Pickup is less than ' + days + (days === 1 ? ' working day' : ' working days') + ' away. Our concierge will confirm availability.';
+  }
+
+  function formatFootnotes(vehicle, lang, crossesBorder) {
     var isZh = lang === 'cn' || (lang && lang.indexOf('zh') === 0);
     var notes = [];
-    if (vehicle && vehicle.borderNote) {
+    if (crossesBorder && vehicle && vehicle.borderNote) {
       notes.push(isZh ? '不含口岸费用' : 'Border crossing fees excluded');
     }
     var excluded = (vehicle && Array.isArray(vehicle.feesExcluded)) ? vehicle.feesExcluded : [];
-    if (excluded.indexOf('TOLL') !== -1 || excluded.indexOf('PARKING') !== -1) {
+    var toll = excluded.includes('TOLL');
+    var parking = excluded.includes('PARKING');
+    if (toll && parking) {
       notes.push(isZh ? '不含高速路桥费及停车费' : 'Tolls and parking fees excluded');
+    } else if (toll) {
+      notes.push(isZh ? '不含高速路桥费' : 'Tolls excluded');
+    } else if (parking) {
+      notes.push(isZh ? '不含停车费' : 'Parking fees excluded');
     }
+    var note = feeNoteText(vehicle, lang);
+    if (note) notes.push(note);
     notes.push(isZh ? '最终价格以客服确认为准' : 'Final fare confirmed by our concierge');
     return notes;
   }
@@ -89,5 +117,7 @@
     formatCurrency: formatCurrency,
     formatLineLabel: formatLineLabel,
     formatFootnotes: formatFootnotes,
+    feeNoteText: feeNoteText,
+    shortLeadText: shortLeadText,
   };
 })(window);

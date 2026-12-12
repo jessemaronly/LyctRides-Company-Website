@@ -64,8 +64,24 @@
   }
 
   function tripKey(draft) {
-    return JSON.stringify([draft.orderType, draft.useTime, draft.origin.city, draft.origin.address,
-      draft.dest && draft.dest.city, draft.dest && draft.dest.address, draft.direction, draft.returnTime]);
+    var trip = [draft.orderType, draft.useTime, draft.origin.city, draft.origin.address,
+      draft.dest && draft.dest.city, draft.dest && draft.dest.address, draft.direction, draft.returnTime];
+    if (validCharterHours(draft.charterHours)) trip.push(draft.charterHours);
+    return JSON.stringify(trip);
+  }
+
+  function validCharterHours(hours) {
+    return Number.isInteger(hours) && hours >= 4 && hours <= 24;
+  }
+
+  function charterHoursText(hours) {
+    return t(hours + ' hours', hours + ' 小时');
+  }
+
+  function serviceName(orderType, charterHours) {
+    if (validCharterHours(charterHours)) return t('Hourly charter', '按时包车') + ' · ' + charterHoursText(charterHours);
+    var label = ORDER_TYPE_LABELS[orderType];
+    return label ? t(label[0], label[1]) : orderType;
   }
 
   function requestIdFor(draft, fresh) {
@@ -220,6 +236,7 @@
       vehicles: [],
       supportsTripView: false,
       borderCrossingId: null,
+      hkmoCharterPricingActive: false,
       selectedType: null,
 
       modifyOpen: false,
@@ -431,6 +448,17 @@
         esc(pointDisplay(point, role).label) + driverAddressHtml(point) + '</dd></div>';
     }
 
+    function crossesBorder() {
+      if (state.borderCrossingId) return true;
+      var aliases = { hongkong: '香港', macau: '澳门', macao: '澳门' };
+      var originKey = places.cityKey(state.draft.origin.city);
+      var destKey = state.draft.dest && places.cityKey(state.draft.dest.city);
+      var origin = aliases[originKey] || originKey;
+      var dest = aliases[destKey] || destKey;
+      return Boolean(origin && dest && origin !== dest &&
+        [origin, dest].some(function (city) { return city === '香港' || city === '澳门'; }));
+    }
+
     function borderDetails(vehicle) {
       var originCity = state.draft.origin.city;
       var destCity = state.draft.dest && state.draft.dest.city;
@@ -458,10 +486,10 @@
     function conciergeContext() {
       var c = state.confirmed;
       var v = selectedVehicle();
-      var service = ORDER_TYPE_LABELS[c ? c.orderType : effectiveOrderType()];
       var returnTime = c ? c.returnTime : state.draft.returnTime;
       return {
-        service: service ? t(service[0], service[1]) : '',
+        service: c ? serviceName(c.orderType, c.charterHours) : serviceName(effectiveOrderType(),
+          state.hkmoCharterPricingActive ? charterHours(v) : null),
         pickup: formatBjDisplay(c ? c.useTime : state.draft.useTime, c ? c.originCity : state.draft.origin.city),
         returnAt: returnTime ? formatBjDisplay(returnTime, c ? c.destCity : state.draft.dest && state.draft.dest.city) : '',
         originCity: cityLabel(c ? c.originCity : state.draft.origin.city),
@@ -533,6 +561,24 @@
       return { city: point.city, address: point.address, lat: point.lat, lng: point.lng };
     }
 
+    function charterHours(vehicle) {
+      if (vehicle && validCharterHours(vehicle.charterHours)) return vehicle.charterHours;
+      if (validCharterHours(state.draft.charterHours)) return state.draft.charterHours;
+      return state.draft.orderType === 'FULL_DAY_CHARTER' ? 8 : 4;
+    }
+
+    function charterHoursControl(vehicle) {
+      if (!state.hkmoCharterPricingActive) return '';
+      var chosen = charterHours(vehicle);
+      var options = Array.from({ length: 21 }, function (_, index) {
+        var hours = index + 4;
+        return '<option value="' + hours + '"' + (hours === chosen ? ' selected' : '') + '>' + esc(charterHoursText(hours)) + '</option>';
+      }).join('');
+      return '<div class="ly-field" style="max-width:240px;margin:0 0 16px;">' +
+        '<label class="ly-field__label" for="bk-charter-hours">' + esc(t('Charter duration', '包车时长')) + '</label>' +
+        '<select class="ly-field__select" id="bk-charter-hours">' + options + '</select></div>';
+    }
+
     function loadQuote() {
       var seq = ++quoteSeq;
       // Codex P2-4: clear stale vehicles/selection while re-quoting so failed/in-flight quote cannot submit old price
@@ -552,6 +598,8 @@
         returnTime: state.draft.returnTime || null,
         lang: isZh() ? 'cn' : 'en',
       };
+      if ((payload.orderType === 'HALF_DAY_CHARTER' || payload.orderType === 'FULL_DAY_CHARTER') &&
+          validCharterHours(state.draft.charterHours)) payload.charterHours = state.draft.charterHours;
       function requestWithToken(token) {
         if (!token) throw new Error('Unable to obtain a quote token');
         return global.LyctBookingApi.quote(Object.assign({}, payload, { formToken: token }));
@@ -569,6 +617,9 @@
           state.vehicles = (res && Array.isArray(res.vehicles)) ? res.vehicles.slice().sort(function (a, b) {
             return stageRank(a) - stageRank(b);
           }) : [];
+          state.hkmoCharterPricingActive = state.vehicles.some(function (vehicle) {
+            return vehicle.hkmoCharterPricingActive === true;
+          });
           state.supportsTripView = res && res.supportsTripView === true;
           state.borderCrossingId = res && res.borderCrossingId;
           if (preferredType && state.vehicles.some(function (v) { return v.vehicleType === preferredType; })) {
@@ -607,12 +658,14 @@
 
     function renderConfirmed() {
       var c = state.confirmed;
+      var lang = isZh() ? 'cn' : 'en';
       var untilPickup = Date.parse(c.useTime) - Date.now();
       var urgent = untilPickup > 0 && untilPickup <= 4 * 3600000;
       var priceText = c.total != null
         ? global.LyctBookingFees.formatCurrency(c.total, c.currency || 'CNY')
         : t('Awaiting a quote', '待客服报价');
-      var typeLbl = ORDER_TYPE_LABELS[c.orderType] || [c.orderType, c.orderType];
+      var shortLead = global.LyctBookingFees.shortLeadText(c, lang);
+      var feeNote = global.LyctBookingFees.feeNoteText(c, lang);
 
       root.innerHTML =
         '<div class="bk-confirmed ly-card">' +
@@ -622,13 +675,14 @@
           '<p class="bk-kicker">' + esc(t('REQUEST RECEIVED', '预约已提交')) + '</p>' +
           '<h1 class="ly-h1" style="color:var(--lyct-navy);margin:0 0 12px;">' + esc(t('Thank you. Your request is with our concierge.', '感谢您的预约，客服将尽快与您确认。')) + '</h1>' +
           '<p class="bk-confirmed__lead">' + esc(t('Our concierge will contact you by phone shortly to confirm your itinerary.', '客服将尽快通过电话联系您确认行程。')) + '</p>' +
+          (shortLead ? '<p class="bk-confirmed__lead">' + esc(shortLead) + '</p>' : '') +
           '<p class="bk-confirmed__lead">' + esc(paymentMessage(c.hasBookingEmail)) + '</p>' +
           (urgent ? '<p class="bk-confirmed__lead">' + esc(t('If you haven’t heard from us within 15 minutes, call ', '如 15 分钟内未接到客服电话，请致电 ')) +
             callLink() + esc(t(' or contact us on ', ' 或通过')) +
             chatLink('data-bk-chat', t('WhatsApp', '微信客服')) + t('.', '联系我们。') + '</p>' : '') +
           '<dl class="bk-confirmed__summary">' +
             '<div><dt>' + esc(t('Booking Ref', '预约编号')) + '</dt><dd class="bk-mono">' + esc(c.bookingNo) + '</dd></div>' +
-            '<div><dt>' + esc(t('Service Type', '用车类型')) + '</dt><dd>' + esc(t(typeLbl[0], typeLbl[1])) + '</dd></div>' +
+            '<div><dt>' + esc(t('Service Type', '用车类型')) + '</dt><dd>' + esc(serviceName(c.orderType, c.charterHours)) + '</dd></div>' +
             '<div><dt>' + esc(t('Pickup Time', '用车时间')) + '</dt><dd>' + esc(formatBjDisplay(c.useTime, c.originCity)) + '</dd></div>' +
             (c.returnTime ? '<div><dt>' + esc(t('Return pickup', '返程用车时间')) + '</dt><dd>' + esc(formatBjDisplay(c.returnTime, c.destCity)) + '</dd></div>' : '') +
             receiptPlace(t('Pickup location', '上车地点'), {
@@ -640,6 +694,7 @@
             '<div><dt>' + esc(t('Vehicle', '所选车型')) + '</dt><dd>' + esc(c.vehicleName) + '</dd></div>' +
             '<div><dt>' + esc(t('Estimated Fare', '预估价格')) + '</dt><dd class="bk-price-num">' + esc(priceText) + fxHtml(c.total, c.currency) + '</dd></div>' +
           '</dl>' +
+          (feeNote ? '<p class="bk-confirmed__lead">' + esc(feeNote) + '</p>' : '') +
           '<div class="bk-confirmed__actions">' +
             (global.LyctTripLinks.valid(c.viewToken) ? '<a href="' + global.LyctTripLinks.url(c.viewToken) +
               '" class="ly-btn ly-btn--primary">' + global.LyctBookingConcierge.icon('trips') + esc(t('View my trip', '查看我的行程')) + '</a>' : '') +
@@ -688,6 +743,7 @@
       var lang = isZh() ? 'cn' : 'en';
       var v = selectedVehicle() || state.vehicles[0];
       var isPending = v.status !== 'ok' || v.total == null;
+      var shortLead = global.LyctBookingFees.shortLeadText(v, lang);
       var stagePriceHtml = isPending
         ? '<span class="bk-stage-price-val bk-stage-price-manual">' + esc(t('Manual quote', '需人工报价')) + '</span>'
         : '<span class="bk-stage-price-lbl">' + esc(t('Estimated', '预估价')) + '</span>' +
@@ -778,17 +834,18 @@
         );
       }).join('') : '';
 
-      var notes = (v ? global.LyctBookingFees.formatFootnotes(v, lang) : []).map(function (n) {
+      var notes = global.LyctBookingFees.formatFootnotes(v, lang, crossesBorder()).map(function (n) {
         return '<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="flex-shrink:0;margin-top:2px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>' + esc(n) + '</span></li>';
       }).join('');
 
       var breakdownHtml =
         '<section class="bk-detail-section bk-fee-drawer"><details><summary>' + esc(t('Price breakdown', '费用明细')) + '</summary>' +
-          (lines || '<p style="margin:0;color:var(--lyct-muted);font-size:14px;">' + esc(t('This route requires a tailored manual quote from our concierge.', '该路线将由客服人工核价确认，提交预约后客服会尽快与您联系。')) + '</p>') +
+          (lines || (isPending ? '<p style="margin:0;color:var(--lyct-muted);font-size:14px;">' + esc(t('This route requires a tailored manual quote from our concierge.', '该路线将由客服人工核价确认，提交预约后客服会尽快与您联系。')) + '</p>' : '')) +
           '<ul class="bk-breakdown-notes">' + notes + '</ul>' +
         '</details></section>';
 
-      return showroomHtml + breakdownHtml + '<div data-bk-border>' + borderDetails(v) + '</div>' + includedHtml;
+      return showroomHtml + (shortLead ? '<p class="bk-glass-panel" role="status" style="padding:12px 16px;">' + esc(shortLead) + '</p>' : '') +
+        breakdownHtml + '<div data-bk-border>' + borderDetails(v) + '</div>' + includedHtml;
     }
 
     function formPaymentMessage() {
@@ -872,6 +929,7 @@
     function render() {
       var active = document.activeElement;
       var editing = root.contains(active) && active.matches('input[data-f],textarea[data-f],select[data-f]');
+      var editingCharterHours = root.contains(active) && active.id === 'bk-charter-hours';
       var selection = editing && active.selectionStart != null
         ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null;
       if (formObserver) formObserver.disconnect();
@@ -898,7 +956,6 @@
 
       var v = selectedVehicle();
       var ot = effectiveOrderType();
-      var typeLbl = ORDER_TYPE_LABELS[ot] || [ot, ot];
       var originDriver = driverAddressHtml(state.draft.origin);
       var destDriver = state.draft.dest ? driverAddressHtml(state.draft.dest) : '';
 
@@ -924,7 +981,7 @@
         // Top Compact Liquid Glass Summary Pills (Blacklane image_5.png)
         '<div class="bk-top-pills">' +
           '<button type="button" class="bk-glass-pill" data-bk-modify aria-expanded="' + state.modifyOpen + '">' +
-            '<span class="bk-glass-pill__muted">' + esc(t(typeLbl[0], typeLbl[1])) + '</span>' +
+            '<span class="bk-glass-pill__muted">' + esc(serviceName(ot, state.hkmoCharterPricingActive ? charterHours(v) : null)) + '</span>' +
             '<strong class="bk-summary__route">' + esc(routeText()) + '</strong>' +
           '</button>' +
           '<button type="button" class="bk-glass-pill" data-bk-modify aria-expanded="' + state.modifyOpen + '">' +
@@ -941,6 +998,7 @@
         '<div class="bk-layout">' +
           '<section class="bk-col-vehicles">' +
             '<h1 class="ly-h1" style="color:var(--lyct-navy);margin:0 0 20px;">' + esc(t('Choose a vehicle', '选择车型')) + '</h1>' +
+            charterHoursControl(v) +
             '<div data-bk-vehicles>' + renderVehicleShowcase() + '</div>' +
           '</section>' +
 
@@ -1097,6 +1155,7 @@
           onSubmit: function (newDraft) {
             state.draft = newDraft;
             state.modifyOpen = false;
+            state.hkmoCharterPricingActive = false;
             state.clientRequestId = requestIdFor(newDraft, true);
             saveProgress();
             loadQuote();
@@ -1104,6 +1163,10 @@
         });
       }
       bindDom();
+      if (editingCharterHours) {
+        var duration = root.querySelector('#bk-charter-hours');
+        if (duration) duration.focus({ preventScroll: true });
+      }
       if (editing) {
         var field = root.querySelector('[data-f="' + active.dataset.f + '"]');
         if (field && !field.disabled) {
@@ -1206,6 +1269,16 @@
     }
 
     function bindDom() {
+      var duration = root.querySelector('#bk-charter-hours');
+      if (duration) duration.addEventListener('change', function () {
+        var hours = Number(duration.value);
+        if (state.submitting || !validCharterHours(hours)) return;
+        state.draft = Object.assign({}, state.draft, { charterHours: hours });
+        state.clientRequestId = requestIdFor(state.draft, true);
+        try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(state.draft)); } catch (_) {}
+        saveProgress();
+        loadQuote();
+      });
       root.querySelectorAll('[data-dial-picker]').forEach(function (host) {
         var person = host.dataset.dialPicker;
         global.LyctPhonePicker.attach(host, function (iso, dial, phone, exact) {
@@ -1433,6 +1506,7 @@
           version: document.querySelector('meta[name="booking-consent-version"]').content,
         },
       };
+      if (state.hkmoCharterPricingActive) payload.charterHours = charterHours(v);
       if (isPickup() && f.nameOnSign.trim()) payload.nameOnSign = f.nameOnSign.trim();
       return payload;
     }
@@ -1488,6 +1562,10 @@
             destCity: payload.dest && payload.dest.city,
             destAddress: payload.dest ? payload.dest.address : '',
             vehicleName: vehicleName,
+            charterHours: payload.charterHours,
+            crossBorderShortLead: v.crossBorderShortLead,
+            crossBorderMinLeadWorkdays: v.crossBorderMinLeadWorkdays,
+            feeNote: v.feeNote,
             hasBookingEmail: Boolean((payload.booker || payload.passenger).email),
           };
           state.confirmed = conf;

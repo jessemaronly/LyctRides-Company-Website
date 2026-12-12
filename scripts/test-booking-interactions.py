@@ -1298,6 +1298,98 @@ class BookingInteractions(unittest.TestCase):
     def test_slow_token(self):
         self.check_submission("slow_token")
 
+    def open_platform_pricing(self, order_type, quote, dest_city=None):
+        page = self.page
+        origin = {"city": "香港", "address": "Hong Kong pickup", "lat": 22.29, "lng": 114.17}
+        dest = {"city": dest_city, "address": "Shenzhen drop-off", "lat": 22.54, "lng": 114.06} if dest_city else None
+        draft = {"orderType": order_type, "origin": origin, "dest": dest, "direction": "ONE_WAY",
+                 "useTime": (datetime.now(timezone.utc) + timedelta(days=2)).isoformat()}
+        page.add_init_script("""(() => {
+          if (!sessionStorage.getItem('lyct-booking-draft')) sessionStorage.setItem('lyct-booking-draft', %s);
+          if (!localStorage.getItem('lyct-lang')) localStorage.setItem('lyct-lang', 'en');
+        })()""" % json.dumps(json.dumps(draft)))
+        page.route("**/api/public/leads/form-token", lambda route: route.fulfill(json={"token": "fixture-token"}))
+        page.route("**/api/public/website-bookings/quote", lambda route: route.fulfill(
+            json={"vehicles": quote(route.request.post_data_json), "minLeadHours": 2}))
+        submitted = []
+        def submit(route):
+            payload = route.request.post_data_json
+            submitted.append(payload)
+            route.fulfill(json={"bookingNo": "WEB202612120001", "total": payload["displayedTotal"], "currency": "CNY"})
+        page.route("**/api/public/website-bookings", submit)
+        page.goto(self.base + "/booking.html")
+        expect(page.locator('.bk-stage')).to_be_visible()
+        return submitted
+
+    def submit_platform_pricing(self):
+        page = self.page
+        page.locator('#bk-pname').fill('Demo Passenger')
+        page.locator('#bk-pemail').fill('travel@example.com')
+        page.locator('#bk-pphone').fill('13800138000')
+        for field in ('consentTerms', 'consentPrivacy'):
+            page.locator(f'[data-f={field}]').check()
+        page.locator('#bk-submit-form [type=submit]').click()
+        expect(page.locator('.bk-confirmed')).to_be_visible(timeout=10000)
+
+    def test_cross_border_pricing_policy_is_localized_on_selection_and_receipt(self):
+        page = self.page
+        def quote(body):
+            return [{"vehicleType": "BUSINESS_MPV_7", "name": "商务 MPV" if body["lang"] == "cn" else "Business MPV",
+                     "maxPassengers": 6, "maxLuggage": 4, "status": "ok", "total": 1250, "currency": "CNY",
+                     "feeLines": [], "borderNote": True, "feesExcluded": ["PARKING"],
+                     "crossBorderShortLead": True, "crossBorderMinLeadWorkdays": 3,
+                     "feeNote": {"zh": "费用说明由客服确认", "en": "Route policy <b>supplied by pricing</b>"}}]
+        self.open_platform_pricing("INTERCITY_TRIP", quote, "深圳")
+        expect(page.get_by_text('Pickup is less than 3 working days away.', exact=False)).to_be_visible()
+        expect(page.locator('.bk-stage-price-val')).to_have_text('¥1,250')
+        expect(page.locator('#bk-charter-hours')).to_have_count(0)
+        drawer = page.locator('.bk-fee-drawer')
+        drawer.locator('summary').click()
+        expect(drawer).to_contain_text('Route policy <b>supplied by pricing</b>')
+        expect(drawer.locator('b')).to_have_count(0)
+        expect(drawer).to_contain_text('Parking fees excluded')
+        expect(drawer).to_contain_text('Border crossing fees excluded')
+        expect(drawer).not_to_contain_text('Tolls')
+        expect(drawer).not_to_contain_text('manual quote')
+        self.submit_platform_pricing()
+        receipt = page.locator('.bk-confirmed')
+        expect(receipt).to_contain_text('Pickup is less than 3 working days away.')
+        expect(receipt).to_contain_text('Route policy <b>supplied by pricing</b>')
+        page.evaluate("localStorage.setItem('lyct-lang', 'zh-CN')")
+        page.reload()
+        expect(receipt).to_contain_text('距出发不足 3 个工作日，需客服确认。')
+        expect(receipt).to_contain_text('费用说明由客服确认')
+
+    def test_hkmo_charter_duration_requotes_and_submits_the_selected_hours(self):
+        page = self.page
+        quoted = []
+        def quote(body):
+            quoted.append(body)
+            hours = body.get("charterHours", 4)
+            total = {4: 740, 11: 2015}[hours]
+            return [{"vehicleType": "BUSINESS_MPV_7", "name": "Business MPV", "maxPassengers": 6, "maxLuggage": 4,
+                     "status": "ok", "total": total, "currency": "CNY", "hkmoCharterPricingActive": True,
+                     "charterHours": hours, "charterServiceType": "CHARTER_FULL_DAY" if hours >= 8 else "CHARTER_HALF_DAY",
+                     "feeLines": [{"kind": "charter", "amount": total, "param": {"type": "charter", "hours": hours}}],
+                     "crossBorderShortLead": False, "crossBorderMinLeadWorkdays": 2, "borderNote": False}]
+        submitted = self.open_platform_pricing("HALF_DAY_CHARTER", quote)
+        duration = page.get_by_label('Charter duration')
+        expect(duration).to_have_value('4')
+        expect(duration.locator('option')).to_have_count(21)
+        expect(page.locator('.bk-stage-price-val')).to_have_text('¥740')
+        duration.select_option('11')
+        expect(page.locator('.bk-stage-price-val')).to_have_text('¥2,015')
+        expect(page.locator('.bk-top-pills')).to_contain_text('Hourly charter · 11 hours')
+        page.reload()
+        expect(duration).to_have_value('11')
+        expect(page.locator('.bk-stage-price-val')).to_have_text('¥2,015')
+        self.submit_platform_pricing()
+        expect(page.locator('.bk-confirmed')).to_contain_text('Hourly charter · 11 hours')
+        expect(page.locator('.bk-confirmed')).to_contain_text('¥2,015')
+        self.assertEqual([payload.get('charterHours') for payload in quoted], [None, 11, 11])
+        self.assertEqual(submitted[0]['charterHours'], 11)
+        self.assertEqual(submitted[0]['displayedTotal'], 2015)
+
     def test_token_retry(self):
         self.check_submission("token_expired")
 
