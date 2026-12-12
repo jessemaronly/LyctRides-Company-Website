@@ -53,7 +53,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/albert-sans-400-latin-2026.woff2" crossorigin />
   <link rel="stylesheet" href="/assets/brand.css?v=20261212smoke" />
   <link rel="stylesheet" href="/assets/booking/icons.css?v=20261203integrated" />
-  <link rel="stylesheet" href="/assets/booking/booking.css?v=20261212smoke2" />
+  <link rel="stylesheet" href="/assets/booking/booking.css?v=20261212xborder" />
   <link rel="stylesheet" href="/assets/booking/concierge.css?v=20261203integrated" />
   <link rel="stylesheet" href="/assets/tw.css?v=20261130" />
   <!-- AD:head -->
@@ -261,7 +261,7 @@
   <script defer src="/assets/support-channel.js?v=20261203channels"></script>
   <script defer src="/assets/booking/concierge.js?v=20261203integrated"></script>
   <script defer src="/assets/booking/places.js?v=20261204street"></script>
-  <script defer src="/assets/booking/widget.js?v=20261212smoke2"></script>
+  <script defer src="/assets/booking/widget.js?v=20261212xborder"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var params = new URLSearchParams(location.search);
@@ -273,13 +273,28 @@
         intercity: 'INTERCITY_TRIP'
       }[service];
       var initial = typeof orderType === 'string' ? { orderType: orderType } : null;
+      var vehicle = params.get('vehicle');
+      if (initial && (vehicle === 'GREEN_MPV_7' || vehicle === 'LUXURY_MPV_7')) initial.preferredVehicle = vehicle;
       if (service === 'intercity') {
         var routes = new Map([
           ['hong-kong-shenzhen', ['香港', '深圳']],
           ['shenzhen-hong-kong', ['深圳', '香港']],
           ['hong-kong-guangzhou', ['香港', '广州']],
           ['guangzhou-hong-kong', ['广州', '香港']],
-          ['macau-guangzhou', ['澳门', '广州']]
+          ['macau-hong-kong', ['澳门', '香港']],
+          ['hong-kong-macau', ['香港', '澳门']],
+          ['macau-shenzhen', ['澳门', '深圳']],
+          ['shenzhen-macau', ['深圳', '澳门']],
+          ['guangzhou-foshan', ['广州', '佛山']],
+          ['foshan-guangzhou', ['佛山', '广州']],
+          ['guangzhou-zhongshan', ['广州', '中山']],
+          ['zhongshan-guangzhou', ['中山', '广州']],
+          ['shanghai-hangzhou', ['上海', '杭州']],
+          ['hangzhou-shanghai', ['杭州', '上海']],
+          ['shanghai-suzhou', ['上海', '苏州']],
+          ['suzhou-shanghai', ['苏州', '上海']],
+          ['beijing-tianjin', ['北京', '天津']],
+          ['tianjin-beijing', ['天津', '北京']]
         ]);
         var cities = routes.get(params.get('route'));
         if (cities) {

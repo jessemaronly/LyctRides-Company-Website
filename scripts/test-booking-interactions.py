@@ -285,24 +285,37 @@ class BookingInteractions(unittest.TestCase):
         for prefix, locale, route, origin, dest in (
             ('', 'en', 'hong-kong-shenzhen', 'Hong Kong', 'Shenzhen'),
             ('/zh-cn', 'zh-CN', 'guangzhou-hong-kong', '广州', '香港'),
+            ('', 'en', 'macau-hong-kong', 'Macau', 'Hong Kong'),
+            ('', 'en', 'hong-kong-macau', 'Hong Kong', 'Macau'),
+            ('/zh-cn', 'zh-CN', 'macau-shenzhen', '澳门', '深圳'),
+            ('/zh-cn', 'zh-CN', 'shenzhen-macau', '深圳', '澳门'),
         ):
             with self.subTest(locale=locale):
                 page.set_viewport_size({'width': 320, 'height': 700})
                 page.goto(self.base + prefix + '/services/citytocity.html')
                 expect(page.locator('html')).to_have_attribute('lang', locale)
                 self.assertTrue(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
-                expect(page.locator('.intercity-directions a')).to_have_count(4)
-                regional_routes = page.locator('.intercity-other')
-                expect(regional_routes).to_contain_text('Zhuhai' if locale == 'en' else '珠海')
-                expect(regional_routes).to_contain_text('Shanghai' if locale == 'en' else '上海')
-                expect(regional_routes.locator('a[href$="route=macau-guangzhou"]')).to_be_visible()
+                expect(page.locator('.intercity-directions a')).to_have_count(18)
+                book_links = page.locator('.ly-fleet-card a.ly-link-more[href*="vehicle="]')
+                expect(book_links).to_have_count(2)
+                for index, vehicle in enumerate(('GREEN_MPV_7', 'LUXURY_MPV_7')):
+                    link = book_links.nth(index)
+                    expect(link).to_have_attribute('href', f'{prefix}/book.html?service=intercity&vehicle={vehicle}')
+                    expect(link).to_be_visible()
+                    expect(link).to_contain_text('Book this car' if locale == 'en' else '选这款预约')
+                macau_routes = page.locator('#macau-routes')
+                expect(macau_routes.locator('.intercity-directions a')).to_have_count(4)
+                for macau_route in ('macau-hong-kong', 'hong-kong-macau', 'macau-shenzhen', 'shenzhen-macau'):
+                    expect(macau_routes.locator(f'a[href$="route={macau_route}"]')).to_be_visible()
+                expect(page.locator('section[aria-labelledby="mainland-title"] .intercity-route-grid')).to_contain_text(
+                    'Shanghai' if locale == 'en' else '上海')
                 faq = page.locator('.faq-item')
-                expect(faq).to_have_count(6)
+                expect(faq).to_have_count(8)
                 expect(page.locator('.faq-item[open]')).to_have_count(0)
                 faq.nth(3).locator('summary').click()
                 expect(faq.nth(3).locator('.faq-body')).to_contain_text('24 hours' if locale == 'en' else '24 小时')
                 graph = json.loads(page.locator('script[type="application/ld+json"]').text_content())['@graph']
-                self.assertEqual(len(next(item for item in graph if item['@type'] == 'FAQPage')['mainEntity']), 6)
+                self.assertEqual(len(next(item for item in graph if item['@type'] == 'FAQPage')['mainEntity']), 8)
                 self.assertNotIn('offers', next(item for item in graph if item['@type'] == 'Service'))
                 page.locator(f'.intercity-directions a[href$="route={route}"]').click()
                 expect(page).to_have_url(re.compile(rf'/book\.html\?service=intercity&route={route}$'))
@@ -311,6 +324,84 @@ class BookingInteractions(unittest.TestCase):
                 expect(page.locator('[data-picker=dest] button')).to_have_text(dest, timeout=10000)
                 expect(page.locator('[data-addr-input=origin]')).to_have_value('')
                 expect(page.locator('[data-addr-input=dest]')).to_have_value('')
+
+    def open_vehicle_parameter_booking(self, vehicle, storage_disabled=False):
+        p = self.page
+        p.clock.set_fixed_time(datetime(2026, 12, 4, 0, tzinfo=timezone.utc))
+        if storage_disabled:
+            p.add_init_script("""Object.defineProperty(window, 'sessionStorage', {
+              get() { throw new DOMException('Storage is disabled', 'SecurityError'); }
+            });""")
+        p.goto(self.base + '/book.html?service=intercity&route=hong-kong-shenzhen&vehicle=' + vehicle + '&mock=ok')
+        self.submit_vehicle_parameter_trip()
+
+    def submit_vehicle_parameter_trip(self):
+        p = self.page
+        for role, address in (('origin', 'Demo pickup'), ('dest', 'Demo drop-off')):
+            p.locator(f'[data-addr-input={role}]').fill(address)
+            p.locator('.bw-address-results:visible').get_by_role('option', name=re.compile(address + ' Hotel')).click()
+        p.locator('[data-open-panel=date]').click()
+        p.locator('[data-pick-date="2026-12-10"]').click()
+        p.locator('[data-pick-time="16:40"]').click()
+        p.locator('.bw-submit-btn').click()
+        p.wait_for_url('**/booking.html?**')
+        self.assertEqual(parse_qs(urlsplit(p.url).query), {'mock': ['ok']})
+        expect(p.locator('.bk-stage')).to_be_visible(timeout=15000)
+
+    def test_vehicle_parameter_preselects_requested_vehicle(self):
+        self.open_vehicle_parameter_booking('GREEN_MPV_7')
+        expect(self.page.locator('.bk-stage')).to_have_attribute('data-stage-key', 'GREEN_MPV_7')
+        expect(self.page.locator('.bk-luggage-note')).to_be_visible()
+
+    def test_luggage_note_follows_selected_vehicle(self):
+        p = self.page
+        errors = []
+        p.on('pageerror', lambda error: errors.append(str(error)))
+        self.addCleanup(self.assertEqual, errors, [], 'Uncaught browser errors during vehicle selection')
+        self.hold_quote_until_released()
+        p.goto(self.base + '/booking.html?mock=ok')
+        stage = p.locator('.bk-stage')
+        note = p.locator('.bk-luggage-note')
+        p.wait_for_function("typeof releaseQuote === 'function'")
+        expect(p.locator('.bk-loading')).to_be_visible()
+        expect(stage).to_have_count(0)
+        expect(note).to_have_count(0)
+        p.evaluate('releaseQuote()')
+
+        expect(stage).to_have_attribute('data-stage-key', 'COMFORT_SEDAN')
+        p.locator('.bk-tier-picker [data-vehicle-select="ELITE_SEDAN_5"]').click()
+        expect(stage).to_have_attribute('data-stage-key', 'ELITE_SEDAN_5')
+        expect(note).to_have_count(0)
+        p.locator('[data-seat-group="7"]').click()
+        p.locator('.bk-tier-picker [data-vehicle-select="GREEN_MPV_7"]').click()
+        expect(stage).to_have_attribute('data-stage-key', 'GREEN_MPV_7')
+        expect(note).to_be_visible()
+
+        p.reload()
+        p.wait_for_function("typeof releaseQuote === 'function'")
+        p.evaluate('releaseQuote()')
+        expect(stage).to_have_attribute('data-stage-key', 'GREEN_MPV_7')
+        expect(note).to_be_visible()
+        p.locator('[data-seat-group="5"]').click()
+        expect(stage).to_have_attribute('data-stage-key', 'COMFORT_SEDAN')
+        expect(note).to_have_count(0)
+
+    def test_disallowed_vehicle_parameter_keeps_first_vehicle(self):
+        self.open_vehicle_parameter_booking('BUSINESS_MPV_7')
+        expect(self.page.locator('.bk-stage')).to_have_attribute('data-stage-key', 'COMFORT_SEDAN')
+        expect(self.page.locator('.bk-luggage-note')).to_have_count(0)
+
+    def test_switching_service_clears_vehicle_parameter(self):
+        p = self.page
+        p.clock.set_fixed_time(datetime(2026, 12, 4, 0, tzinfo=timezone.utc))
+        p.goto(self.base + '/book.html?service=intercity&vehicle=GREEN_MPV_7&mock=ok')
+        p.locator('[data-tab=city]').click()
+        self.submit_vehicle_parameter_trip()
+        self.assertIsNone(p.evaluate("JSON.parse(sessionStorage.getItem('lyct-booking-draft')).preferredVehicle"))
+
+    def test_vehicle_parameter_survives_pushstate_handoff(self):
+        self.open_vehicle_parameter_booking('LUXURY_MPV_7', storage_disabled=True)
+        expect(self.page.locator('.bk-stage')).to_have_attribute('data-stage-key', 'LUXURY_MPV_7')
 
     def test_contact_preselects_service_in_both_languages(self):
         p = self.page

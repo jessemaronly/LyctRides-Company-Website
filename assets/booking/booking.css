@@ -1789,7 +1789,8 @@ html[lang^="zh"] .home-sec__label {
 }
 .bk-stepper input::-webkit-inner-spin-button, .bk-stepper input::-webkit-outer-spin-button { appearance: none; }
 #bk-submit-form .bk-stepper input:focus { outline: none; border-color: transparent; box-shadow: none; }
-.bk-cap-note { margin: 0 0 16px; color: var(--lyct-muted); font-size: 12px; }
+.bk-cap-note,
+.bk-luggage-note { margin: 0 0 16px; color: var(--lyct-muted); font-size: 12px; }
 @media (max-width: 359px) {
   .bk-two-col:has(.bk-stepper) { grid-template-columns: 1fr; }
 }

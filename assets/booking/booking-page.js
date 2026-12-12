@@ -171,7 +171,7 @@
     ELITE_SEDAN_5: ['e-class', 5, '#B8B4AC', 'Mercedes-Benz E-Class', '奔驰 E 级'],
     LUXURY_SEDAN_5: ['s-class', 5, '#E0C48A', 'Mercedes-Benz S-Class', '奔驰 S 级'],
     BUSINESS_MPV_7: ['gl8', 7, '#D8BE9C', 'Buick GL8', '别克 GL8'],
-    GREEN_MPV_7: ['zeekr009', 7, '#8FB79C', 'ZEEKR 009', '极氪 009'],
+    GREEN_MPV_7: ['zeekr009', 7, '#8FB79C', 'Zeekr 009', '极氪 009'],
     PREMIUM_MPV_7: ['v-class', 7, '#C9A47E', 'Mercedes-Benz V-Class', '奔驰 V 级'],
     LUXURY_MPV_7: ['alphard-autohome', 7, '#E3C68C', 'Toyota Alphard', '丰田埃尔法'],
     EXECUTIVE_BUS_19: ['coaster', 19, '#8FA8B5', 'Toyota Coaster', '丰田柯斯达']
@@ -275,7 +275,7 @@
       state.form.flightScope = 'INTL';
     }
     // A refreshed quote is authoritative. Remember the choice, never a cached price.
-    var preferredType = null;
+    var preferredType = draft.preferredVehicle || null;
     var restoredForm = false;
     var phoneChoiceTouched = {};
     function saveProgress() {
@@ -302,7 +302,7 @@
           if (!progress.form[isoKey]) state.form[isoKey] = LEGACY_DIAL_REGIONS[state.form[key]] || '';
         });
         restoredForm = true;
-        preferredType = progress.vehicle;
+        preferredType = progress.vehicle || preferredType;
       } else {
         sessionStorage.removeItem(PROGRESS_KEY);
       }
@@ -901,6 +901,11 @@
         '</div><span class="ly-field__error" id="' + id + '-error" data-ferr="' + key + '" aria-live="polite"></span></div>';
     }
 
+    function luggageNote(v) {
+      return v && v.maxLuggage === 4 ?
+        '<p class="bk-luggage-note">' + esc(t('Count luggage as 24-inch suitcases. If you have more 20-inch cases (for example, 6), enter 4 and add the count and sizes in the notes.', '按 24 寸大箱计。20 寸小箱较多时（比如 6 件），请填 4 并在备注写明件数和尺寸。')) + '</p>' : '';
+    }
+
     function capacityHint(v) {
       var passengers = Number(state.form.passengerCount);
       var bags = Number(state.form.luggageCount);
@@ -1073,6 +1078,7 @@
                   renderStepper('luggageCount', 'bk-lug', t('Luggage', '行李'), t('Decrease luggage', '减少行李'), t('Increase luggage', '增加行李'), 0) +
                 '</div>' +
                 '<div id="bk-capacity-hint" data-capacity-hint>' + capacityHint(v) + '</div>' +
+                '<div data-luggage-note>' + luggageNote(v) + '</div>' +
 
                 (isAirport() ? (
                   '<div class="ly-field" style="margin-bottom:12px;">' +
@@ -1191,6 +1197,7 @@
       root.querySelectorAll('[data-current-name]').forEach(function (el) { el.textContent = vehicle.name; });
       root.querySelectorAll('[data-current-fare]').forEach(function (el) { el.innerHTML = summaryFare(vehicle); });
       root.querySelector('[data-capacity-hint]').innerHTML = capacityHint(vehicle);
+      root.querySelector('[data-luggage-note]').innerHTML = luggageNote(vehicle);
       bindShowroom();
       var picker = gallery.querySelector('.bk-tier-picker');
       var active = picker.querySelector('[aria-pressed="true"]');

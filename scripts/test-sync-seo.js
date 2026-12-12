@@ -27,7 +27,7 @@ function faq(en, cn) {
   </details>`;
 }
 
-function fixture(t, bodies) {
+function fixture(t, bodies, pageOptions = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'w36-seo-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const write = (file, content) => {
@@ -43,7 +43,7 @@ function fixture(t, bodies) {
   const pages = {};
   for (const [file, body] of Object.entries(bodies)) {
     write(file, page(body));
-    pages[file] = ['Airport transfer | LyctRides', 'Airport description', '机场接送｜LyctRides', '机场接送介绍'];
+    pages[file] = ['Airport transfer | LyctRides', 'Airport description', '机场接送｜LyctRides', '机场接送介绍', undefined, pageOptions[file]];
   }
   for (const file of ['article.html', 'booking.html', 'brand-preview.html', 'holding.html']) write(file, page(''));
   write('data/price-from.json', JSON.stringify(prices));
@@ -61,6 +61,31 @@ function fixture(t, bodies) {
 }
 
 const amount = type => `<span data-price-from="${type}">¥1</span>`;
+
+test('shortName localizes the final breadcrumb and Service name while preserving the SEO title', t => {
+  const site = fixture(t, { [airport]: '' }, {
+    [airport]: { shortName: { en: 'Airport rides', 'zh-CN': '机场用车' } },
+  });
+  assert.equal(site.sync(), 0);
+  for (const [file, shortName, title] of [
+    [airport, 'Airport rides', 'Airport transfer | LyctRides'],
+    [chineseAirport, '机场用车', '机场接送｜LyctRides'],
+  ]) {
+    assert.equal(site.schema(file, 'BreadcrumbList').itemListElement.at(-1).name, shortName);
+    const service = site.schema(file, 'Service');
+    assert.equal(service.name, shortName);
+    assert.equal(service.serviceType, 'Airport transfer');
+    assert.equal(service.description, undefined);
+    assert.ok(site.read(file).includes(`<title>${title}</title>`));
+  }
+});
+
+test('includeServiceDescription adds the localized SEO description to Service', t => {
+  const site = fixture(t, { [airport]: '' }, { [airport]: { includeServiceDescription: true } });
+  assert.equal(site.sync(), 0);
+  assert.equal(site.schema(airport, 'Service').description, 'Airport description');
+  assert.equal(site.schema(chineseAirport, 'Service').description, '机场接送介绍');
+});
 
 test('checks updated partial sources without rewriting either locale', t => {
   const site = fixture(t, { [airport]: '<p>Existing navigation.</p>' });
