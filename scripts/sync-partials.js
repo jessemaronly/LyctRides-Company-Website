@@ -103,7 +103,7 @@ for (const [relPath, pageKey, overHero] of PAGES) {
   }
 
   html = html.replace(/\/assets\/brand-nav\.js\?v=[\w-]+/g, '/assets/brand-nav.js?v=20261204seo');
-  html = html.replace(/\/assets\/brand\.css\?v=[\w-]+/g, '/assets/brand.css?v=20261204seo');
+  html = html.replace(/\/assets\/brand\.css\?v=[\w-]+/g, '/assets/brand.css?v=20261212glass');
 
   if (relPath === 'terms.html' || relPath === 'privacy.html') {
     html = html.replace(/<time data-legal-version>[^<]*<\/time>/, `<time data-legal-version>${LEGAL_VERSION}</time>`);
