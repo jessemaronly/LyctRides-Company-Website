@@ -282,6 +282,11 @@ class BookingInteractions(unittest.TestCase):
 
     def test_cross_border_landing_page_localizes_faq_and_prefills_booking_cities(self):
         page = self.page
+        price_file = Path(__file__).resolve().parents[1] / 'data' / 'price-from.json'
+        rates = {row['key']: row['from'] for row in json.loads(price_file.read_text())['crossBorder']}
+        corridors = ('cross-border:HK:shenzhen', 'cross-border:HK:guangzhou', 'cross-border:MO:shenzhen')
+        for corridor in corridors:
+            self.assertEqual(rates[f'{corridor}:GREEN_MPV_7'], rates[f'{corridor}:LUXURY_MPV_7'])
         for prefix, locale, route, origin, dest in (
             ('', 'en', 'hong-kong-shenzhen', 'Hong Kong', 'Shenzhen'),
             ('/zh-cn', 'zh-CN', 'guangzhou-hong-kong', '广州', '香港'),
@@ -309,14 +314,34 @@ class BookingInteractions(unittest.TestCase):
                     expect(macau_routes.locator(f'a[href$="route={macau_route}"]')).to_be_visible()
                 expect(page.locator('section[aria-labelledby="mainland-title"] .intercity-route-grid')).to_contain_text(
                     'Shanghai' if locale == 'en' else '上海')
+                markers = page.locator('[data-price-from^="cross-border:"]')
+                expect(markers).to_have_count(16)
+                for marker in markers.all():
+                    self.assertRegex(marker.text_content(), r'^¥[0-9]+$')
+                    self.assertEqual(marker.text_content(), f"¥{rates[marker.get_attribute('data-price-from')]}")
+                lang_class = 'lang-en' if locale == 'en' else 'lang-cn'
+                fleet_prices = page.locator(f'.intercity-fleet--two .{lang_class} [data-price-from]')
+                expect(fleet_prices).to_have_count(2)
+                for index, vehicle in enumerate(('GREEN_MPV_7', 'LUXURY_MPV_7')):
+                    expect(fleet_prices.nth(index)).to_have_attribute('data-price-from', f'{corridors[0]}:{vehicle}')
+                self.assertEqual(*fleet_prices.all_text_contents())
+                expect(macau_routes.locator('[aria-labelledby="macau-hong-kong-route"] [data-price-from]')).to_have_count(0)
                 faq = page.locator('.faq-item')
-                expect(faq).to_have_count(8)
+                expect(faq).to_have_count(9)
                 expect(page.locator('.faq-item[open]')).to_have_count(0)
                 faq.nth(3).locator('summary').click()
                 expect(faq.nth(3).locator('.faq-body')).to_contain_text('24 hours' if locale == 'en' else '24 小时')
                 graph = json.loads(page.locator('script[type="application/ld+json"]').text_content())['@graph']
-                self.assertEqual(len(next(item for item in graph if item['@type'] == 'FAQPage')['mainEntity']), 8)
-                self.assertNotIn('offers', next(item for item in graph if item['@type'] == 'Service'))
+                questions = next(item for item in graph if item['@type'] == 'FAQPage')['mainEntity']
+                self.assertEqual(len(questions), 9)
+                expect(page.locator('.intercity-route p[data-price-claim="cross-border-same"]')).to_have_count(3)
+                claim = page.locator(f'.faq-body[data-price-claim="cross-border-same"] .{lang_class}')
+                self.assertEqual(questions[6]['acceptedAnswer']['text'], claim.text_content())
+                offers = next(item for item in graph if item['@type'] == 'Service')['offers']
+                self.assertEqual(
+                    [offer['priceSpecification']['minPrice'] for offer in offers],
+                    [rates[f'{corridor}:GREEN_MPV_7'] for corridor in corridors],
+                )
                 page.locator(f'.intercity-directions a[href$="route={route}"]').click()
                 expect(page).to_have_url(re.compile(rf'/book\.html\?service=intercity&route={route}$'))
                 expect(page.locator('[data-charter-type=INTERCITY_TRIP]')).to_have_attribute('aria-checked', 'true', timeout=15000)

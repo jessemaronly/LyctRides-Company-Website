@@ -81,7 +81,36 @@
       "availableChannel": {
         "@type": "ServiceChannel",
         "serviceUrl": "https://www.lyctai.com/book.html?service=intercity"
-      }
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "priceSpecification": {
+            "@type": "PriceSpecification",
+            "minPrice": 1300,
+            "priceCurrency": "CNY"
+          },
+          "url": "https://www.lyctai.com/book.html?service=intercity"
+        },
+        {
+          "@type": "Offer",
+          "priceSpecification": {
+            "@type": "PriceSpecification",
+            "minPrice": 2800,
+            "priceCurrency": "CNY"
+          },
+          "url": "https://www.lyctai.com/book.html?service=intercity"
+        },
+        {
+          "@type": "Offer",
+          "priceSpecification": {
+            "@type": "PriceSpecification",
+            "minPrice": 2500,
+            "priceCurrency": "CNY"
+          },
+          "url": "https://www.lyctai.com/book.html?service=intercity"
+        }
+      ]
     },
     {
       "@type": "FAQPage",
@@ -133,6 +162,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "It fits 4 × 24-inch suitcases or 6 × 20-inch suitcases. In the booking form, enter up to 4 large bags and add the count and sizes of smaller cases in the notes. Actual capacity depends on the vehicle assigned."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do the Zeekr 009 and the Alphard cost the same?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The starting fares are the same. On these three routes, both vehicles start from the same one-way fare (RMB): Hong Kong–Shenzhen from ¥1300, Hong Kong–Guangzhou from ¥2800, and Shenzhen–Macau from ¥2500. Starting fares exclude night, toll and border fees; your actual fare depends on the addresses and travel time."
           }
         },
         {
@@ -312,6 +349,7 @@
         <article class="intercity-route" aria-labelledby="shenzhen-route">
           <h3 id="shenzhen-route"><span class="lang-en">Hong Kong <span aria-hidden="true">↔</span> Shenzhen</span><span class="lang-cn">香港 <span aria-hidden="true">↔</span> 深圳</span></h3>
           <p><span class="lang-en">The port and journey time depend on your addresses, traffic and border queues.</span><span class="lang-cn">口岸和行程时间取决于起终点、路况及通关排队情况。</span></p>
+          <p data-price-claim="cross-border-same"><span class="lang-en">Zeekr 009 / Alphard from <span data-price-from="cross-border:HK:shenzhen:GREEN_MPV_7">¥1300</span></span><span class="lang-cn">极氪 009 / 埃尔法 <span data-price-from="cross-border:HK:shenzhen:GREEN_MPV_7">¥1300</span> 起</span></p>
           <ul class="intercity-directions">
             <li><a href="/book.html?service=intercity&amp;route=hong-kong-shenzhen"><span class="lang-en">Hong Kong to Shenzhen</span><span class="lang-cn">香港去深圳</span><span aria-hidden="true">→</span></a></li>
             <li><a href="/book.html?service=intercity&amp;route=shenzhen-hong-kong"><span class="lang-en">Shenzhen to Hong Kong</span><span class="lang-cn">深圳去香港</span><span aria-hidden="true">→</span></a></li>
@@ -320,6 +358,7 @@
         <article class="intercity-route" aria-labelledby="guangzhou-route">
           <h3 id="guangzhou-route"><span class="lang-en">Hong Kong <span aria-hidden="true">↔</span> Guangzhou</span><span class="lang-cn">香港 <span aria-hidden="true">↔</span> 广州</span></h3>
           <p><span class="lang-en">Book a private transfer from a hotel, office or airport to your destination.</span><span class="lang-cn">可从酒店、办公室或机场出发，送至您指定的地点。</span></p>
+          <p data-price-claim="cross-border-same"><span class="lang-en">Zeekr 009 / Alphard from <span data-price-from="cross-border:HK:guangzhou:GREEN_MPV_7">¥2800</span></span><span class="lang-cn">极氪 009 / 埃尔法 <span data-price-from="cross-border:HK:guangzhou:GREEN_MPV_7">¥2800</span> 起</span></p>
           <ul class="intercity-directions">
             <li><a href="/book.html?service=intercity&amp;route=hong-kong-guangzhou"><span class="lang-en">Hong Kong to Guangzhou</span><span class="lang-cn">香港去广州</span><span aria-hidden="true">→</span></a></li>
             <li><a href="/book.html?service=intercity&amp;route=guangzhou-hong-kong"><span class="lang-en">Guangzhou to Hong Kong</span><span class="lang-cn">广州去香港</span><span aria-hidden="true">→</span></a></li>
@@ -331,6 +370,7 @@
         <div class="intercity-route-grid">
           <article class="intercity-route" aria-labelledby="macau-hong-kong-route">
             <h4 id="macau-hong-kong-route"><span class="lang-en">Macau <span aria-hidden="true">↔</span> Hong Kong</span><span class="lang-cn">澳门 <span aria-hidden="true">↔</span> 香港</span></h4>
+            <p><span class="lang-en">Your quote is based on the addresses and departure time.</span><span class="lang-cn">按地址和时间报价。</span></p>
             <ul class="intercity-directions">
               <li><a href="/book.html?service=intercity&amp;route=macau-hong-kong"><span class="lang-en">Macau to Hong Kong</span><span class="lang-cn">澳门去香港</span><span aria-hidden="true">→</span></a></li>
               <li><a href="/book.html?service=intercity&amp;route=hong-kong-macau"><span class="lang-en">Hong Kong to Macau</span><span class="lang-cn">香港去澳门</span><span aria-hidden="true">→</span></a></li>
@@ -338,6 +378,7 @@
           </article>
           <article class="intercity-route" aria-labelledby="macau-shenzhen-route">
             <h4 id="macau-shenzhen-route"><span class="lang-en">Macau <span aria-hidden="true">↔</span> Shenzhen</span><span class="lang-cn">澳门 <span aria-hidden="true">↔</span> 深圳</span></h4>
+            <p data-price-claim="cross-border-same"><span class="lang-en">Zeekr 009 / Alphard from <span data-price-from="cross-border:MO:shenzhen:GREEN_MPV_7">¥2500</span></span><span class="lang-cn">极氪 009 / 埃尔法 <span data-price-from="cross-border:MO:shenzhen:GREEN_MPV_7">¥2500</span> 起</span></p>
             <ul class="intercity-directions">
               <li><a href="/book.html?service=intercity&amp;route=macau-shenzhen"><span class="lang-en">Macau to Shenzhen</span><span class="lang-cn">澳门去深圳</span><span aria-hidden="true">→</span></a></li>
               <li><a href="/book.html?service=intercity&amp;route=shenzhen-macau"><span class="lang-en">Shenzhen to Macau</span><span class="lang-cn">深圳去澳门</span><span aria-hidden="true">→</span></a></li>
@@ -348,11 +389,12 @@
       <section class="intercity-other" aria-labelledby="cross-border-fleet-title">
         <h3 id="cross-border-fleet-title" class="ly-h3"><span class="lang-en">Cross-border vehicles</span><span class="lang-cn">跨境车型</span></h3>
         <ul class="ly-fleet-strip intercity-fleet--two">
-          <li class="ly-fleet-card"><div class="ly-fleet-card__stage"><picture><source type="image/webp" srcset="/assets/fleet/2026-12/zeekr009-480.webp 480w, /assets/fleet/2026-12/zeekr009-960.webp 960w"/><img src="/assets/fleet/2026-12/zeekr009-960.png" width="960" height="576" alt="Zeekr 009" loading="lazy"/></picture></div><div class="ly-fleet-card__body"><h3 class="ly-fleet-card__name"><span class="lang-en">Zeekr 009 or similar</span><span class="lang-cn">极氪 009 或同级</span><span class="ly-fleet-card__badge">EV</span></h3><p><span class="lang-en">All-electric, with no engine noise on the road. Travels between Hong Kong and mainland China.</span><span class="lang-cn">纯电驱动，行驶时没有发动机噪音，可往返香港与内地。</span></p><p class="ly-fleet-card__specs"><span class="lang-en">6 pax · 4 × 24-in / 6 × 20-in</span><span class="lang-cn">6 客 · 24 寸箱 4 件 / 20 寸箱 6 件</span></p><a class="ly-link-more" href="/book.html?service=intercity&amp;vehicle=GREEN_MPV_7"><span class="lang-en">Book this car</span><span class="lang-cn">选这款预约</span></a></div></li>
-          <li class="ly-fleet-card"><div class="ly-fleet-card__stage"><picture><source type="image/webp" srcset="/assets/fleet/2026-12/alphard-autohome-480.webp 480w, /assets/fleet/2026-12/alphard-autohome-960.webp 960w"/><img src="/assets/fleet/2026-12/alphard-autohome-960.png" width="960" height="576" alt="Toyota Alphard" loading="lazy"/></picture></div><div class="ly-fleet-card__body"><h3 class="ly-fleet-card__name"><span class="lang-en">Toyota Alphard or similar</span><span class="lang-cn">丰田埃尔法或同级</span></h3><p><span class="lang-en">A classic luxury MPV.</span><span class="lang-cn">经典豪华 MPV。</span></p><p class="ly-fleet-card__specs"><span class="lang-en">6 pax · 4 lugg</span><span class="lang-cn">6 客 · 4 件</span></p><a class="ly-link-more" href="/book.html?service=intercity&amp;vehicle=LUXURY_MPV_7"><span class="lang-en">Book this car</span><span class="lang-cn">选这款预约</span></a></div></li>
+          <li class="ly-fleet-card"><div class="ly-fleet-card__stage"><picture><source type="image/webp" srcset="/assets/fleet/2026-12/zeekr009-480.webp 480w, /assets/fleet/2026-12/zeekr009-960.webp 960w"/><img src="/assets/fleet/2026-12/zeekr009-960.png" width="960" height="576" alt="Zeekr 009" loading="lazy"/></picture></div><div class="ly-fleet-card__body"><h3 class="ly-fleet-card__name"><span class="lang-en">Zeekr 009 or similar</span><span class="lang-cn">极氪 009 或同级</span><span class="ly-fleet-card__badge">EV</span></h3><p><span class="lang-en">All-electric, with no engine noise on the road. Travels between Hong Kong and mainland China.</span><span class="lang-cn">纯电驱动，行驶时没有发动机噪音，可往返香港与内地。</span></p><p class="ly-fleet-card__specs"><span class="lang-en">6 pax · 4 × 24-in / 6 × 20-in</span><span class="lang-cn">6 客 · 24 寸箱 4 件 / 20 寸箱 6 件</span></p><p><span class="lang-en">Hong Kong–Shenzhen one way from <span data-price-from="cross-border:HK:shenzhen:GREEN_MPV_7">¥1300</span></span><span class="lang-cn">港深单程 <span data-price-from="cross-border:HK:shenzhen:GREEN_MPV_7">¥1300</span> 起</span></p><a class="ly-link-more" href="/book.html?service=intercity&amp;vehicle=GREEN_MPV_7"><span class="lang-en">Book this car</span><span class="lang-cn">选这款预约</span></a></div></li>
+          <li class="ly-fleet-card"><div class="ly-fleet-card__stage"><picture><source type="image/webp" srcset="/assets/fleet/2026-12/alphard-autohome-480.webp 480w, /assets/fleet/2026-12/alphard-autohome-960.webp 960w"/><img src="/assets/fleet/2026-12/alphard-autohome-960.png" width="960" height="576" alt="Toyota Alphard" loading="lazy"/></picture></div><div class="ly-fleet-card__body"><h3 class="ly-fleet-card__name"><span class="lang-en">Toyota Alphard or similar</span><span class="lang-cn">丰田埃尔法或同级</span></h3><p><span class="lang-en">A classic luxury MPV.</span><span class="lang-cn">经典豪华 MPV。</span></p><p class="ly-fleet-card__specs"><span class="lang-en">6 pax · 4 lugg</span><span class="lang-cn">6 客 · 4 件</span></p><p><span class="lang-en">Hong Kong–Shenzhen one way from <span data-price-from="cross-border:HK:shenzhen:LUXURY_MPV_7">¥1300</span></span><span class="lang-cn">港深单程 <span data-price-from="cross-border:HK:shenzhen:LUXURY_MPV_7">¥1300</span> 起</span></p><a class="ly-link-more" href="/book.html?service=intercity&amp;vehicle=LUXURY_MPV_7"><span class="lang-en">Book this car</span><span class="lang-cn">选这款预约</span></a></div></li>
         </ul>
         <p class="intercity-lead"><a class="ly-link-more" href="/services/cityrides.html"><span class="lang-en">These two vehicles are also available for rides within Hong Kong</span><span class="lang-cn">香港市内用车同样提供这两款</span></a></p>
       </section>
+      <p class="intercity-lead"><small><span class="lang-en">Starting prices as of <span data-price-as-of="en">December 2026</span>. They exclude night, toll and border fees; the fare in your quote applies.</span><span class="lang-cn">起价截至 <span data-price-as-of="cn">2026 年 12 月</span>，不含夜间费、路桥费、口岸费等附加费，以实际报价为准。</span></small></p>
     </div>
   </section>
 
@@ -440,6 +482,13 @@
           <details class="faq-item">
             <summary><span class="lang-en">How much luggage fits in a Zeekr 009?</span><span class="lang-cn">极氪 009 能放几件行李？</span><span class="faq-icon" aria-hidden="true">+</span></summary>
             <div class="faq-body"><span class="lang-en">It fits 4 × 24-inch suitcases or 6 × 20-inch suitcases. In the booking form, enter up to 4 large bags and add the count and sizes of smaller cases in the notes. Actual capacity depends on the vehicle assigned.</span><span class="lang-cn">可放 24 寸箱 4 件，或 20 寸箱 6 件。预订时按大箱最多填 4 件，小箱较多请在备注写明件数和尺寸。以实际派车车型为准。</span></div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="lang-en">Do the Zeekr 009 and the Alphard cost the same?</span><span class="lang-cn">极氪 009 和埃尔法价格一样吗？</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+            <div class="faq-body" data-price-claim="cross-border-same">
+              <span class="lang-en">The starting fares are the same. On these three routes, both vehicles start from the same one-way fare (RMB): Hong Kong–Shenzhen from <span data-price-from="cross-border:HK:shenzhen:GREEN_MPV_7">¥1300</span>, Hong Kong–Guangzhou from <span data-price-from="cross-border:HK:guangzhou:GREEN_MPV_7">¥2800</span>, and Shenzhen–Macau from <span data-price-from="cross-border:MO:shenzhen:GREEN_MPV_7">¥2500</span>. Starting fares exclude night, toll and border fees; your actual fare depends on the addresses and travel time.</span>
+              <span class="lang-cn">起价一样。以下三条线路两款车起价相同：港深 <span data-price-from="cross-border:HK:shenzhen:GREEN_MPV_7">¥1300</span> 起、港穗 <span data-price-from="cross-border:HK:guangzhou:GREEN_MPV_7">¥2800</span> 起、深澳 <span data-price-from="cross-border:MO:shenzhen:GREEN_MPV_7">¥2500</span> 起（人民币，单程）。起价不含夜间费、路桥费和口岸费用，实际价格按地址和用车时间报价。</span>
+            </div>
           </details>
           <details class="faq-item">
             <summary><span class="lang-en">How do I check the fare and any additional fees?</span><span class="lang-cn">如何查看价格及另外收取的费用？</span><span class="faq-icon" aria-hidden="true">+</span></summary>

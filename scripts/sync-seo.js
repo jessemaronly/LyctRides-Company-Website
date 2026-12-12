@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 const fs = require('node:fs');
 const path = require('node:path');
-const { validatePriceData } = require('./fetch-price-from.js');
+const { validatePriceData, crossBorderKey, crossBorderVehicles } = require('./fetch-price-from.js');
+const { htmlTag, elements, attribute, priceMarkers, localizedPageFiles, sharedPages } = require('./seo-html.js');
 
 const site = 'https://www.lyctai.com';
 const zhPrefix = '/zh-cn';
 const brand = 'Lyctrides';
-const sharedPages = ['article.html', 'booking.html', 'brand-preview.html', 'holding.html'];
+const handwrittenPrice = /(?:[¥￥]|\b(?:RMB|CNY)|人民币)\s*\d+(?:,\d{3})*|\d+(?:,\d{3})*\s*元/i;
 const formPages = new Set(['index.html', 'book.html', 'contact.html', 'careers.html']);
 const pagePath = file => file === 'index.html' ? '/' : '/' + file;
 const escapeHtml = value => value.replace(/[&<>"']/g, c => ({
@@ -140,50 +141,12 @@ function serviceData(file, url, title, enTitle, zh, rates, serviceType, shortNam
   return service;
 }
 
-// Skip comments and raw-text elements when scanning for actual HTML tags.
-const htmlTag = /<!--[\s\S]*?-->|<(script|style|textarea|title)(?=[\s>])(?:"[^"]*"|'[^']*'|[^'"<>])*?>[\s\S]*?<\/\1\s*>|<(\/?)([a-z][\w:-]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'"<>])*)>/gi;
-
-function elements(source, tag) {
-  const found = [];
-  const open = [];
-  for (const match of source.matchAll(htmlTag)) {
-    const [markup, , closing, name, attributes] = match;
-    if (name?.toLowerCase() !== tag) continue;
-    if (!closing) {
-      const element = { attributes, start: match.index, contentStart: match.index + markup.length };
-      open.push(element);
-      found.push(element);
-    } else if (open.length) {
-      const element = open.pop();
-      element.contentEnd = match.index;
-      element.end = match.index + markup.length;
-      element.content = source.slice(element.contentStart, element.contentEnd);
-    }
-  }
-  return found.filter(element => element.end !== undefined);
-}
-
-function attribute(element, name) {
-  const attributes = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-  for (const [, key, doubleQuoted, singleQuoted, unquoted] of element.attributes.matchAll(attributes)) {
-    if (key.toLowerCase() === name) return doubleQuoted ?? singleQuoted ?? unquoted ?? '';
-  }
-}
-
 function hasClass(element, className) {
   return attribute(element, 'class')?.split(/\s+/).includes(className);
 }
 
 function faqItems(source) {
   return elements(source, 'details').filter(item => hasClass(item, 'faq-item'));
-}
-
-function priceMarkers(source) {
-  return elements(source, 'span').flatMap(span => {
-    const type = attribute(span, 'data-price-from');
-    const locale = attribute(span, 'data-price-as-of');
-    return type === undefined && locale === undefined ? [] : [{ ...span, type, locale }];
-  });
 }
 
 function priceMonth(prices, locale) {
@@ -193,9 +156,33 @@ function priceMonth(prices, locale) {
   return locale === 'cn' ? month.replace(/([年月])/g, ' $1 ').trim() : month;
 }
 
-function fillPrices(source, file, prices, check) {
+function checkPriceClaims(source, file, crossBorderMarkers, rates) {
+  for (const match of source.matchAll(htmlTag)) {
+    const [, , closing, name, attributes] = match;
+    if (!name || closing) continue;
+    const claim = attribute({ attributes }, 'data-price-claim');
+    if (claim === undefined) continue;
+    if (claim !== 'cross-border-same') {
+      throw new Error(`${file}: unknown data-price-claim value ${JSON.stringify(claim)}.`);
+    }
+    const element = elements(source, name.toLowerCase()).find(item => item.start === match.index);
+    const markers = element ? crossBorderMarkers.filter(marker =>
+      marker.start >= element.contentStart && marker.end <= element.contentEnd) : [];
+    if (!markers.length) {
+      throw new Error(`${file}: data-price-claim="${claim}" requires a cross-border price marker inside the element.`);
+    }
+    for (const { type } of markers) {
+      const rate = rates.get(type);
+      if (crossBorderVehicles.some(vehicleType =>
+        rates.get(crossBorderKey(rate.region, rate.mainlandEn, vehicleType))?.platformFrom !== rate.platformFrom)) {
+        throw new Error(`${file}: 平台两车已不同价，删掉同价说法 (${rate.region}, ${rate.mainlandEn})。`);
+      }
+    }
+  }
+}
+
+function fillPrices(source, file, prices, rates, check) {
   const markers = priceMarkers(source);
-  if (!markers.length) return source;
   const items = faqItems(source);
   const replacements = [];
   let cursor = 0;
@@ -208,15 +195,29 @@ function fillPrices(source, file, prices, check) {
     }
     const attributeName = type === undefined ? 'data-price-as-of' : 'data-price-from';
     const value = type ?? locale;
-    const valid = type === undefined ? locale === 'en' || locale === 'cn' : Object.hasOwn(prices.services, type);
-    if (!valid) throw new Error(`${location}: unknown ${attributeName} value ${JSON.stringify(value)}.`);
+    const valid = type === undefined ? locale === 'en' || locale === 'cn' : rates.has(type);
+    if (!valid) {
+      const hint = type?.startsWith('cross-border:') ? ' Run npm run fetch:prices.' : '';
+      throw new Error(`${location}: unknown ${attributeName} value ${JSON.stringify(value)}.${hint}`);
+    }
     if (contentStart < cursor) throw new Error(`${location}: price marker spans cannot be nested inside each other.`);
-    const expected = type === undefined ? priceMonth(prices, locale) : `¥${prices.services[type].from}`;
+    const expected = type === undefined ? priceMonth(prices, locale) : `¥${rates.get(type).from}`;
     if (check && content !== expected) {
       throw new Error(`${location}: ${attributeName}="${value}" should contain ${JSON.stringify(expected)}. Run npm run sync:seo.`);
     }
     replacements.push(source.slice(cursor, contentStart), expected);
     cursor = contentEnd;
+  }
+  const crossBorderMarkers = markers.filter(({ type }) => type?.startsWith('cross-border:'));
+  checkPriceClaims(source, file, crossBorderMarkers, rates);
+  if (crossBorderMarkers.length) {
+    let outsidePrices = source;
+    for (const { start, end } of markers.filter(({ type }) => type !== undefined).reverse()) {
+      outsidePrices = outsidePrices.slice(0, start) + ' ' + outsidePrices.slice(end);
+    }
+    if (handwrittenPrice.test(htmlText(outsidePrices))) {
+      throw new Error(`${file}: put handwritten prices in data-price-from spans.`);
+    }
   }
   return replacements.join('') + source.slice(cursor);
 }
@@ -225,12 +226,15 @@ function htmlText(fragment, location) {
   const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', yen: '¥', ndash: '–', mdash: '—',
     lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…' };
   return fragment.replace(htmlTag, (markup, raw, closing, tag) => tag?.toLowerCase() === 'br' ? ' ' : '')
-    .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (_, entity) => {
+    .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (markup, entity) => {
       if (entity.startsWith('#')) {
         const number = entity.slice(1);
         return String.fromCodePoint(Number(/^x/i.test(number) ? '0' + number : number));
       }
-      if (!Object.hasOwn(entities, entity)) throw new Error(`${location}: unsupported FAQ entity &${entity};`);
+      if (!Object.hasOwn(entities, entity)) {
+        if (location) throw new Error(`${location}: unsupported FAQ entity &${entity};`);
+        return markup;
+      }
       return entities[entity];
     })
     .replace(/[\t\n\r ]+/g, ' ').trim();
@@ -255,8 +259,9 @@ function faqData(source, file, url, zh, check) {
       for (const { start, end } of markers.reverse()) {
         outsidePrices = outsidePrices.slice(0, start) + ' ' + outsidePrices.slice(end);
       }
-      const manualPrice = htmlText(outsidePrices, location).match(/(?:[¥￥]|\b(?:RMB|CNY))\s*\d|\d\s*元/i);
-      if (manualPrice) throw new Error(`${location}: put handwritten prices in data-price-from spans.`);
+      if (handwrittenPrice.test(htmlText(outsidePrices, location))) {
+        throw new Error(`${location}: put handwritten prices in data-price-from spans.`);
+      }
     }
 
     for (const { type } of priceMarkers(answer)) {
@@ -275,7 +280,7 @@ function loadPrices(root) {
   try {
     return validatePriceData(JSON.parse(fs.readFileSync(path.join(root, 'data/price-from.json'), 'utf8')));
   } catch (error) {
-    throw new Error(`data/price-from.json: ${error.message} Run npm run fetch:prices.`);
+    throw new Error(`data/price-from.json: ${error.message} Run npm run fetch:prices first.`);
   }
 }
 
@@ -300,9 +305,9 @@ function renderLlms(prices, check) {
     .replace('{{PRICE_MONTH}}', priceMonth(prices, 'en'));
 }
 
-function render(source, file, zh, { pages, prices, check, localizedPaths }) {
+function render(source, file, zh, { pages, prices, rates, check, localizedPaths }) {
   const outputFile = zh ? 'zh-cn/' + file : file;
-  source = fillPrices(source, outputFile, prices, check);
+  source = fillPrices(source, outputFile, prices, rates, check);
   const route = pagePath(file);
   const locale = zh ? 'zh-CN' : 'en';
   const [enTitle, enDescription, zhTitle, zhDescription, serviceType, options = {}] = pages[file];
@@ -318,8 +323,8 @@ function render(source, file, zh, { pages, prices, check, localizedPaths }) {
   const graph = structuredData(file, url, locale, title, description, shortName);
   const faq = faqData(source, outputFile, url, zh, check);
   if (file.startsWith('services/')) {
-    const rates = [...faq.priceTypes].map(type => prices.services[type]);
-    graph.push(serviceData(file, url, title, enTitle, zh, rates, serviceType, shortName,
+    const offerRates = [...faq.priceTypes].map(type => rates.get(type));
+    graph.push(serviceData(file, url, title, enTitle, zh, offerRates, serviceType, shortName,
       options.includeServiceDescription ? description : undefined));
   }
   if (faq.node) graph.push(faq.node);
@@ -375,25 +380,27 @@ function run({ root = path.resolve(__dirname, '..'), pages = require('./seo-page
   const readSource = file => sourceOverrides.get(file) ?? read(file);
   const exists = file => fs.existsSync(path.join(root, file));
   const prices = loadPrices(root);
+  const rates = new Map(Object.entries(prices.services));
+  for (const rate of prices.crossBorder ?? []) rates.set(rate.key, rate);
   const localizedPaths = new Set(Object.keys(pages).map(pagePath));
-  const context = { pages, prices, check, localizedPaths };
+  const context = { pages, prices, rates, check, localizedPaths };
   const outputs = new Map([['llms.txt', renderLlms(prices, check)]]);
-  for (const file of Object.keys(pages)) {
+  for (const [file, zhFile] of localizedPageFiles(pages)) {
     const source = readSource(file);
-    const zhFile = 'zh-cn/' + file;
     outputs.set(file, render(source, file, false, context));
     const zhOutput = render(source, file, true, context);
     outputs.set(zhFile, zhOutput);
     if (check && exists(zhFile)) {
       const current = read(zhFile);
       if (current !== zhOutput) {
-        fillPrices(current, zhFile, prices, check);
+        fillPrices(current, zhFile, prices, rates, check);
         faqData(current, zhFile, site + zhPrefix + pagePath(file), true, check);
       }
     }
   }
   for (const file of sharedPages) {
-    outputs.set(file, localizeLinks(readSource(file), pagePath(file), false, true, localizedPaths));
+    const source = fillPrices(readSource(file), file, prices, rates, check);
+    outputs.set(file, localizeLinks(source, pagePath(file), false, true, localizedPaths));
   }
   const paths = [...localizedPaths].flatMap(route => [route, zhPrefix + route]);
   for (const article of JSON.parse(read('data/news.json'))) paths.push('/article.html?id=' + encodeURIComponent(article.id));
