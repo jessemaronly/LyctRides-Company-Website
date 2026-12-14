@@ -1,5 +1,7 @@
 # LyctRides 官网全面重建 · 设计规格(Design Spec)
 
+> **历史文件（2026-12-14 标注）**：2026-07 的重建规格，已被 2026-11-30 品牌版取代。现行设计看 [`DESIGN-TOKENS.md`](../../../DESIGN-TOKENS.md)，现行需求看 [`2026-11-30-brand-refresh-booking.md`](2026-11-30-brand-refresh-booking.md)，开发规则看 [`AGENTS.md`](../../../AGENTS.md)。
+
 - 日期:2026-07-04 · 作者:Fable 5(规划)→ Sonnet 5(施工)
 - 状态:待用户最终审阅
 - 上线前提:**公安联网备案通过后才部署**(见记忆 lyctai-beian-cutover-state)

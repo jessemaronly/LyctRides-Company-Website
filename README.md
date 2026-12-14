@@ -1,5 +1,16 @@
-# LyctRides-Company-Website
-About LyctRides
+# Lyctrides 官网（lyctai.com）
+
+公司官网静态站。**AI / 新人先读 [`AGENTS.md`](AGENTS.md)**：接需求的流程、何时问用户、上线方式、设计与口径的唯一来源都在那里（`CLAUDE.md` 引入它并只补 Claude 专用规则）。
+
+| 主题 | 以哪份文件为准 |
+|---|---|
+| 开发与上线规则 | [`AGENTS.md`](AGENTS.md) |
+| 服务器、域名、nginx | [`INFRA.md`](INFRA.md) |
+| 视觉设计 | [`DESIGN-TOKENS.md`](DESIGN-TOKENS.md)，品牌原件在 `brand/2026/` |
+| 页面上的事实与承诺 | [`docs/site-facts.md`](docs/site-facts.md) |
+| 进度与防复发 | [`docs/dev-log/website.md`](docs/dev-log/website.md)、[`docs/dev-log/bugs.md`](docs/dev-log/bugs.md) |
+| 需求与施工单 | `docs/superpowers/specs/`、`docs/superpowers/plans/` |
+| 车型图片 | [`docs/fleet-images.md`](docs/fleet-images.md) |
 
 ## 官网维护
 
