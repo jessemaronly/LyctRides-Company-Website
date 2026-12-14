@@ -160,7 +160,7 @@ git add -u && git commit -m "chore: remove deprecated mockup files" && git push
 
 ### C. 本地 lyctai-website-repo / lyctai-website-jolly 收尾
 
-Step 7 后只保留一个工作目录，详见 §2 末尾。
+Step 7 记录的是当时的清理。当前工作目录和分支规则见 §2。
 
 ---
 
