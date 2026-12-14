@@ -46,7 +46,7 @@ const PAGES = [
 
 const NAV_BLOCK = `<!-- NAV:start -->\n${NAV_HTML}\n<!-- NAV:end -->`;
 const FOOTER_BLOCK = `<!-- FOOTER:start -->\n${FOOTER_HTML}\n<!-- FOOTER:end -->`;
-const FAVICON_LINK = '<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-color-96-20261207.png" />';
+const FAVICON_LINK = '<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-navy-96-20261214.png" />';
 
 const check = process.argv.includes('--check');
 const sourceOverrides = new Map();
