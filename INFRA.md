@@ -19,7 +19,7 @@
 
 2026-12-03 在云开发环境查询 IPv4，`lyctai.com`、`www.lyctai.com` 和 `www.lyctrides.com` 均返回上述 ECS 地址。HTTPS 实测裸官网域名最终到达 www 首页并返回 HTML 200，同源招聘 API 返回 JSON 200。结果与公司确认的官网直连方式一致。
 
-本次环境没有生产 SSH 身份。当前 nginx 生效配置、证书路径、真实客户端 IP 传递及 `cloudflared` 运行状态须在 ECS 上只读核验，公网响应无法证明这些细节。
+2026-12-03 的云开发环境没有生产 SSH 身份。当前 nginx 生效配置、证书路径、真实客户端 IP 传递及 `cloudflared` 运行状态须在 ECS 上只读核验，公网响应无法证明这些细节。
 
 ---
 
@@ -30,9 +30,9 @@
 | 路径 | 含义 | 用途 |
 |---|---|---|
 | `lyctai-website/` | git clone · 分支 `main` | 官网工作目录（含 `.git/`） |
-| `lyctrides-platform/` | 独立 monorepo | 后台 / API / iOS 项目（跟官网无关） |
+| `lyctrides-platform/` | 独立 monorepo | 运营平台、官网公开 API 和发布工具 |
 
-历史包袱 jolly worktree 已清理。Step 7 / 8 之后**只有 `main` 一个分支 + 一个工作目录**，本地 / 远程 / 服务器三处都对齐。
+以各仓库 `git fetch origin main` 后的 `origin/main` 为准。在独立 worktree 开发，保留其他目录里的改动。上线版本以服务器提交号和公网验证为准。
 
 ---
 
@@ -103,17 +103,15 @@ systemctl status lyctrides-api      # NestJS API (localhost:3001)
 完整流程和上线授权规则见 [`AGENTS.md`](AGENTS.md) 第 4 节。要点：
 
 1. 官网 PR 评审后合并到 `main`（合并不等于上线）。
-2. 平台仓 PR 把 `.github/workflows/deploy-website.yml` 的 `target` 固定到官网 `main` 的完整提交号，并写入要逐字节核对的公开文件哈希；合并。
-3. 在平台仓 `main` 上手动触发「Deploy Company Website」。工作流通过部署密钥登录 ECS，持有与平台发布共用的生产锁，确认官网 `origin/main` 等于目标提交后运行 `/root/deploy-website.sh`（`cd /var/www/lyctai-website && git pull` 并校验），再从公网逐字节核对文件。
-4. URL 有变化时运行 `npm run indexnow`。
+2. 在平台仓开 PR 更新 `scripts/website-release.manifest`，固定官网完整提交号和公开文件的 SHA-256，评审后合并。
+3. 获得本批授权后，AI 在平台仓执行 `./scripts/release-website.sh --yes`，先派发 GitHub Actions。仅在额度或账单明确拒绝且生产尚未开始时转本地 SSH。两条路径都要拿到生产锁，校验官网 `origin/main`，调用 `/root/deploy-website.sh`，验收生产提交号和公网字节。测试失败、状态不明或部署中断时先排查，禁止手工拉取代码。
+4. URL 或站点地图变化时运行 `npm run indexnow`，在两仓台账记录实际路径与回执。
 
-不要再用 `ssh lyctrides` 手工 `git pull` 上线：绕过了生产锁和逐字节核对。只有工作流本身坏了且用户同意时才手工执行 `/root/deploy-website.sh`，并在台账写明原因。
-
-`deploy-website.sh` 比较本机和公网标题。旧脚本的缓存提示来自历史部署，当前检查应对照生产提交、域名跳转及响应内容。
+服务器旧脚本可能把 HTTP 跳转页的标题和 HTTPS 首页比较。遇到标题警告时核对生产提交、域名跳转和公网响应，以发布脚本的逐文件校验为准。
 
 ### 回滚（如果新版有问题）
 
-常规做法：在官网仓开 PR 用 `git revert` 撤掉出问题的提交，合并后按上面的流程把工作流固定到新的 `main` 提交再发布。发布工作流要求官网 `origin/main` 等于目标提交，所以回滚也要先落到 `main`。
+常规做法：在官网仓开 PR 用 `git revert` 撤掉出问题的提交，合并后按上面的流程把清单固定到新的 `main` 提交再发布。发布工作流要求官网 `origin/main` 等于目标提交，所以回滚也要先落到 `main`。
 
 线上正在出严重问题、来不及走 PR 时，**仅在用户明确同意后**才可以在服务器上临时回退，事后必须用 revert PR 让 `main` 与服务器一致，并在台账写明：
 
@@ -130,7 +128,7 @@ git reset --hard <good-commit>   # 回滚到之前 commit
 
 ### 改后台 / API
 
-不在这里做。平台的发布只走平台仓 `./scripts/release-pr.sh <PR> --yes`（云端会话在已合并 PR 上评论 `/release`），规程见平台仓 `docs/AGENT_PLAYBOOK.md`「Deployment Protocol」。手工 `git pull && pnpm build && systemctl restart` 的旧做法已废止：它跳过真库硬墙、SHA 证明和多角色 smoke。
+不在这里做。平台的发布只走平台仓 `./scripts/release-pr.sh <PR> --yes`（云端无部署 Mac 时由 AI 自行在已合并 PR 上发 `/release`，用户无需评论），规程见平台仓 `docs/AGENT_PLAYBOOK.md`「Deployment Protocol」。手工 `git pull && pnpm build && systemctl restart` 的旧做法已废止：它跳过真库硬墙、SHA 证明和多角色 smoke。
 
 ### ⚠️ 已废弃，不要用
 
@@ -181,16 +179,8 @@ Step 7 后只保留一个工作目录，详见 §2 末尾。
 
 ## 9. 内容数据源
 
-`lyctai.com` 的新闻和招聘页有两层加载策略：
-
-1. **优先** `/api/public/news` / `/api/public/careers` —— 后台数据库实时（在 `lyctrides-platform/apps/api`）
-2. **失败 fallback** `/data/news.json` / `/data/careers.json` —— 静态 JSON（位于官网仓库 `data/`）
-
-意味着：
-- 后台管理新闻 / 招聘 → 写 DB → API 返回 → 网站自动显示
-- 本地开发 / 后台挂掉时 → 自动用静态 JSON 兜底 → 不空白
-
-**不会失去后台管理能力。**
+- 新闻并行加载 `/api/public/news` 和 `/data/news.json`，按 ID 或 slug 合并。重复时采用静态版本。
+- 招聘先取 `/api/public/careers`，请求失败才读 `/data/careers.json`。
 
 ---
 

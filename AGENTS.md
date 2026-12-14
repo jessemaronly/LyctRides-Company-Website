@@ -18,7 +18,7 @@
 2. **查清现状**：页面上的事实以 [`docs/site-facts.md`](docs/site-facts.md) 为准；平台侧的长期拍板（官网预约、对外口径、付款方式）在平台仓 `docs/dev-log/decisions.md`。查得到的事实（价格、容量、配置）自己去平台代码或公开接口查，查不到才问用户。
 3. **意见不同就摆证据**：用户说法和代码、数据、已有拍板冲突时，列出冲突和证据，给出主张，由用户拍板（2026-12-12）。
 4. **分工**：谁指挥、谁施工、谁评审，看平台仓 `docs/ops/ai-cli-tools-guide.md` 顶部状态栏。施工的一方不审自己的代码。施工单放 `docs/superpowers/plans/`，需求和规格放 `docs/superpowers/specs/`。
-5. **施工**：在自己的分支开 Draft PR，施工方不推 `main`、不部署。按第 6 节跑检查。视觉改动和修复分开 PR，交付附改前改后截图（2026-12-12，教训是官网 PR #55）。
+5. **施工**：在自己的分支开 Draft PR，施工方不推 `main`、不部署。按第 3 节跑检查。视觉改动和修复分开 PR，交付附改前改后截图（2026-12-12，教训是官网 PR #55）。
 6. **评审**：独立评审，`BLOCKER` / `NEEDS-FIX` 修完才交付。
 7. **合并与上线**：指挥 AI（用户当次指定的任一 AI）在评审 0 BLOCKER / 0 NEEDS-FIX 后决定是否合并，施工方和评审方不合并（平台仓 decisions 2026-12-14）；上线见第 4 节。
 8. **落账**：合并、上线、备案和域名等仓外动作，同一批提交写进 `docs/dev-log/website.md` 顶部；上线同时在平台仓 `docs/dev-log/platform.md` 记一条发布回执。
@@ -56,13 +56,13 @@
 
 **原则**（平台仓 decisions 2026-12-14）：先走 GitHub 发布；只有 GitHub 因额度 / 账单拒绝运行、且生产还没开始改动时，才走 SSH。测试失败、状态不明、发布中断都不算，停下排查。
 
-**流程**：
-1. 官网 PR 评审通过后合并到 `main`。合并不等于上线。
-2. 在平台仓开 PR，把 `.github/workflows/deploy-website.yml` 里的 `target` 改成本仓 `main` 的完整提交号，并把本次要核对的公开文件及其 SHA-256 写进 `Verify public website bytes` 一步；合并该 PR。
-3. 在平台仓 `main` 上手动触发「Deploy Company Website」。工作流与平台发布共用生产锁，确认本仓 `origin/main` 正是目标提交后运行服务器上的 `/root/deploy-website.sh`，再逐字节核对公网文件。云端会话的 GitHub 令牌不能手动触发工作流，需要由用户或本机会话触发。
-4. GitHub 因额度被拒时走 SSH：在本地入口上线前，按工作流同样的步骤手工执行——先确认平台没有发布在跑（同一时间只允许一方碰生产），确认官网 `origin/main` 等于目标提交，运行服务器上的 `/root/deploy-website.sh`，再从公网逐字节核对同一批文件——并在台账写明走的是 SSH。上线授权规则对两条路一样。平台仓施工单 `docs/plans/2026-12-14-deploy-entry-unification.md` 会补一个本地入口，自动完成「先 GitHub、额度被拒再 SSH」，上线后以它为准。
-5. URL 或站点地图有变化时运行 `npm run indexnow`。
-6. 按第 2 节第 8 步落账。
+**收到本批上线指令后，指挥 AI 直接执行，无需用户再评论或点按钮。**
+
+1. 评审通过后合并官网 PR。核对从线上版本到官网 `origin/main` 的全部改动。
+2. 在平台仓开 PR 更新 `scripts/website-release.manifest`。首行写官网 `origin/main` 完整提交号，其余每行写 `<SHA-256> <公网相对路径>`，哈希取自该提交，路径不带前导斜线。至少核对一个公开文件。评审通过后合并。
+3. 从平台仓执行 `./scripts/release-website.sh --yes`。先派发「Deploy Company Website」，仅当 GitHub 明确因额度或账单拒绝且生产还未开始时自动改走 SSH。两条路径共用生产锁、目标提交校验、服务器脚本和公网逐文件校验。
+4. 云端有 Actions 写权限时可以走同一入口。令牌无法派发或需要 SSH 时交给部署 Mac 上的 AI 接续，先查原运行结果，禁止重复派发。平台的 `/release` 不负责发布官网。
+5. 验证服务器提交号和公网文件。URL 或站点地图有变化时运行 `npm run indexnow`。按第 2 节第 8 步记录实际路径和验收结果。
 
 **上线授权**：默认整体验收后由用户统一上线。用户对某一批明确说「直接上线」时可以发布，并在台账里引用原话（2026-12-12、12-13 两批即如此）。授权只对那一批有效。
 
@@ -83,11 +83,11 @@
 
 ## 6. 双语、缓存与数据
 
-- **双语**：每段文案用 `<span class="lang-en">...</span><span class="lang-cn">...</span>` 配对，不混排。切换靠 `html[lang="en"] .lang-cn { display:none }` / `html[lang="cn"] .lang-en { display:none }`；localStorage key `lyct-lang` 与平台共用。双语 span 之间不要留换行，否则会多出空格（bugs.md 2026-12-12）。
+- **双语**：每段文案用 `<span class="lang-en">...</span><span class="lang-cn">...</span>` 配对，不混排。官网语言为 `en` 和 `zh-CN`，`assets/brand.css` 用 `html:not([lang^="zh"]) .lang-cn` 和 `html[lang^="zh"] .lang-en` 隐藏另一种语言。官网与平台的 localStorage 键都叫 `lyct-lang`，不同域名各自保存。双语 span 之间不要留换行，否则会多出空格（bugs.md 2026-12-12）。
 - **缓存**（nginx，2026-07-21 起）：图片和字体 `30d + immutable`；CSS 和 JS `1h + must-revalidate`；HTML 不缓存。
   - 改 CSS / JS 后老用户最迟 1 小时拿到新版；线上有可见 bug 要立刻生效，就改页面里的 `?v=YYYYMMDD` 版本号。
   - 换图片或字体一律换文件名，不复用同名文件。
-- **内容数据源**：新闻 `data/news.json` + `/api/public/news`，招聘 `data/careers.json` + `/api/public/careers`，都是接口优先、静态 JSON 兜底。
+- **内容数据源**：新闻并行加载 `data/news.json` 和 `/api/public/news`，按 ID（缺失时用 slug）合并，同键以静态数据为准。招聘先取 `/api/public/careers`，失败再取 `data/careers.json`。
 - **表单与预订**：同源调用平台公开接口，如 `POST /api/public/leads`、`POST /api/public/careers/apply`、`/api/public/website-bookings*`、`/api/public/client-rates*`。接口实现在平台仓 `apps/api`。网站上的车型容量要与平台的网站容量常量一致（bugs.md 2026-12-12）。
 
 ## 7. 对外口径、法务与安全

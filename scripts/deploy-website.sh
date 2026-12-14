@@ -1,22 +1,7 @@
 #!/bin/bash
-# ───────────────────────────────────────────────────────────────────
-# LyctRides 官网一键部署（在生产服务器上跑）
-#
-# 用法：
-#   ssh lyctrides
-#   /root/deploy-website.sh
-#
-# 流程（Step 6 之后）：
-#   1. cd /var/www/lyctai-website && git pull
-#   2. 验证 title 本地 + 线上一致
-#   3. 不一致时提示去 Cloudflare 清缓存
-#
-# nginx 直接 serve /var/www/lyctai-website（git checkout 本身），
-# 不需要 rsync，git pull 即上线。
-#
-# 回滚（如有问题）：
-#   cd /var/www/lyctai-website && git reset --hard <previous-commit>
-# ───────────────────────────────────────────────────────────────────
+# 官网服务器端脚本，由平台仓的 website-deploy-remote.sh 在生产锁内调用。
+# 入口与回滚见 AGENTS.md 第 4 节和 INFRA.md 第 5 节。
+# nginx 直接提供检出目录。标题仅供排查，外层必须核对生产提交和公网文件。
 
 set -euo pipefail
 
@@ -68,6 +53,5 @@ log "线上 $DOMAIN: $ONLINE_TITLE"
 if [ "$LOCAL_TITLE" = "$ONLINE_TITLE" ]; then
   ok "deploy done · $NEW"
 else
-  warn "本地 vs 线上 title 不同 — Cloudflare 边缘缓存可能未刷"
-  warn "→ Cloudflare dashboard → Caching → Configuration → Purge Everything"
+  warn "标题不同，请核对生产提交 $NEW、HTTP 跳转和 HTTPS 公网文件内容"
 fi
