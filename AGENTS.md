@@ -20,7 +20,7 @@
 4. **分工**：谁指挥、谁施工、谁评审，看平台仓 `docs/ops/ai-cli-tools-guide.md` 顶部状态栏。施工的一方不审自己的代码。施工单放 `docs/superpowers/plans/`，需求和规格放 `docs/superpowers/specs/`。
 5. **施工**：在自己的分支开 Draft PR，施工方不推 `main`、不部署。按第 6 节跑检查。视觉改动和修复分开 PR，交付附改前改后截图（2026-12-12，教训是官网 PR #55）。
 6. **评审**：独立评审，`BLOCKER` / `NEEDS-FIX` 修完才交付。
-7. **合并与上线**：只有指挥方在评审 0 BLOCKER / 0 NEEDS-FIX 后合并（平台仓 decisions 2026-11-26），施工方和评审方不合并；上线见第 4 节。
+7. **合并与上线**：指挥 AI（用户当次指定的任一 AI）在评审 0 BLOCKER / 0 NEEDS-FIX 后决定是否合并，施工方和评审方不合并（平台仓 decisions 2026-12-14）；上线见第 4 节。
 8. **落账**：合并、上线、备案和域名等仓外动作，同一批提交写进 `docs/dev-log/website.md` 顶部；上线同时在平台仓 `docs/dev-log/platform.md` 记一条发布回执。
 
 **必须先停下问用户的情况**：
@@ -54,12 +54,15 @@
 
 **生产**：阿里云 ECS `8.166.115.148`，目录 `/var/www/lyctai-website/`（git checkout，nginx 直接服务）。基础设施细节见 [`INFRA.md`](INFRA.md)。Netlify 早已停用，PR 上 netlify[bot] 的评论和检查与官网无关，不汇报、不据此判断上线状态。
 
+**原则**（平台仓 decisions 2026-12-14）：先走 GitHub 发布；只有 GitHub 因额度 / 账单拒绝运行、且生产还没开始改动时，才走 SSH。测试失败、状态不明、发布中断都不算，停下排查。
+
 **流程**：
 1. 官网 PR 评审通过后合并到 `main`。合并不等于上线。
 2. 在平台仓开 PR，把 `.github/workflows/deploy-website.yml` 里的 `target` 改成本仓 `main` 的完整提交号，并把本次要核对的公开文件及其 SHA-256 写进 `Verify public website bytes` 一步；合并该 PR。
 3. 在平台仓 `main` 上手动触发「Deploy Company Website」。工作流与平台发布共用生产锁，确认本仓 `origin/main` 正是目标提交后运行服务器上的 `/root/deploy-website.sh`，再逐字节核对公网文件。云端会话的 GitHub 令牌不能手动触发工作流，需要由用户或本机会话触发。
-4. URL 或站点地图有变化时运行 `npm run indexnow`。
-5. 按第 2 节第 8 步落账。
+4. GitHub 因额度被拒时走 SSH：在本地入口上线前，按工作流同样的步骤手工执行——先确认平台没有发布在跑（同一时间只允许一方碰生产），确认官网 `origin/main` 等于目标提交，运行服务器上的 `/root/deploy-website.sh`，再从公网逐字节核对同一批文件——并在台账写明走的是 SSH。上线授权规则对两条路一样。平台仓施工单 `docs/plans/2026-12-14-deploy-entry-unification.md` 会补一个本地入口，自动完成「先 GitHub、额度被拒再 SSH」，上线后以它为准。
+5. URL 或站点地图有变化时运行 `npm run indexnow`。
+6. 按第 2 节第 8 步落账。
 
 **上线授权**：默认整体验收后由用户统一上线。用户对某一批明确说「直接上线」时可以发布，并在台账里引用原话（2026-12-12、12-13 两批即如此）。授权只对那一批有效。
 
