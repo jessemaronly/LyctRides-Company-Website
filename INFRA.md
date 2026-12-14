@@ -136,31 +136,11 @@ git reset --hard <good-commit>   # 回滚到之前 commit
 
 ---
 
-## 6. 可以清理的东西（2026-05 记录，执行前先在服务器只读核实是否还存在）
+## 6. 2026-05 清理记录（历史）
 
-> B 项里「在服务器上 `git commit && git push`」违反「不在生产服务器上手动改文件」的规则：要删仓库里的文件，在本地开 PR 删除后按 §5 上线。
-
-### A. 服务器 24h 观察期后清理
-
-```bash
-ssh lyctrides
-rm -rf /var/www/lyctai-website.bak.20260516-150330       # 5/16 第一次 rsync 备份
-rm -rf /var/www/lyctai-website.bak.20260516-150909       # 5/16 deploy.sh 备份
-rm -rf /var/www/lyctai-website.pre-swap-20260516-151842  # Step 6 swap 备份
-```
-
-### B. 服务器旧 mockup 文件（可删，已 noindex）
-
-```bash
-ssh lyctrides
-cd /var/www/lyctai-website
-rm -f page-a.html page-b.html hero-preview-a.html hero-preview-b.html preview-all.html
-git add -u && git commit -m "chore: remove deprecated mockup files" && git push
-```
-
-### C. 本地 lyctai-website-repo / lyctai-website-jolly 收尾
-
-Step 7 记录的是当时的清理。当前工作目录和分支规则见 §2。
+- 当时的备份目录为 `/var/www/lyctai-website.bak.20260516-150330`、`/var/www/lyctai-website.bak.20260516-150909` 和 `/var/www/lyctai-website.pre-swap-20260516-151842`。先只读核对保留要求，旧记录不构成删除授权。
+- 旧预览页包括 `page-a.html`、`page-b.html`、`hero-preview-a.html`、`hero-preview-b.html` 和 `preview-all.html`。需要清理时从本地提 PR，按第 5 节上线。禁止在生产服务器上删除仓库文件、提交或推送。
+- 当时清理过本地副本。当前工作目录和分支规则见第 2 节。
 
 ---
 
