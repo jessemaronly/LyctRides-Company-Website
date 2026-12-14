@@ -1,5 +1,7 @@
 # BEIAN-CONTENT-CHANGES · ICP 备案内容前置 · 恢复清单
 
+> **历史文件（2026-12-14 标注）**：2026 备案前的内容清洗与恢复清单。第 420 行「不得恢复成」中的「公开注册下单」已被平台仓 `docs/dev-log/decisions.md` 2026-11-30 条覆盖（官网开放预约，进入客户需求中心，不在线收款）；对外口径另见 2026-12-04 条（不写否定性自我限定，也不声称没有的资质）。现行口径以 [`docs/site-facts.md`](docs/site-facts.md) 和平台仓 decisions.md 为准，本文件只作追溯。
+
 > **基线 (baseline)**：tag `pre-beian-clean` = `d180546427c371aac979ff8ef303358205bff7ce`
 > 清洗前原文随时可查：`git show pre-beian-clean:<文件>`
 > 行号均以 **baseline** 为准（清洗后行号会因结构改动漂移，请用「原文」定位）。

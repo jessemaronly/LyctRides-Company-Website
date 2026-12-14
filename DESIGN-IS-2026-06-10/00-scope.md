@@ -1,5 +1,7 @@
 # Design-Is Audit · Scope Lock
 
+> **历史文件（2026-12-14 标注）**：审计对象是 2026-06 的黑白旧设计。现行设计以 [`DESIGN-TOKENS.md`](../DESIGN-TOKENS.md)（2026-11-30 品牌版）为准。
+
 **Date:** 2026-06-10
 **Auditor:** design-is (Dieter Rams 十原则审计)
 

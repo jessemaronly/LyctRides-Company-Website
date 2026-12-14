@@ -5,6 +5,7 @@
 > **任何 Claude / 工程师在 LyctRides 项目里干活前，必须先读这一份。**
 >
 > 公网入口核对日期：2026-12-03。官网生产分支为 `main`，服务器目录和服务信息沿用上次主机记录。
+> 2026-12-14 校正：上线改走平台仓的「Deploy Company Website」工作流（§5）；改后台 / API 只走平台仓的发布脚本。开发规则看 [`AGENTS.md`](AGENTS.md)。
 
 ---
 
@@ -22,7 +23,9 @@
 
 ---
 
-## 2. 本地工作区（/Users/jz/WorkPlace/）
+## 2. 本地工作区（用户 Mac 上的 /Users/jz/WorkPlace/）
+
+> GitHub 仓库名是 `LyctRides-Company-Website`，用户 Mac 上的本地目录名是 `lyctai-website`；云端会话的检出路径以会话为准。
 
 | 路径 | 含义 | 用途 |
 |---|---|---|
@@ -59,7 +62,7 @@ ssh lyctrides
 | `/root/lyctrides-platform/apps/web/` | — | Next.js 后台前端 | systemd: `lyctrides-web.service` → localhost:3000 | **lyctrides.com** |
 | `/root/lyctrides-platform/apps/api/` | — | NestJS API | systemd: `lyctrides-api.service` → localhost:3001 | `*/api/*` |
 
-✅ **Step 6 之后**：git 仓库本身就在 nginx 服务目录，无需 rsync。`git pull` 即上线。
+✅ **Step 6 之后**：git 仓库本身就在 nginx 服务目录，无需 rsync。上线只走 §5 的发布工作流，不手工 `git pull`。
 
 ### nginx 安全屏蔽
 
@@ -93,29 +96,26 @@ systemctl status lyctrides-api      # NestJS API (localhost:3001)
 
 ---
 
-## 5. 部署流程（真实管用的）
+## 5. 部署流程
 
-### 改官网静态站（一行 deploy）
+### 改官网静态站
 
-```bash
-# ─── 本地 ───
-cd ~/WorkPlace/lyctai-website
-# ... 改代码 ...
-git add <具体文件>
-git commit -m "feat(xxx): ..."
-git push origin main
+完整流程和上线授权规则见 [`AGENTS.md`](AGENTS.md) 第 4 节。要点：
 
-# ─── 服务器 ───
-ssh lyctrides
-/root/deploy-website.sh         # = cd /var/www/lyctai-website && git pull + 验证
+1. 官网 PR 评审后合并到 `main`（合并不等于上线）。
+2. 平台仓 PR 把 `.github/workflows/deploy-website.yml` 的 `target` 固定到官网 `main` 的完整提交号，并写入要逐字节核对的公开文件哈希；合并。
+3. 在平台仓 `main` 上手动触发「Deploy Company Website」。工作流通过部署密钥登录 ECS，持有与平台发布共用的生产锁，确认官网 `origin/main` 等于目标提交后运行 `/root/deploy-website.sh`（`cd /var/www/lyctai-website && git pull` 并校验），再从公网逐字节核对文件。
+4. URL 有变化时运行 `npm run indexnow`。
 
-# 或裸命令版（不通过脚本）：
-# cd /var/www/lyctai-website && git pull --ff-only origin main
-```
+不要再用 `ssh lyctrides` 手工 `git pull` 上线：绕过了生产锁和逐字节核对。只有工作流本身坏了且用户同意时才手工执行 `/root/deploy-website.sh`，并在台账写明原因。
 
 `deploy-website.sh` 比较本机和公网标题。旧脚本的缓存提示来自历史部署，当前检查应对照生产提交、域名跳转及响应内容。
 
 ### 回滚（如果新版有问题）
+
+常规做法：在官网仓开 PR 用 `git revert` 撤掉出问题的提交，合并后按上面的流程把工作流固定到新的 `main` 提交再发布。发布工作流要求官网 `origin/main` 等于目标提交，所以回滚也要先落到 `main`。
+
+线上正在出严重问题、来不及走 PR 时，**仅在用户明确同意后**才可以在服务器上临时回退，事后必须用 revert PR 让 `main` 与服务器一致，并在台账写明：
 
 ```bash
 ssh lyctrides
@@ -130,17 +130,7 @@ git reset --hard <good-commit>   # 回滚到之前 commit
 
 ### 改后台 / API
 
-```bash
-cd ~/WorkPlace/lyctrides-platform
-# ... 改代码 ...
-git push
-
-ssh lyctrides
-cd /root/lyctrides-platform
-git pull && pnpm install && pnpm build
-systemctl restart lyctrides-web   # Next.js 要重启才生效
-# API 同理 systemctl restart lyctrides-api
-```
+不在这里做。平台的发布只走平台仓 `./scripts/release-pr.sh <PR> --yes`（云端会话在已合并 PR 上评论 `/release`），规程见平台仓 `docs/AGENT_PLAYBOOK.md`「Deployment Protocol」。手工 `git pull && pnpm build && systemctl restart` 的旧做法已废止：它跳过真库硬墙、SHA 证明和多角色 smoke。
 
 ### ⚠️ 已废弃，不要用
 
@@ -148,7 +138,9 @@ systemctl restart lyctrides-web   # Next.js 要重启才生效
 
 ---
 
-## 6. 可以清理的东西
+## 6. 可以清理的东西（2026-05 记录，执行前先在服务器只读核实是否还存在）
+
+> B 项里「在服务器上 `git commit && git push`」违反「不在生产服务器上手动改文件」的规则：要删仓库里的文件，在本地开 PR 删除后按 §5 上线。
 
 ### A. 服务器 24h 观察期后清理
 
@@ -179,7 +171,7 @@ Step 7 后只保留一个工作目录，详见 §2 末尾。
 | 症状 | 检查 |
 |---|---|
 | `lyctai.com` 打不开 | 核对 DNS 解析、HTTPS 跳转和 nginx 状态 |
-| `lyctai.com` 内容不是最新 | 在服务器跑 `cd /var/www/lyctai-website && git log -1` 与待发布提交比对；不是的话 `git pull` |
+| `lyctai.com` 内容不是最新 | 在服务器跑 `cd /var/www/lyctai-website && git log -1` 与待发布提交比对；不是的话重新跑 §5 的发布工作流，不手工 `git pull` |
 | `lyctrides.com` 打不开 | `ssh lyctrides && systemctl status lyctrides-web` |
 | 后台 API 不响应 | `ssh lyctrides && systemctl status lyctrides-api && journalctl -u lyctrides-api -n 50` |
 | 表单提交失败 | 检查浏览器 console，看是 CORS（生产应同源）还是 API 500 |
