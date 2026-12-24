@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-24 | 文档规范 | 吸收 UI/交互/文案铁律入 AGENTS.md、CLAUDE.md 与 DESIGN-TOKENS.md
+
+将 UI/动效/体验铁律结合官网品牌版规范吸收进 `AGENTS.md`、`CLAUDE.md` 与 `DESIGN-TOKENS.md`（与平台仓同步）：明确 UI 不好看/动效不自然/体验别扭按 `NEEDS-FIX` 拦截；补齐禁过度卡片套卡片、颜色/阴影/渐变/玻璃有功能理由、高密度功能区保持清晰层级、复杂度下沉与按需展开、动效空间连续性、操作即时反馈、日常克制+关键仪式感、禁功能区 Slogan 与 PRD/工程师腔、30% 文案删减自查、核心首次预订链路精雕、样稿用真实交互态，以及「人主导审美规范与验收、指挥 AI 在规范内一次交付」分工。保留首页正文冻结、`docs/site-facts.md` 口径与玻璃三处限制。仅文档，无需上线。记录：Antigravity
+
 ## 2026-12-15 | 已上线 | #67 → b5fbcb53745b
 
 官网 #67 固定到 `b5fbcb53745b`。平台 #2301 的 `release-website.sh --yes` 派发[官网工作流](https://github.com/jessemaronly/lyctrides-platform/actions/runs/49419276004)。GitHub 明确在部署前拒绝运行（额度或账单），同一入口自动转 SSH。生产检出和官网目标 SHA 一致，中英文首页和预订页、新图标、站点地图等 12 个文件均返回 HTTP 200 且 SHA-256 一致。页面和 URL 未变。只读核实 `/root/deploy-website.sh` 是指向官网检出目录内脚本的符号链接，更新后与目标提交逐字节一致。旧提示源于 HTTP 301 跳转页，已核实 HTTPS 首页和源文件一致。 用户本批授权「做完了审核一下，然后合并发布」。记录：Codex。
