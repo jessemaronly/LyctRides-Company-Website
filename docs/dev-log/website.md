@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-28 | 已上线 | #72 → 0a3bb29bc44b
+
+北京时间 14:25，通过平台仓 #2359 固定清单运行 `./scripts/release-website.sh --yes` 发布官网 #72（`115acaf → 0a3bb29bc44b05e42f3327b1093f80e097539a1d`）。内容为首页与车型页首图替换为 `/assets/fleet/2026-12/` 带 `L. Lyctrides` 车牌的 5:3 透明影棚抠图（保留内饰/细节旧图），并按用户确认统一英文车型数量文案（首页 `Every class, one standard`，车型页 `Core Models / 6 core models / Core models.`）。独立评审两轮通过（0 BLOCKER / 0 NEEDS-FIX，修正色值/渐变与浅底圆点对比度）。[Actions 52239137390](https://github.com/jessemaronly/lyctrides-platform/actions/runs/52239137390) 因账号额度/账单限制在部署前被拒，同一受保护脚本自动转 SSH 完成发布并核对生产检出与 13 个公网文件（中英文首页、车型页、预订页、`assets/booking/booking.css` 及 6 款 `960.webp`）SHA-256 逐字节一致。公网复核 `https://www.lyctai.com/`、`/zh-cn/`、`/vehicles.html`、`/zh-cn/vehicles.html` 均返回 HTTP 200 且不含旧文案。用户本批授权「发布上线」。记录：Antigravity
+
 ## 2026-12-28 | 已上线 | #70 → 115acafee8e2
 
 北京时间 13:31，通过平台仓 #2357 固定清单运行 `./scripts/release-website.sh --yes` 发布官网 #70（目标提交 `115acafee8e23fd17e84e79a232312d818aa522c`）。[Actions 52232183120](https://github.com/jessemaronly/lyctrides-platform/actions/runs/52232183120) 在部署前因账号额度/账单限制被拒，同一受保护脚本自动转 SSH 完成发布并核对生产检出与 14 个公网文件（中英文首页、联系页、预订页、独立行程页、`brand.css`、`contact-capsule.js`、两张新版二维码 PNG、`sitemap.xml`、中英文机场页）SHA-256 逐字节一致。上线后提交 `npm run indexnow` 48 个网址（HTTP 200），并用无头 Chrome 实测公网 `https://www.lyctai.com/`、`/zh-cn/`、`/contact.html`、`/trip.html` 均返回 200、悬停展开、两张 360×360 二维码加载完成、0 残留旧 `.fab-group`、0 页面报错。用户本批授权「that's fine， go for public」「SSH key ready ，let it go」。真机（iPhone Safari / 微信）待用户自测。记录：Antigravity
