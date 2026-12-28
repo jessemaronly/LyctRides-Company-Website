@@ -5,7 +5,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- SEO:start -->
 <title>Airport Transfers &amp; Limousine Service in China | Lyctrides</title>
-<meta name="description" content="Arrange a private airport transfer with flight tracking and meet-and-greet. Lyctrides serves Beijing, Shanghai, Guangzhou, Shenzhen and more." />
+<meta name="description" content="Airport transfers in Shanghai, Beijing and more. Free wait of 90 min (international) or 60 min (domestic) from actual landing, with live flight tracking." />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="https://www.lyctai.com/services/airport.html" />
 <link rel="alternate" hreflang="en" href="https://www.lyctai.com/services/airport.html" />
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Lyctrides" />
 <meta property="og:title" content="Airport Transfers &amp; Limousine Service in China | Lyctrides" />
-<meta property="og:description" content="Arrange a private airport transfer with flight tracking and meet-and-greet. Lyctrides serves Beijing, Shanghai, Guangzhou, Shenzhen and more." />
+<meta property="og:description" content="Airport transfers in Shanghai, Beijing and more. Free wait of 90 min (international) or 60 min (domestic) from actual landing, with live flight tracking." />
 <meta property="og:url" content="https://www.lyctai.com/services/airport.html" />
 <meta property="og:locale" content="en_US" />
 <meta property="og:locale:alternate" content="zh_CN" />
@@ -30,7 +30,7 @@
       "@id": "https://www.lyctai.com/services/airport.html#page",
       "url": "https://www.lyctai.com/services/airport.html",
       "name": "Airport Transfers & Limousine Service in China | Lyctrides",
-      "description": "Arrange a private airport transfer with flight tracking and meet-and-greet. Lyctrides serves Beijing, Shanghai, Guangzhou, Shenzhen and more.",
+      "description": "Airport transfers in Shanghai, Beijing and more. Free wait of 90 min (international) or 60 min (domestic) from actual landing, with live flight tracking.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://www.lyctai.com/#website"
@@ -97,6 +97,14 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "How do I book an airport transfer from Shanghai Pudong (PVG) or Hongqiao (SHA)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Book online with your flight number and address. We track your flight in real time and meet you at arrivals with a name board. The free wait is 90 minutes for international flights and 60 minutes for domestic flights, from actual landing. The nationwide comfort sedan starting fare is ¥220 (as of December 2026); Shanghai fares vary by vehicle and route."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "How do I get from Guangzhou Baiyun Airport (CAN) to the city centre by private car?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -116,7 +124,7 @@
           "name": "Do I need a Chinese phone number or an app to book?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No Chinese number is required. Book on our website with a mobile number using an international calling code. The English booking form also requires an email address for the person making the booking. Driver details are sent via WhatsApp, WeChat, or email before arrival."
+            "text": "No Chinese number is required. Book on our website with a mobile number using an international calling code. The English booking form also requires an email address for the person making the booking. Your chauffeur’s name, phone number and plate are sent via WhatsApp, WeChat or email before arrival."
           }
         },
         {
@@ -124,7 +132,7 @@
           "name": "What happens if my flight is delayed?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "We track your flight in real time and adjust your pickup time automatically if you land early or late. Waiting terms for immigration and baggage claim are confirmed with your itinerary."
+            "text": "We track your flight in real time and adjust your pickup time automatically if you land early or late. The free wait is counted from actual landing: 60 minutes for domestic flights and 90 minutes for international flights."
           }
         },
         {
@@ -287,7 +295,8 @@
   <!-- Airport transfer introduction and journey -->
   <section class="airport-hero" aria-labelledby="airport-title">
     <div class="airport-hero__copy">
-      <nav aria-label="Breadcrumb">
+      <nav aria-labelledby="airport-crumb-label">
+        <span id="airport-crumb-label" class="ly-nav__sr"><span class="lang-en">Breadcrumb</span><span class="lang-cn">当前位置</span></span>
         <ol class="ly-svc-breadcrumb">
           <li><a href="/services.html"><span class="lang-en">Services</span><span class="lang-cn">服务</span></a></li>
           <li class="ly-svc-breadcrumb__sep" aria-hidden="true">›</li>
@@ -295,7 +304,7 @@
         </ol>
       </nav>
       <h1 id="airport-title"><span class="lang-en">Private airport<br/>transfers.</span><span class="lang-cn">机场接送服务</span></h1>
-      <p><span class="lang-en">Airport pickup and drop-off in Guangzhou, Shenzhen, Hong Kong and 300+ cities. Flight tracking, name-board pickup and 24/7 bilingual support.</span><span class="lang-cn">覆盖广州、深圳、香港等 300 多个城市，提供航班跟踪、举牌接机及 24 小时双语客服。</span></p>
+      <p><span class="lang-en">Shanghai, Beijing, Guangzhou, Shenzhen, Hong Kong and 300+ cities. Free wait from actual landing: 90 min international, 60 min domestic.</span><span class="lang-cn">覆盖上海、北京、广州、深圳、香港等 300 多个城市。以航班实际落地时间起算，国际航班免费等候 90 分钟，国内航班免费等候 60 分钟。</span></p>
       <a href="/book.html?service=airport" class="ly-btn ly-btn--primary airport-button">
         <span class="lang-en">See prices &amp; book</span><span class="lang-cn">查看价格并预订</span>
         <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#arrow"/></svg>
@@ -441,12 +450,10 @@
               <svg class="airport-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/service-icons.svg#waiting"/></svg>
             </span>
             <h3 class="ly-inclusions__title">
-              <span class="lang-en">Post-landing waiting</span>
-              <span class="lang-cn">落地等候</span>
+              <span class="lang-en">60 / 90 min free wait</span><span class="lang-cn">免费等候 60 / 90 分钟</span>
             </h3>
             <p class="ly-inclusions__desc">
-              <span class="lang-en">Time for immigration and baggage; waiting terms confirmed before your trip.</span>
-              <span class="lang-cn">预留通关取行李时间，规则确认时说明。</span>
+              <span class="lang-en">Free wait from actual landing: 60 minutes for domestic flights and 90 minutes for international flights.</span><span class="lang-cn">以航班实际落地时间起算，国内航班免费等候 60 分钟，国际航班免费等候 90 分钟。</span>
             </p>
           </li>
           <li class="ly-inclusions__item">
@@ -471,8 +478,7 @@
               <span class="lang-cn">车内备品</span>
             </h3>
             <p class="ly-inclusions__desc">
-              <span class="lang-en">Bottled water and phone chargers included. Child seats on request.</span>
-              <span class="lang-cn">配瓶装水与充电线，可备注儿童座椅。</span>
+              <span class="lang-en">Bottled water and charging cables included. Child safety seats are a paid add-on; reserve in advance.</span><span class="lang-cn">车内备有瓶装水和充电线；儿童安全座椅另收费，请提前预约。</span>
             </p>
           </li>
         </ul>
@@ -621,7 +627,7 @@
           <div class="ly-fleet-card__body">
             <h3 class="ly-fleet-card__name">
               <span class="lang-en">Toyota Coaster</span>
-              <span class="lang-cn">丰田柯斯达</span>
+              <span class="lang-cn">丰田考斯特</span>
             </h3>
             <div class="ly-fleet-card__specs">
               <span class="ly-fleet-card__spec">
@@ -657,10 +663,12 @@
               <span class="lang-en">Mainland China</span>
               <span class="lang-cn">中国内地</span>
             </h3>
-            <p class="ly-coverage-row__text">
-              <span class="lang-en">Beijing (PEK/PKX), Shanghai (PVG/SHA), Guangzhou (CAN), Shenzhen (SZX), Chengdu (CTU), Hangzhou (HGH), and 300+ cities.</span>
-              <span class="lang-cn">北京、上海、广州、深圳、成都、杭州等 300+ 城市机场。</span>
-            </p>
+            <div>
+              <p class="ly-coverage-row__text">
+                <span class="lang-en">Shanghai Pudong and Hongqiao (PVG/SHA), Beijing (PEK/PKX), Guangzhou (CAN), Shenzhen (SZX), Chengdu (CTU), Hangzhou (HGH) and 300+ cities.</span><span class="lang-cn">上海浦东和虹桥（PVG/SHA）、北京（PEK/PKX）、广州（CAN）、深圳（SZX）、成都（CTU）、杭州（HGH）等 300 多个城市。</span>
+              </p>
+              <a href="/services/shanghai-airport.html" class="ly-link-more"><span class="lang-en">Shanghai airport transfers</span><span class="lang-cn">上海机场接送</span></a>
+            </div>
           </div>
           <div class="ly-coverage-row">
             <h3 class="ly-coverage-row__label">
@@ -740,8 +748,20 @@
         <div class="ly-faq">
           <details class="faq-item">
             <summary>
+              <span class="lang-en">How do I book an airport transfer from Shanghai Pudong (PVG) or Hongqiao (SHA)?</span><span class="lang-cn">上海浦东（PVG）或虹桥（SHA）机场怎么预约接机？</span>
+              <span class="faq-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <span class="lang-en">Book online with your flight number and address. We track your flight in real time and meet you at arrivals with a name board. The free wait is 90 minutes for international flights and 60 minutes for domestic flights, from actual landing. The nationwide comfort sedan starting fare is <span data-price-from="AIRPORT_TRANSFER">¥220</span> (as of <span data-price-as-of="en">December 2026</span>); Shanghai fares vary by vehicle and route.</span><span class="lang-cn">在线填写航班号和地址即可预订。我们会实时跟踪航班，并在到达口举牌接机。以航班实际落地时间起算，国际航班免费等候 90 分钟，国内航班免费等候 60 分钟。全国舒适型轿车起价为 <span data-price-from="AIRPORT_TRANSFER">¥220</span>（截至 <span data-price-as-of="cn">2026 年 12 月</span>），上海的实际车费因车型和路线而异。</span>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
               <span class="lang-en">How do I get from Guangzhou Baiyun Airport (CAN) to the city centre by private car?</span>
-              <span class="lang-cn">从广州白云机场去市区，怎么预约接机？</span>
+              <span class="lang-cn">从广州白云机场（CAN）去市区，怎么预约接机？</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               </span>
@@ -769,14 +789,14 @@
           <details class="faq-item">
             <summary>
               <span class="lang-en">Do I need a Chinese phone number or an app to book?</span>
-              <span class="lang-cn">没有中国大陆手机号也能预订吗？</span>
+              <span class="lang-cn">预订需要中国手机号或 App 吗？</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               </span>
             </summary>
             <div class="faq-body">
-              <span class="lang-en">No Chinese number is required. Book on our website with a mobile number using an international calling code. The English booking form also requires an email address for the person making the booking. Driver details are sent via WhatsApp, WeChat, or email before arrival.</span>
-              <span class="lang-cn">可以直接在官网预订。手机号必填，可选择国际区号。中文预订的邮箱选填，英文预订须填写预订人邮箱。司机姓名、电话和车牌会在落地前通过微信、WhatsApp 或邮件发送。</span>
+              <span class="lang-en">No Chinese number is required. Book on our website with a mobile number using an international calling code. The English booking form also requires an email address for the person making the booking. Your chauffeur’s name, phone number and plate are sent via WhatsApp, WeChat or email before arrival.</span>
+              <span class="lang-cn">不需要中国手机号。可以直接在官网预订，手机号必填，可选择国际区号。中文预订的邮箱选填，英文预订须填写预订人邮箱。司机姓名、电话和车牌会在落地前通过微信、WhatsApp 或邮件发送。</span>
             </div>
           </details>
 
@@ -789,8 +809,7 @@
               </span>
             </summary>
             <div class="faq-body">
-              <span class="lang-en">We track your flight in real time and adjust your pickup time automatically if you land early or late. Waiting terms for immigration and baggage claim are confirmed with your itinerary.</span>
-              <span class="lang-cn">我们会实时跟踪航班动态，早到或延误时自动调整接机时间，无需反复联系。通关与取行李的等候规则会在确认行程时说明。</span>
+              <span class="lang-en">We track your flight in real time and adjust your pickup time automatically if you land early or late. The free wait is counted from actual landing: 60 minutes for domestic flights and 90 minutes for international flights.</span><span class="lang-cn">我们会实时跟踪航班动态，早到或延误时自动调整接机时间。以航班实际落地时间起算，国内航班免费等候 60 分钟，国际航班免费等候 90 分钟。</span>
             </div>
           </details>
 
@@ -818,7 +837,7 @@
             </summary>
             <div class="faq-body">
               <span class="lang-en">Yes. Corporate accounts support consolidated monthly billing with Mainland China VAT invoices and English receipts.</span>
-              <span class="lang-cn">可以。企业客户支持按月汇总结算，可提供中国内地增值税发票及英文收据，方便财务报销入账。</span>
+              <span class="lang-cn">可以。企业客户支持按月汇总结算，可提供中国内地增值税发票及英文收据。</span>
             </div>
           </details>
 

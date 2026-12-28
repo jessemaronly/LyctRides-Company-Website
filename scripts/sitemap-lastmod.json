@@ -27,37 +27,37 @@
     },
     "https://www.lyctai.com/services.html": {
       "file": "services.html",
-      "sha256": "95f129a6dea38c58eb14569ddd8bba6c4b69d435e5303c8480b0855eadfdaa99",
+      "sha256": "7804fd746f8346de3b31a959918c7e626d932bcd967a962b113c03d9cc5f4cd9",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/services.html": {
       "file": "zh-cn/services.html",
-      "sha256": "08eae10c511aa344c770aa5def43ccc81f5ba0c99ab1ebc13616d9a61d67912b",
+      "sha256": "7399be0f0b329133bdcdaef728ee130fb76c688ca85ee935554cfd285ad29251",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/coverage.html": {
       "file": "coverage.html",
-      "sha256": "681097b4aa4817b8ff7c0d2c00d477900443d01b2a14e4a0d564f72860b22fb3",
+      "sha256": "5dc37f0cf25285ac397e1a7865005b4e942211af4a028e264754ac40cac9633a",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/coverage.html": {
       "file": "zh-cn/coverage.html",
-      "sha256": "f6eb62b681c40fea639195c3e4a8cc95ec366c30d22b28636ca42f8bc47eeba1",
+      "sha256": "6cb052480e6d4ad92cebebf59a8bddb77d730225b8cf15916fe20c1bac04ece6",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/vehicles.html": {
       "file": "vehicles.html",
-      "sha256": "3d3d3e7a52efa61f409a0bddc7691c96e9d2b2d9d72518ed7e29ee9b13b61509",
+      "sha256": "be40fc03873df0fb59734fe5f5a593a9c2a0bb9b08f74eda5ed336e61207bc08",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/vehicles.html": {
       "file": "zh-cn/vehicles.html",
-      "sha256": "a4b933f7cd79271419fbaf27313f1e1f95c1c5db37ddddd157dd8c2abd75d0c5",
+      "sha256": "f8e0526fe0c690ca3004c6dee03daec53a06741adf3f33764508bdaad6861ddd",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
@@ -131,25 +131,37 @@
     },
     "https://www.lyctai.com/contact.html": {
       "file": "contact.html",
-      "sha256": "d1d7a6d7a6605eda375ae0a76a1a374c40dad405f217b26d0d2a8bcc82e5dfc2",
+      "sha256": "3c4709a4a69b8be22c71be33e580c282e98d6931f024aa8e1ba8739a6601f608",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/contact.html": {
       "file": "zh-cn/contact.html",
-      "sha256": "c34bfbce51b20513a8a8a80d46a2a40618f3f7a5fb902ce6555299409550488a",
+      "sha256": "58f7d3d6ad4c4afef6da04688219d3236dec0badeab97419746b3071a2e7da0a",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/services/airport.html": {
       "file": "services/airport.html",
-      "sha256": "66f230783fed9cb7a53b74eda03080635c2dfaf194d0f5f87a5ef225d64382bc",
+      "sha256": "0ba5a76eb1331fc1741a822575d4a0d67e1f6cfdcb1d0ab1622b1d9bdece8abe",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/services/airport.html": {
       "file": "zh-cn/services/airport.html",
-      "sha256": "bfbc42883b2f491aadba07c543fab19c4a9871f59b946dc99b8291e590dbab35",
+      "sha256": "227c977e277001a747cb7795dd206b9e36cbf338b4dd6d46f6bb142684dc7969",
+      "dependencies": [],
+      "lastmod": "2026-12-28"
+    },
+    "https://www.lyctai.com/services/shanghai-airport.html": {
+      "file": "services/shanghai-airport.html",
+      "sha256": "0cf71fe81422722f3d5a308cf54ee1f032fcdd985b8f822066b8816969340630",
+      "dependencies": [],
+      "lastmod": "2026-12-28"
+    },
+    "https://www.lyctai.com/zh-cn/services/shanghai-airport.html": {
+      "file": "zh-cn/services/shanghai-airport.html",
+      "sha256": "f785a241e1fcde752c0ba1da6769b6e8f51f3fce106cb87f8354f92ce40fadcc",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
@@ -167,37 +179,37 @@
     },
     "https://www.lyctai.com/services/hourly.html": {
       "file": "services/hourly.html",
-      "sha256": "7f5362663d55acb28113d7867ed4f944ee5e417cb3bc953bad30e24e14c0517a",
+      "sha256": "1c212028532a3477373ed197023ecfe2cb3ad61e94e083ac253860fe59f8173c",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/services/hourly.html": {
       "file": "zh-cn/services/hourly.html",
-      "sha256": "e4f45d7a189657e4f4b52984faa834e1fca021ca281e09c6237794e12f22a9f2",
+      "sha256": "8e671f8700d2876b6c345caf485c70fb7e82f134a434134b66ab230ccea9a446",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/services/cityrides.html": {
       "file": "services/cityrides.html",
-      "sha256": "1f423c690244068de304d7b926b29b1a9bd0b79f407ed5186e206609604610a9",
+      "sha256": "a59c4e1d66379b037020c5db25cfe97726b005d8941c90f6fe3f7ece66f03639",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/services/cityrides.html": {
       "file": "zh-cn/services/cityrides.html",
-      "sha256": "0f9680ab3c648b6e6b2a5fb2218f7f87377a925ac8d1681fb203911878c3cb41",
+      "sha256": "ee9fcfb085e6d37840619e3506e903f5626e81d44a9febf6298e91eb57d416fa",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/services/citytocity.html": {
       "file": "services/citytocity.html",
-      "sha256": "9d7fa01649b37e13459541835bc54b71e128904cc26b3972ca4b5d0483b03581",
+      "sha256": "c8fc7b1b4153aac27300eabb9732308abad838e65772d9966de84eb812c64ad4",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/services/citytocity.html": {
       "file": "zh-cn/services/citytocity.html",
-      "sha256": "a12fcf9842952ed6eeed8784751b25c8a2d4cfafedaef0a59a3c37c1ffeab504",
+      "sha256": "1c23b154f770d7211f4e027c5c36b0dbb45fb67f8903b1041cb22d0b48bae34c",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
