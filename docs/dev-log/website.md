@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-28 | 已上线 | #74 → 6b0e956e583d
+
+北京时间 17:52，通过平台仓 #2364 固定清单（`898f33b31633`）运行 `./scripts/release-website.sh --yes` 发布官网 #74（`0a3bb29 → 6b0e956e583d040dfadfc36ffc01fbd168c6f466`）。内容为新增上海浦东/虹桥机场接送专页（`/services/shanghai-airport.html` 及中文版，明确航班实际落地起算国内 60 分钟/国际 90 分钟免费等候、儿童安全座椅提前预约另收费、24 小时双语客服及 `areaServed: 上海` 且不把全国 ¥220 设为上海 Offer），以共用 `assets/apple-service.{css,js}`（`?v=20261228apple3`）按苹果极简风重做上海机场、包车与港澳跨境/城际三页，同步优化 SEO/GEO 元数据、`llms.txt` 与 `sitemap.xml`（50 URL），并经 Cursor Agent 只读审核与修复验收（全部 B1–B3、N1–N19 及 H1/H2/H4/H6/H8/H9 清零）。6 个受保护文件零改动。[Actions 52270007521](https://github.com/jessemaronly/lyctrides-platform/actions/runs/52270007521) 因账号额度/账单限制在部署前被拒，同一受保护脚本自动转 SSH 完成发布并逐字节校验 16 个公网文件 SHA-256 一致。上线后已跑 `npm run indexnow` 提交 50 个网址（HTTP 200），公网实测 `/services/shanghai-airport.html`、`/zh-cn/services/shanghai-airport.html`、`/services/hourly.html`、`/services/citytocity.html`、`/sitemap.xml` 均 HTTP 200。用户本批授权「部署」。记录：Antigravity
+
 ## 2026-12-28 | 已上线 | #72 → 0a3bb29bc44b
 
 北京时间 14:25，通过平台仓 #2359 固定清单运行 `./scripts/release-website.sh --yes` 发布官网 #72（`115acaf → 0a3bb29bc44b05e42f3327b1093f80e097539a1d`）。内容为首页与车型页首图替换为 `/assets/fleet/2026-12/` 带 `L. Lyctrides` 车牌的 5:3 透明影棚抠图（保留内饰/细节旧图），并按用户确认统一英文车型数量文案（首页 `Every class, one standard`，车型页 `Core Models / 6 core models / Core models.`）。独立评审两轮通过（0 BLOCKER / 0 NEEDS-FIX，修正色值/渐变与浅底圆点对比度）。[Actions 52239137390](https://github.com/jessemaronly/lyctrides-platform/actions/runs/52239137390) 因账号额度/账单限制在部署前被拒，同一受保护脚本自动转 SSH 完成发布并核对生产检出与 13 个公网文件（中英文首页、车型页、预订页、`assets/booking/booking.css` 及 6 款 `960.webp`）SHA-256 逐字节一致。公网复核 `https://www.lyctai.com/`、`/zh-cn/`、`/vehicles.html`、`/zh-cn/vehicles.html` 均返回 HTTP 200 且不含旧文案。用户本批授权「发布上线」。记录：Antigravity
