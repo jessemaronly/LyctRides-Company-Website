@@ -48,6 +48,32 @@ const NAV_BLOCK = `<!-- NAV:start -->\n${NAV_HTML}\n<!-- NAV:end -->`;
 const FOOTER_BLOCK = `<!-- FOOTER:start -->\n${FOOTER_HTML}\n<!-- FOOTER:end -->`;
 const FAVICON_LINK = '<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-navy-96-20261214.png" />';
 
+// Remove balanced <div class="fab-group">...</div> (and optional preceding comment) without leaving stray tags
+function stripLegacyFabGroup(html) {
+  let out = html;
+  const openRe = /\n*(?:<!--\s*Contact the concierge\s*-->\s*)?<div\s+class="fab-group"[^>]*>/i;
+  let m;
+  while ((m = openRe.exec(out))) {
+    const start = m.index;
+    const tagRe = /<\/?div\b[^>]*>/gi;
+    tagRe.lastIndex = start + m[0].length;
+    let depth = 1;
+    let end = -1;
+    let t;
+    while ((t = tagRe.exec(out))) {
+      depth += t[0].startsWith('</') ? -1 : 1;
+      if (depth === 0) {
+        end = tagRe.lastIndex;
+        break;
+      }
+    }
+    if (end === -1) break;
+    while (end < out.length && (out[end] === ' ' || out[end] === '\t' || out[end] === '\r' || out[end] === '\n')) end++;
+    out = out.slice(0, start) + '\n\n' + out.slice(end);
+  }
+  return out;
+}
+
 const check = process.argv.includes('--check');
 const sourceOverrides = new Map();
 
@@ -97,13 +123,20 @@ for (const [relPath, pageKey, overHero] of PAGES) {
     throw new Error(`Could not locate FOOTER markers or legacy <footer> in ${relPath}`);
   }
 
-  // 4. Ensure brand-nav.js is loaded once before </body>
+  // 3b. Remove legacy bottom-right .fab-group superseded by sitewide contact-capsule.js
+  html = stripLegacyFabGroup(html);
+
+  // 4. Ensure brand-nav.js and contact-capsule.js are loaded once before </body>
   if (!html.includes('/assets/brand-nav.js')) {
     html = html.replace(/<\/body>/i, `  <script defer src="/assets/brand-nav.js?v=20261204seo"></script>\n</body>`);
   }
+  if (!html.includes('/assets/contact-capsule.js')) {
+    html = html.replace(/<\/body>/i, `  <script defer src="/assets/contact-capsule.js?v=20261227jelly"></script>\n</body>`);
+  }
 
   html = html.replace(/\/assets\/brand-nav\.js\?v=[\w-]+/g, '/assets/brand-nav.js?v=20261204seo');
-  html = html.replace(/\/assets\/brand\.css\?v=[\w-]+/g, '/assets/brand.css?v=20261212smoke');
+  html = html.replace(/\/assets\/contact-capsule\.js\?v=[\w-]+/g, '/assets/contact-capsule.js?v=20261227jelly');
+  html = html.replace(/\/assets\/brand\.css\?v=[\w-]+/g, '/assets/brand.css?v=20261227jelly');
 
   if (relPath === 'terms.html' || relPath === 'privacy.html') {
     html = html.replace(/<time data-legal-version>[^<]*<\/time>/, `<time data-legal-version>${LEGAL_VERSION}</time>`);
@@ -116,6 +149,21 @@ for (const [relPath, pageKey, overHero] of PAGES) {
   }
 }
 
-process.exitCode = require('./sync-seo').run({ check, sourceOverrides });
+// Keep standalone trip.html brand.css and contact-capsule.js version stamps aligned
+{
+  const tripPath = path.join(ROOT, 'trip.html');
+  const tripOrig = fs.readFileSync(tripPath, 'utf8');
+  let tripHtml = tripOrig
+    .replace(/\/assets\/brand\.css\?v=[\w-]+/g, '/assets/brand.css?v=20261227jelly')
+    .replace(/\/assets\/contact-capsule\.js\?v=[\w-]+/g, '/assets/contact-capsule.js?v=20261227jelly');
+  if (tripHtml !== tripOrig && !check) {
+    fs.writeFileSync(tripPath, tripHtml);
+  } else if (tripHtml !== tripOrig && check) {
+    console.error('trip.html version stamps out of sync; run npm run sync:partials');
+    process.exitCode = 1;
+  }
+}
+
+process.exitCode = require('./sync-seo').run({ check, sourceOverrides }) || process.exitCode;
 
 console.log(`sync-partials: processed ${PAGES.length} pages`);
