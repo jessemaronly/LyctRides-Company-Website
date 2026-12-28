@@ -2,6 +2,10 @@
 
 > 新条目加在最上面。格式:`## 日期 | 类型 | commit/动作 | 一句话`,记录 AI 署名。
 
+## 2026-12-28 | 已上线 | #70 → 115acafee8e2
+
+北京时间 13:31，通过平台仓 #2357 固定清单运行 `./scripts/release-website.sh --yes` 发布官网 #70（目标提交 `115acafee8e23fd17e84e79a232312d818aa522c`）。[Actions 52232183120](https://github.com/jessemaronly/lyctrides-platform/actions/runs/52232183120) 在部署前因账号额度/账单限制被拒，同一受保护脚本自动转 SSH 完成发布并核对生产检出与 14 个公网文件（中英文首页、联系页、预订页、独立行程页、`brand.css`、`contact-capsule.js`、两张新版二维码 PNG、`sitemap.xml`、中英文机场页）SHA-256 逐字节一致。上线后提交 `npm run indexnow` 48 个网址（HTTP 200），并用无头 Chrome 实测公网 `https://www.lyctai.com/`、`/zh-cn/`、`/contact.html`、`/trip.html` 均返回 200、悬停展开、两张 360×360 二维码加载完成、0 残留旧 `.fab-group`、0 页面报错。用户本批授权「that's fine， go for public」「SSH key ready ，let it go」。真机（iPhone Safari / 微信）待用户自测。记录：Antigravity
+
 ## 2026-12-27 | 官网功能 | 全站右下角可拖动 Apple 液态玻璃联系胶囊
 
 按用户 2026-12-27 拍板与本地预览确认（「that's fine， go for public」）恢复全站右下角悬浮联系液态玻璃胶囊：采用与首页预订框零色差的中性烟色玻璃 `--lyct-smoke`、静止微呼吸与金色在线脉动点、光标液态折射高光、悬停零点击弹簧果冻展开（微信 + WhatsApp 双二维码及电话 `+86 158 2291 8415` / 邮箱 `bd@lyctai.com` 一键复制）、桌面与手机自由拖动（速度形变 + 松手果冻回弹 + `sessionStorage` 跨页记忆 + 四象限防裁切展开）及手机端预订页底部避让。裁切并优化新版二维码至 `assets/img/qr-wechat-20261227.png`（18.5 KB）与 `assets/img/qr-whatsapp-20261227.png`（5.8 KB），清理 30 个历史页面残留的旧 `.fab-group`，同步更新 `DESIGN-TOKENS.md` 与 `AGENTS.md`。记录：Antigravity
