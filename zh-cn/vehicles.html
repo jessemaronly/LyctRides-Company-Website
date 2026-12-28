@@ -663,11 +663,31 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
   .hero-on-image .ios-pill-outline { border-color:rgba(250,250,247,.5) !important; color:#FAFAF7 !important; }
 </style>
 <style id="veh-carousel-cc">
-  .veh-carousel { position:relative; border-radius:var(--r-md); overflow:hidden; background:#f0ede8; margin-bottom:20px; touch-action:pan-y; cursor:grab; }
+  .veh-carousel { position:relative; flex-shrink:0; aspect-ratio:5 / 3; border-radius:var(--r-md); overflow:hidden; background:var(--lyct-paper, #F5F3EE); margin-bottom:20px; touch-action:pan-y; cursor:grab; }
   .veh-carousel:active { cursor:grabbing; }
   .veh-track { display:flex; height:100%; transition:transform .45s var(--ease-ios,cubic-bezier(.32,.72,0,1)); will-change:transform; }
   .veh-track.dragging { transition:none; }
-  .veh-track img { flex:0 0 100%; width:100%; height:100%; object-fit:cover; user-select:none; -webkit-user-drag:none; pointer-events:none; }
+  .veh-track > img { flex:0 0 100%; width:100%; height:100%; object-fit:cover; user-select:none; -webkit-user-drag:none; pointer-events:none; }
+  .veh-track > .veh-slide-cutout {
+    flex:0 0 100%;
+    width:100%;
+    height:100%;
+    min-width:100%;
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px 14px 28px;
+    background:var(--lyct-paper, #F5F3EE);
+  }
+  .veh-track > .veh-slide-cutout img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    user-select:none;
+    -webkit-user-drag:none;
+    pointer-events:none;
+  }
   .veh-nav { position:absolute; top:50%; transform:translateY(-50%); width:32px; height:32px; border-radius:999px; background:rgba(250,250,247,.9); border:1px solid rgba(10,10,10,.08); color:#0A0A0A; display:flex; align-items:center; justify-content:center; font-size:18px; line-height:1; padding-bottom:2px; cursor:pointer; opacity:0; transition:opacity .2s, transform .15s; z-index:3; box-shadow:0 2px 10px rgba(10,10,10,.14); }
   .veh-nav:hover { transform:translateY(-50%) scale(1.08); }
   .veh-carousel:hover .veh-nav { opacity:1; }
@@ -678,6 +698,8 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
   .veh-dots button { position:relative; width:24px; height:24px; padding:0; border:0; background:transparent; cursor:pointer; }
   .veh-dots button::before { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:6px; height:6px; border-radius:999px; background:rgba(250,250,247,.5); box-shadow:0 1px 3px rgba(10,10,10,.3); transition:background .2s, width .2s; }
   .veh-dots button.is-active::before { background:#FAFAF7; width:18px; }
+  .veh-carousel.is-light-slide .veh-dots button::before { background:var(--lyct-line-strong, #878377); box-shadow:none; }
+  .veh-carousel.is-light-slide .veh-dots button.is-active::before { background:var(--lyct-navy, #0B1F3A); }
   @media (hover:none) { .veh-nav { display:none; } }
 </style>
 <meta name="theme-color" content="#F5F3EE" />
@@ -830,7 +852,7 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
     <div class="flex items-center gap-8 md:gap-10 mt-8 reveal" data-delay="3">
       <div class="stat-chip">
         <span class="stat-num" data-count>6</span>
-        <span class="stat-label"><span class="lang-en">Vehicle Types</span><span class="lang-cn">车型种类</span></span>
+        <span class="stat-label"><span class="lang-en">Core Models</span><span class="lang-cn">主要车型</span></span>
       </div>
       <div class="stat-chip">
         <span class="stat-num" data-count>200+ hrs</span>
@@ -850,12 +872,12 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
     <div class="flex items-center justify-between mb-8 reveal">
       <span class="ios-eyebrow"><span class="ios-eyebrow-dot"></span><span class="lang-en">Vehicle Lineup</span><span class="lang-cn">车型列表</span></span>
-      <span class="eyebrow hidden md:block"><span class="lang-en">6 vehicle classes</span><span class="lang-cn">6 款车型</span></span>
+      <span class="eyebrow hidden md:block"><span class="lang-en">6 core models</span><span class="lang-cn">6 款车型</span></span>
     </div>
 
     <div class="mb-10 reveal" data-delay="1">
       <h2 class="section-head mb-2 pm-rule">
-        <span class="lang-en">Six vehicle classes.</span>
+        <span class="lang-en">Core models.</span>
         <span class="lang-cn" style="font-family:'Noto Serif SC',serif;">主要车型</span>
       </h2>
     </div>
@@ -864,9 +886,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
       <!-- Mercedes-Benz S-Class -->
       <div class="ios-tile veh-card flex flex-col reveal" data-delay="1" id="s-class">
-        <div class="veh-carousel" style="height:180px;">
+        <div class="veh-carousel is-light-slide">
           <div class="veh-track">
-            <img src="/images/Mercedes-Benz%20S-class-1.jpg" alt="Mercedes-Benz S-Class 1" loading="lazy" />
+            <picture class="veh-slide-cutout"><source type="image/webp" srcset="/assets/fleet/2026-12/s-class-960.webp 960w, /assets/fleet/2026-12/s-class-1600.webp 1600w, /assets/fleet/2026-12/s-class-2400.webp 2400w" sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 45vw, 380px" /><img src="/assets/fleet/2026-12/s-class-960.png" width="960" height="576" alt="Mercedes-Benz S-Class 1" loading="lazy" decoding="async" /></picture>
             <img src="/images/Mercedes-Benz%20S-class-2.jpg" alt="Mercedes-Benz S-Class 2" loading="lazy" />
             <img src="/images/Mercedes-Benz%20S-class-3.jpg" alt="Mercedes-Benz S-Class 3" loading="lazy" />
           </div>
@@ -886,9 +908,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
       <!-- Mercedes-Benz E-Class -->
       <div class="ios-tile veh-card flex flex-col reveal" data-delay="2" id="e-class">
-        <div class="veh-carousel" style="height:180px;">
+        <div class="veh-carousel is-light-slide">
           <div class="veh-track">
-            <img src="/images/Mercedes-Benz%20E-class-1.jpg" alt="Mercedes-Benz E-Class 1" loading="lazy" />
+            <picture class="veh-slide-cutout"><source type="image/webp" srcset="/assets/fleet/2026-12/e-class-960.webp 960w, /assets/fleet/2026-12/e-class-1600.webp 1600w, /assets/fleet/2026-12/e-class-2400.webp 2400w" sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 45vw, 380px" /><img src="/assets/fleet/2026-12/e-class-960.png" width="960" height="576" alt="Mercedes-Benz E-Class 1" loading="lazy" decoding="async" /></picture>
             <img src="/images/Mercedes-Benz%20E-class-2.jpg" alt="Mercedes-Benz E-Class 2" loading="lazy" />
             <img src="/images/Mercedes-Benz%20E-class-3.jpg" alt="Mercedes-Benz E-Class 3" loading="lazy" />
           </div>
@@ -908,9 +930,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
       <!-- Mercedes-Benz V-Class -->
       <div class="ios-tile veh-card flex flex-col reveal" data-delay="3" id="v-class">
-        <div class="veh-carousel" style="height:180px;">
+        <div class="veh-carousel is-light-slide">
           <div class="veh-track">
-            <img src="/images/Mercedes-Benz%20V-class-1.jpg" alt="Mercedes-Benz V-Class 1" loading="lazy" />
+            <picture class="veh-slide-cutout"><source type="image/webp" srcset="/assets/fleet/2026-12/v-class-960.webp 960w, /assets/fleet/2026-12/v-class-1600.webp 1600w, /assets/fleet/2026-12/v-class-2400.webp 2400w" sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 45vw, 380px" /><img src="/assets/fleet/2026-12/v-class-960.png" width="960" height="576" alt="Mercedes-Benz V-Class 1" loading="lazy" decoding="async" /></picture>
             <img src="/images/Mercedes-Benz%20V-class-2.jpg" alt="Mercedes-Benz V-Class 2" loading="lazy" />
             <img src="/images/Mercedes-Benz%20V-class-3.jpg" alt="Mercedes-Benz V-Class 3" loading="lazy" />
           </div>
@@ -930,9 +952,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
       <!-- Zeekr 009 -->
       <div class="ios-tile veh-card flex flex-col reveal" data-delay="4" id="zeekr">
-        <div class="veh-carousel" style="height:180px;">
+        <div class="veh-carousel is-light-slide">
           <div class="veh-track">
-            <img src="/images/zeekr009.jpg" alt="Zeekr 009 1" loading="lazy" />
+            <picture class="veh-slide-cutout"><source type="image/webp" srcset="/assets/fleet/2026-12/zeekr009-960.webp 960w, /assets/fleet/2026-12/zeekr009-1600.webp 1600w, /assets/fleet/2026-12/zeekr009-2400.webp 2400w" sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 45vw, 380px" /><img src="/assets/fleet/2026-12/zeekr009-960.png" width="960" height="576" alt="Zeekr 009 1" loading="lazy" decoding="async" /></picture>
             <img src="/images/Zeekr0093.jpg" alt="Zeekr 009 2" loading="lazy" />
             <img src="/images/Zekkr0092.jpg" alt="Zeekr 009 3" loading="lazy" />
           </div>
@@ -952,9 +974,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
       <!-- Buick GL8 -->
       <div class="ios-tile veh-card flex flex-col reveal" data-delay="5" id="gl8">
-        <div class="veh-carousel" style="height:180px;">
+        <div class="veh-carousel is-light-slide">
           <div class="veh-track">
-            <img src="/images/Buick%20Gl8.jpg" alt="Buick GL8 1" loading="lazy" style="object-position:10% center" />
+            <picture class="veh-slide-cutout"><source type="image/webp" srcset="/assets/fleet/2026-12/gl8-960.webp 960w, /assets/fleet/2026-12/gl8-1600.webp 1600w, /assets/fleet/2026-12/gl8-2400.webp 2400w" sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 45vw, 380px" /><img src="/assets/fleet/2026-12/gl8-960.png" width="960" height="576" alt="Buick GL8 1" loading="lazy" decoding="async" /></picture>
             <img src="/images/Buick%20GL8-2.jpg" alt="Buick GL8 2" loading="lazy" />
             <img src="/images/Buick%20GL8-3.jpg" alt="Buick GL8 3" loading="lazy" />
           </div>
@@ -974,9 +996,9 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
 
       <!-- Toyota Coaster -->
       <div class="ios-tile veh-card flex flex-col reveal" data-delay="6" id="coaster">
-        <div class="veh-carousel" style="height:180px;">
+        <div class="veh-carousel is-light-slide">
           <div class="veh-track">
-            <img src="/images/Coaster.jpg" alt="Toyota Coaster 1" loading="lazy" />
+            <picture class="veh-slide-cutout"><source type="image/webp" srcset="/assets/fleet/2026-12/coaster-960.webp 960w, /assets/fleet/2026-12/coaster-1600.webp 1600w, /assets/fleet/2026-12/coaster-2400.webp 2400w" sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1023px) 45vw, 380px" /><img src="/assets/fleet/2026-12/coaster-960.png" width="960" height="576" alt="Toyota Coaster 1" loading="lazy" decoding="async" /></picture>
             <img src="/images/Coaster1.jpg" alt="Toyota Coaster 2" loading="lazy" />
             <img src="/images/Coaster2.jpg" alt="Toyota Coaster 3" loading="lazy" />
           </div>
@@ -1407,6 +1429,7 @@ footer :focus-visible,.liquid-glass-dark :focus-visible,.hero-on-image :focus-vi
       var prev=car.querySelector('.veh-prev'), next=car.querySelector('.veh-next');
       var n=track.querySelectorAll('img').length, i=0;
       function go(k){ i=Math.max(0,Math.min(n-1,k)); track.style.transform='translateX('+(-i*100)+'%)';
+        car.classList.toggle('is-light-slide', i===0);
         dots.forEach(function(d,x){ d.classList.toggle('is-active',x===i); if(x===i) d.setAttribute('aria-current','true'); else d.removeAttribute('aria-current'); });
         if(prev) prev.disabled=(i===0); if(next) next.disabled=(i===n-1); }
       go(0);

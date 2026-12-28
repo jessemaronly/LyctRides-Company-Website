@@ -3,25 +3,25 @@
   "urls": {
     "https://www.lyctai.com/": {
       "file": "index.html",
-      "sha256": "be4945e8928dbad72f767515cafe6edbcdde66a048bbb8633e889947d1e27876",
+      "sha256": "d349f87204335d5d1ea6e4cf3288bb9af40aba4e1f56d7125284f129dd356b86",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/": {
       "file": "zh-cn/index.html",
-      "sha256": "52444a89742b1e432b9abf3f5a449ec7005c2966b9e2152af16c72e543139a94",
+      "sha256": "228899f2fc67f5055300f57ebbddb921a9d23246c9654876094a89d76527180f",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/book.html": {
       "file": "book.html",
-      "sha256": "d9ce256e230eb483aeb83fd504e5d2b89f4188155490f20616b7205e51a7ad22",
+      "sha256": "464bd19e4ce15ab9320a3fe8dbe4cfd1b82311dffb31ca0fc78329dfae4c4898",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/book.html": {
       "file": "zh-cn/book.html",
-      "sha256": "24836f86b217dc4549223d1c0191ae6609e7f97a0de69f8322daecc86f295a95",
+      "sha256": "96c84140ef8092afe9636d4f96c057ffae3e5de2b1827c9cdbae1410304e5849",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
@@ -51,13 +51,13 @@
     },
     "https://www.lyctai.com/vehicles.html": {
       "file": "vehicles.html",
-      "sha256": "832192715a7d13b0890dd79a5ac3f542cf8070b32b52490718b507d93a6fd89a",
+      "sha256": "3d3d3e7a52efa61f409a0bddc7691c96e9d2b2d9d72518ed7e29ee9b13b61509",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
     "https://www.lyctai.com/zh-cn/vehicles.html": {
       "file": "zh-cn/vehicles.html",
-      "sha256": "6b7649649d7b9646982aa63aeee08ee312a7f87076d89f8eba7d5c72f2f8be04",
+      "sha256": "a4b933f7cd79271419fbaf27313f1e1f95c1c5db37ddddd157dd8c2abd75d0c5",
       "dependencies": [],
       "lastmod": "2026-12-28"
     },
