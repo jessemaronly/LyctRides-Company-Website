@@ -272,6 +272,38 @@ test('includeServiceDescription adds the localized SEO description to Service', 
   assert.equal(site.schema(chineseAirport, 'Service').description, '机场接送介绍');
 });
 
+test('areaServed overrides the Service coverage per locale', t => {
+  const site = fixture(t, { [airport]: '' }, prices, {
+    [airport]: { areaServed: { en: ['Shanghai'], 'zh-CN': ['上海'] } },
+  });
+  assert.equal(site.sync(), 0);
+  assert.deepEqual(site.schema(airport, 'Service').areaServed, ['Shanghai']);
+  assert.deepEqual(site.schema(chineseAirport, 'Service').areaServed, ['上海']);
+});
+
+test('Shanghai airport page keeps its FAQ price but emits no Offer', t => {
+  const shanghai = 'services/shanghai-airport.html';
+  const fare = amount('AIRPORT_TRANSFER');
+  const site = fixture(t, { [shanghai]: faq(`From ${fare}.`, `${fare}起。`) });
+  site.pages[shanghai] = require('./seo-pages.json')[shanghai];
+  assert.equal(site.sync(), 0);
+  for (const [file, area] of [[shanghai, ['Shanghai']], [`zh-cn/${shanghai}`, ['上海']]]) {
+    const service = site.schema(file, 'Service');
+    assert.deepEqual(service.areaServed, area);
+    assert.equal(service.offers, undefined);
+    assert.match(site.schema(file, 'FAQPage').mainEntity[0].acceptedAnswer.text, /¥223/);
+  }
+  assert.equal(site.check(), 0);
+});
+
+test('data-alt-zh localizes image alt text on Chinese pages only', t => {
+  const site = fixture(t, { [airport]: '<img src="/a.png" alt="Car" data-alt-zh="汽车" />' });
+  assert.equal(site.sync(), 0);
+  assert.ok(site.read(airport).includes('alt="Car"'));
+  assert.ok(site.read(chineseAirport).includes('<img src="/a.png" alt="汽车" data-alt-zh="汽车" />'));
+  assert.equal(site.check(), 0);
+});
+
 const green = {
   region: 'HK',
   mainlandZoneId: 'fixture-zone',

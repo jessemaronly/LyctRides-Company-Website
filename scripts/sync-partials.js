@@ -35,6 +35,7 @@ const PAGES = [
   ['privacy.html', 'privacy', false],
   ['terms.html', 'terms', false],
   ['services/airport.html', 'services/airport', false],
+  ['services/shanghai-airport.html', 'services/shanghai-airport', false],
   ['services/airport-rail.html', 'services/airport-rail', false],
   ['services/cityrides.html', 'services/cityrides', false],
   ['services/citytocity.html', 'services/citytocity', false],

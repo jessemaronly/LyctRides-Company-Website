@@ -13,15 +13,15 @@
   ],
   "services.html": [
     "Chauffeur & Limousine Services in China | Lyctrides",
-    "Explore Lyctrides airport transfers, city rides, private car hire, cross-border journeys, long-term chauffeur service and event transport.",
-    "用车服务｜光年出行",
-    "查看光年出行的机场接送、市内用车、商务包车、港澳跨境、长包车与活动用车服务。"
+    "Airport transfers with a free wait of 90 min (international) or 60 min (domestic) from actual landing, plus hourly hire and intercity rides. 24/7 bilingual support.",
+    "商务用车与机场接送｜光年出行",
+    "机场接送以航班实际落地时间起算，国际航班免费等候 90 分钟、国内航班免费等候 60 分钟；另有按时包车和城际用车。中英文客服 24 小时在线。"
   ],
   "coverage.html": [
-    "Service Areas and Cities | Lyctrides",
-    "Find Lyctrides chauffeur service across mainland China, Hong Kong, Macau and Taiwan. Explore covered cities, major airports and regional routes.",
-    "服务城市与区域｜光年出行",
-    "查询光年出行在中国内地、香港、澳门及台湾地区覆盖的城市、主要机场和出行线路。"
+    "Chauffeur Service in 300+ Cities | Lyctrides",
+    "Lyctrides chauffeur service in 300+ cities across mainland China, Hong Kong, Macau and Taiwan, including Shanghai and Beijing. See covered airports and routes.",
+    "服务城市与区域：300 多个城市｜光年出行",
+    "光年出行在中国内地、香港、澳门及台湾地区的 300 多个城市提供用车服务，例如上海和北京。查看覆盖的机场和线路。"
   ],
   "vehicles.html": [
     "Fleet & Chauffeurs | Lyctrides",
@@ -60,17 +60,38 @@
     "查看光年出行的企业客户服务与运营岗位，了解要求并投递申请。"
   ],
   "contact.html": [
-    "Contact & Ride Enquiries | Lyctrides",
-    "Contact Lyctrides for airport transfers, corporate travel or custom itineraries. Get in touch by phone, email or the enquiry form.",
-    "联系我们与用车咨询｜光年出行",
-    "通过电话、邮箱或官网表单联系光年出行，咨询机场接送、企业用车或定制行程。"
+    "Contact Our 24/7 Chauffeur Support | Lyctrides",
+    "Contact Lyctrides 24/7 by phone, WhatsApp, WeChat, email or form for airport transfers, corporate accounts or custom quotes. We reply within one business hour.",
+    "联系光年出行｜24 小时用车咨询",
+    "通过电话、WhatsApp、微信、邮箱或表单 24 小时联系光年出行，咨询机场接送、企业开户或定制报价。一个工作小时内回复。"
   ],
   "services/airport.html": [
     "Airport Transfers & Limousine Service in China | Lyctrides",
-    "Arrange a private airport transfer with flight tracking and meet-and-greet. Lyctrides serves Beijing, Shanghai, Guangzhou, Shenzhen and more.",
+    "Airport transfers in Shanghai, Beijing and more. Free wait of 90 min (international) or 60 min (domestic) from actual landing, with live flight tracking.",
     "机场接送与接送机预约｜光年出行",
-    "预约广州白云、深圳宝安、北京首都与大兴、上海浦东与虹桥等机场的接送机服务，支持航班跟踪及举牌接机。",
+    "预约上海、北京等城市的机场接送。以航班实际落地时间起算，国际航班免费等候 90 分钟、国内航班免费等候 60 分钟，实时跟踪航班。",
     "Airport Transfers"
+  ],
+  "services/shanghai-airport.html": [
+    "Shanghai Airport Transfer (PVG/SHA) | Lyctrides",
+    "PVG and SHA transfers. Free wait of 90 min (international) or 60 min (domestic) from actual landing. Live flight tracking and Zeekr 009 or similar.",
+    "上海机场接送（浦东/虹桥）｜光年出行",
+    "浦东、虹桥机场接送。以航班实际落地时间起算，国际航班免费等候 90 分钟、国内航班免费等候 60 分钟。实时跟踪航班，可选极氪 009 或同级。",
+    "Shanghai Airport Transfers",
+    {
+      "shortName": {
+        "en": "Shanghai airport transfers",
+        "zh-CN": "上海机场接送"
+      },
+      "areaServed": {
+        "en": [
+          "Shanghai"
+        ],
+        "zh-CN": [
+          "上海"
+        ]
+      }
+    }
   ],
   "services/airport-rail.html": [
     "Airport & High-Speed Rail Concierge | Lyctrides",
@@ -80,26 +101,33 @@
   ],
   "services/hourly.html": [
     "Hourly & Full-Day Chauffeur Hire in China | Lyctrides",
-    "Book chauffeured limousine hire by the hour or day in China. Set your own route for business meetings, visits or a multi-stop day trip.",
-    "按小时包车与半日、全日用车｜光年出行",
-    "预约按小时计费的商务包车，支持半日、全日、多站点和自定路线，适合商务拜访及入境旅行。"
+    "Book chauffeured limousine hire in China: 4 hours for a half day, or 8 or 10 hours for a full day. Stops within your booked hours have no per-stop fee.",
+    "按时包车与半日、全日包车｜光年出行",
+    "预约包车：半日 4 小时，全日 8 或 10 小时。时段内停靠不按次加费。",
+    "Hourly & Daily Hire",
+    {
+      "shortName": {
+        "en": "Hourly & daily hire",
+        "zh-CN": "按时与按日包车"
+      }
+    }
   ],
   "services/cityrides.html": [
     "City Rides & Point-to-Point Transfers | Lyctrides",
-    "Arrange a private limousine service in the city between meetings, offices, hotels and other stops with Lyctrides.",
+    "Pre-book private limousine rides between hotels, offices and venues in Shanghai, Beijing, Guangzhou, Shenzhen and 300+ cities. 24/7 bilingual support.",
     "市内点对点用车｜光年出行",
-    "提前预约市内点对点用车，在酒店、办公室、会场等地点之间安排商务接送。"
+    "提前预约上海、北京、广州、深圳等 300 多个城市的酒店、办公室和会场之间的点对点用车。中英文客服 24 小时在线。"
   ],
   "services/citytocity.html": [
-    "Hong Kong Cross-Border & City-to-City Chauffeur | Lyctrides",
-    "Chauffeur between Hong Kong and Shenzhen, Guangzhou or Macau, and between Macau and Shenzhen. Zeekr 009 or Alphard (or similar), same car through the border.",
-    "港深港穗跨境与城际专车｜光年出行",
-    "香港往返深圳、广州，澳门往返香港、深圳的跨境专车，过关不换车，可选极氪 009 或丰田埃尔法（或同级）；也可预约内地城际用车。按地址和用车时间报价。",
+    "Hong Kong Cross-Border & Intercity Rides | Lyctrides",
+    "Hong Kong–Shenzhen/Guangzhou and Macau–Hong Kong/Shenzhen limousine rides. Zeekr 009 or Alphard (or similar), same car through the border. Plus mainland intercity rides.",
+    "港澳跨境与城际用车｜光年出行",
+    "香港往返深圳/广州、澳门往返香港/深圳的用车服务。可选极氪 009 或埃尔法（或同级），过关不换车。另有内地城际用车。",
     "Hong Kong Cross-Border & City-to-City Chauffeur",
     {
       "shortName": {
-        "en": "Cross-border and city-to-city chauffeur",
-        "zh-CN": "跨境与城际专车"
+        "en": "Cross-border & intercity rides",
+        "zh-CN": "跨境与城际用车"
       },
       "includeServiceDescription": true
     }

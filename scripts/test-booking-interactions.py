@@ -305,7 +305,7 @@ class BookingInteractions(unittest.TestCase):
             with self.subTest(locale=locale):
                 self.page.goto(self.base + prefix + '/services/airport.html')
                 expect(self.page.locator('html')).to_have_attribute('lang', locale)
-                expect(self.page.locator('.faq-item')).to_have_count(7)
+                expect(self.page.locator('.faq-item')).to_have_count(8)
                 expect(self.page.locator('[data-price-from^="cross-border:"]')).to_have_count(2)
                 self.assert_shenzhen_airport_faq(
                     lang_class, title, rates['cross-border:HK:shenzhen:GREEN_MPV_7'],
@@ -333,10 +333,10 @@ class BookingInteractions(unittest.TestCase):
                 page.goto(self.base + prefix + '/services/citytocity.html')
                 expect(page.locator('html')).to_have_attribute('lang', locale)
                 seo_description = (
-                    'Chauffeur between Hong Kong and Shenzhen, Guangzhou or Macau, and between Macau and Shenzhen. '
-                    'Zeekr 009 or Alphard (or similar), same car through the border.'
+                    'Hong Kong–Shenzhen/Guangzhou and Macau–Hong Kong/Shenzhen limousine rides. '
+                    'Zeekr 009 or Alphard (or similar), same car through the border. Plus mainland intercity rides.'
                     if locale == 'en' else
-                    '香港往返深圳、广州，澳门往返香港、深圳的跨境专车，过关不换车，可选极氪 009 或丰田埃尔法（或同级）；也可预约内地城际用车。按地址和用车时间报价。'
+                    '香港往返深圳/广州、澳门往返香港/深圳的用车服务。可选极氪 009 或埃尔法（或同级），过关不换车。另有内地城际用车。'
                 )
                 for selector in ('meta[name="description"]', 'meta[property="og:description"]'):
                     expect(page.locator(selector)).to_have_attribute('content', seo_description)
